@@ -3,7 +3,7 @@
 #include "../../../Standard/StdMem_Track.h"
 #include <math.h>
 #include "../../../Standard/StdMathTrig.h"
-// Base class of the devices that are read through XInput; it adds nothing to TInputDevice.
+// Base class of the devices that are read through XInput. It adds only m_hDevice, which never gets a handle.
 TInputDevice_Xbox::TInputDevice_Xbox(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput) : TInputDevice(device, bDevID, lpInput) // FUNCTION: SHH 0x10f46560
 {
 }

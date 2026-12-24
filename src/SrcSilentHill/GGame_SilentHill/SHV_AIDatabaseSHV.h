@@ -30,7 +30,7 @@ struct TAIDB_AttributeSetRecordSHV : public TAIDB_AttributeSetRecord
 struct TAIXMLAttributeSetListSHV : public TAIXMLAttributeSetListBase<TAIDB_AttributeSetRecordSHV>
 {
 };
-// Global AI constants, extended by the values for dodging, for finding a view of the enemy and for interaction.
+// Global AI constants, extended by values for dodging and finding a view of the enemy, and an unused distance.
 struct TAIDB_ConstantsRecordSHV : public TAIDB_ConstantsRecord
 {
 	typedef TAIDB_ConstantsRecord Parent;

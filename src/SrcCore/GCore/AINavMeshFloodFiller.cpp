@@ -84,8 +84,8 @@ void TAINavMeshFloodFiller::Create() // FUNCTION: SHH 0x106a4c00
 
 
 
-// Starts a search at the path node nearest to vStartPos and returns the list of nodes it reached, or NULL if
-// there is no node nearby. No neighbor callback is set for it, so it never gets past the start node.
+// Meant to list the path nodes around vStartPos; returns NULL if there is no node nearby. Nothing calls it or
+// Create(), so its A* objects are missing and it would crash on them.
 TAIAStarNodeNavMesh* TAINavMeshFloodFiller::FloodFill(const TVector& vStartPos, float fRadius) // FUNCTION: SHH 0x106a4db0
 {
 	int startNode = GetClosestNode(vStartPos);

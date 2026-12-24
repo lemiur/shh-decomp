@@ -368,7 +368,7 @@ void ICharacter::PlayExpression(const char* name, float duration, float interpTi
 {
 	GetFA().SetExpression(name, duration, interpTime);
 }
-// Blends the face to a named expression within 0.2 seconds and keeps it there without a time limit.
+// Switches the face to a named expression after 0.1 seconds and keeps it there without a time limit.
 void ICharacter::SetMood(const char* moodName) // FUNCTION: SHH 0x1055e530
 {
 	GetFA().SetExpression(moodName, 0.0f, 0.2f);

@@ -687,7 +687,7 @@ bool _UI::TUICursorScript::Call(TIDString message) // FUNCTION: SHH 0x10dafd60
 void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
 {
 }
-// Turns the mouse cursor on for "EnableCursor" and off for "DisableCursor". Ignores any other message.
+// Turns the mouse cursor on for "EnableCursor" (in-game rarely with a gamepad), and off for "DisableCursor".
 void _UI::TUICursorScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dafde0
 {
 	if (scriptMessage == TIDStringLiteral("EnableCursor"))

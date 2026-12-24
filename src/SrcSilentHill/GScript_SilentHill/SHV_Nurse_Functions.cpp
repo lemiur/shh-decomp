@@ -489,8 +489,8 @@ void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 
 #include "AIBrain.h"
 
-// Chooses a clip for turning on the spot, a quarter or a half turn, from the target, camera or stick angle.
-// Returns false if no turn is needed, or if she is in a frozen pose and the AI has no destination.
+// Picks a quarter or half turn on the spot from the angle to the target or the AI's move direction, or from
+// camera or stick. Returns false if none is needed, or in a frozen pose unless the AI goes to a hint.
 bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // FUNCTION: SHH 0x10a1c130
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);

@@ -161,8 +161,8 @@ void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("Positioner", m_idPositioner);
 }
 
-// Reads or writes the priority, the LFE channel and the properties of the pitch gain, positioner and timeline.
-// A default priority or LFE setting is left out when writing text.
+// Reads or writes the priority, the LFE channel and the properties of the pitch gain. The positioner and the
+// timeline add nothing. A default priority or LFE setting is left out when writing text.
 void StdAudio::StdAudioCue::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2f010
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();

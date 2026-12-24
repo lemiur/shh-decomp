@@ -28,7 +28,7 @@ void char_script_Meatsack::InitCollision() // FUNCTION: SHH 0x10abd770
 	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
 	m_capsule_Dmeetbag_root = DefineCollisionCapsule("Dmeetbag_root", 0x80);
 }
-// Loads the sounds of the Meatsack in advance.
+// Preloads nothing beyond what the parent does, because SoundPreCache() is empty.
 void char_script_Meatsack::PreCache() // FUNCTION: SHH 0x10abd7a0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); c.SoundPreCache("meatsack"); }
 // Sets 55 health points and replaces the usual bounds with cylinders 32 units to the side of the origin.
@@ -102,7 +102,7 @@ bool char_script_Meatsack::Script_ExecuteScript(const TIDString& ScriptName, voi
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-// Picks the sack's own wound type by weapon: bullet, axe, knife, pipe or saw.
+// Picks the sack's own wound type: bullet, axe, pipe or saw. The "knife" test misses Alex's "largeknife".
 void char_script_Meatsack::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10abdc20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);

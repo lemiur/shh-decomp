@@ -1873,7 +1873,7 @@ TArray<IObject *>& TManager_Object::QueryGroup(unsigned int managerFlag) // FUNC
 	return dGroupByManagerFlag[L_GetLowestBitIndex(managerFlag, 0)].dObject;
 }
 
-// After a map has loaded, binds objects to the sectors they are tied to and children to their parents.
+// After a map has loaded, ties objects to those whose sector they share, and children to their parents.
 void TManager_Object::FixupInstancePointers() // FUNCTION: SHH 0x10244900
 {
 	dUncheckedInstanceLinks.Reset();
@@ -2548,9 +2548,9 @@ void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
-// Brings the per-flag object groups in line with the object's managerFlags, and creates or removes its physics
-// when the physics flag changes. bForceUpdate treats all its flags as new. While objects are ticking, a change
-// that includes the tick flag is only queued.
+// Brings the per-flag object groups in line with the object's managerFlags, and initializes or deletes its
+// physics when the physics flag changes. It does not create physics that the object lacks. bForceUpdate treats
+// all its flags as new. While objects are ticking, a change that includes the tick flag is only queued.
 void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceUpdate) // FUNCTION: SHH 0x10246fe0
 {
 	unsigned int newFlags = instance->managerFlags;

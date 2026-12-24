@@ -456,7 +456,7 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 	return ShareProperty(pInput, bShared);
 }
 
-// Returns an equal property that is already registered, or registers this one. Flag 0x40 prevents sharing.
+// Returns an equal registered property, or registers this one, copied if static. Flag 0x40 stops sharing.
 TProperty* TInstanceManager::ShareProperty(TProperty* pProperty, bool& bShared) // FUNCTION: SHH 0x10311ba0
 {
 	bShared = false;
@@ -598,7 +598,7 @@ static TScriptDef* dScriptStack[16];
 static unsigned __int64 dClockStack[16];
 static unsigned __int64 dRemoveClocks[16];
 static int nClockStack = 0;
-// Adds the loads and allocations counted since the last call to a class (if any) and zeroes the counters.
+// Adds the allocations and frees since the last call to a class (if any); the load counters are always 0.
 static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 static L_AssignFileStats
 {
 	if (pDef)
@@ -710,8 +710,8 @@ static int SortInitTimers(TScriptDef* const* a, TScriptDef* const* b) // FUNCTIO
 
 
 // Scores how much the class name looks like the given text, ignoring case. Leading characters that match give
-// 15 points each. After the first mismatch, a character scores up to 3 points for appearing near the same
-// position. The first character is never compared.
+// 15 points each. From the first mismatch on, a character scores 3, 2 or 1 points for each time the name has it
+// 0, 1 or 2 positions away. The first character is never compared.
 int TScriptDef::NameMatchScore(const char* pszScript) // FUNCTION: SHH 0x10312f20
 {
 	TString myName(static_cast<const char*>(m_szScript));
@@ -1314,7 +1314,7 @@ TProperty* TScriptDef::Prop_AddTfmInstList(const char* pFieldName, TArray<TMatri
 	return pProperty;
 }
 
-// Adds a property that refers to an instance of one of the given types, by ID if bID is set.
+// Adds a property for an instance of the given types. bID only affects how it is compared or replaced.
 TProperty* TScriptDef::Prop_AddInst__(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314490
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1325,7 +1325,7 @@ TProperty* TScriptDef::Prop_AddInst__(const char* pFieldName, int& field, bool b
 	return pProperty;
 }
 
-// Adds a property for a list of references to instances of the given types, by ID if bID is set.
+// Adds a property for a list of instances of the given types. bID only affects comparing or replacing them.
 TProperty* TScriptDef::Prop_AddInstList__(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314610
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));

@@ -189,9 +189,9 @@ bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 
 
 
-
-// Keeps the object in place. In the first tick after breaking, switches to the collision of the destroyed mesh,
-// unless the old collision is to be kept.
+// Keeps the object in place. In the first tick after breaking, switches to the collision of the destroyed mesh.
+// With "Keep Undestroyed Collision" set nothing is switched, but Event_Die has already disabled the old
+// collision, so it is not kept either.
 void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
 {
 	TScopeTimer timer(__FILE__, __LINE__, "IBreakableTick");
@@ -249,8 +249,8 @@ void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
 	Event_Die(params);
 }
 
-// Breaks the object, unless it is broken already: sets off the explosion, shows the destroyed mesh or static
-// object and reveals the items inside. The object itself remains only if it has a destroyed mesh to show.
+// Breaks the object: sets off the explosion, shows the destroyed mesh or static object and reveals the items
+// inside. Forbids its deletion if a destroyed mesh is shown. If already broken, only forbids its deletion.
 void IBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10354080
 {
 	if (m_dead)

@@ -405,8 +405,8 @@ void TRndVFXCinemaFilters::PreRenderUpdateState() // FUNCTION: SHH 0x1115c1b0
 
 }
 
-// Gives up one use of the cinema filters. The last user frees the render targets, except those that live in the
-// global heap.
+// Gives up one use of the cinema filters. The last user drops the noise texture. The render targets stay: they
+// were created at start-up, so they live in the global heap and are not freed here.
 void TRndVFXCinemaFilters::Release() // FUNCTION: SHH 0x1115c240
 {
 	if (gRefCounter)

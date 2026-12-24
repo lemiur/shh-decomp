@@ -38,7 +38,7 @@ void TBlurJitter::Reset() // FUNCTION: SHH 0x10df0da0
 	m_pIMesh = 0;
 	m_pTGMMesh = 0;
 }
-// Starts the pulse on the current mesh: 2.6 seconds on, 2.6 seconds off. Can switch on a weapon's own glow.
+// Starts the pulse on the current mesh: 2.6 seconds on, 2.6 seconds off. The weapon glow part never runs.
 void TBlurJitter::Start() // FUNCTION: SHH 0x10df0dc0
 {
 	TGMMesh* pTGMMesh = GetTGMMesh();
@@ -89,7 +89,7 @@ void TBlurJitter::Stop(TGMMesh* pTGMMesh) // FUNCTION: SHH 0x10df0f80
 	Stop();
 	m_pIMesh = pOldIMesh; m_pTGMMesh = pOldTGMMesh;
 }
-// Ends the highlight on the current mesh, along with any weapon glow it switched on, and lets the mesh go.
+// Ends the highlight on the current mesh and lets the mesh go. The weapon glow part never runs.
 void TBlurJitter::Stop() // FUNCTION: SHH 0x10df0fd0
 {
 	if (m_pIMesh)

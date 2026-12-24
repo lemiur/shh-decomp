@@ -427,7 +427,7 @@ void TFileName::SetFile(const TString& file) // FUNCTION: SHH 0x100b9160
 {
 	SetFile(file.GetBufPtr());
 }
-// Sets the file name from the string as it is, without splitting off an extension.
+// Sets the file name without splitting off an extension; in lower case, unless this name keeps its case.
 void TFileName::SetFileOnly(const TString& file) // FUNCTION: SHH 0x100b76e0
 {
 	SetFileOnly(file.GetBufPtr());

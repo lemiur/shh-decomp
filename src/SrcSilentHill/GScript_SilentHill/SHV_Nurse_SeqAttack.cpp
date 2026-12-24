@@ -686,7 +686,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_Attempt, char_script_Nurse) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Grapple_Attempt)
 
 // Left slash of the M13 nurse, the variant for the church level (M13_Church). It plays at 1.5 times the speed
-// except during the blow. At frame 60 she can go on to a right slash, and allies at her sides may attack as
+// except during the blow. At frame 60 she can go on to a right slash, and one ally at her side may attack as
 // well.
 short sq_idx_Nurse_SliceLeftM13;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeftM13, char_script_Nurse, "Nurse_SliceLeftM13", sq_idx_Nurse_SliceLeftM13) // FUNCTION: SHH 0x10a267a0

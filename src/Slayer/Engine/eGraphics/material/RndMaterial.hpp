@@ -360,7 +360,7 @@ inline void TRndMaterial::SetTextureCube(unsigned int textureID, TRndTexture* pT
 
 #include "../Scene/RndPortalAgent.h"
 #include "../Scene/RndSector.h"
-// Binds the cube map closest to a moving object, from the first of its sectors that has one.
+// Binds a moving object's nearest cube map, from its first sector with one. Probe 0 is used only if alone.
 inline void TRndMaterial::SetTextureDynamicCubemap(unsigned int textureID, TRndRenderable* pRenderable) // FUNCTION: SHH 0x11094700
 {
 	TRndDynamicRenderable* pParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());

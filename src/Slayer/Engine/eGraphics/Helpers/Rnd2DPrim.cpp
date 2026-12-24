@@ -88,7 +88,7 @@ void TRnd2DPrim::SetIgnoreZBuffer(bool bIgnoreZBuffer) // FUNCTION: SHH 0x10fd38
 {
 	s_bIgnoreZBuffer = bIgnoreZBuffer;
 }
-// Returns true if all 2D shapes currently ignore the depth buffer.
+// Returns the SetIgnoreZBuffer() switch: if true, all 2D shapes but textured ones ignore the depth buffer.
 bool TRnd2DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd3850
 {
 	return s_bIgnoreZBuffer;

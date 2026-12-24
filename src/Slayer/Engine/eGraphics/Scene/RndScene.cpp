@@ -218,8 +218,8 @@ bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addP
 
 }
 
-
-// Adds a marker that begins or ends an occlusion test (bSurvey) or the drawing that depends on its result.
+// Adds a marker that begins or ends an occlusion test (bSurvey) or the drawing that depends on its result. The
+// renderer ignores these markers, and pOccludedLink is not used.
 void TRndSceneList::AddConditionalNode(unsigned int nodeID, bool bSurvey, bool bBegin, TRndSceneLink* pOccludedLink) // FUNCTION: SHH 0x110f39e0
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));

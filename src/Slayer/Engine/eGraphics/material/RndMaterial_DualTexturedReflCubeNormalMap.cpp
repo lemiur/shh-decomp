@@ -175,7 +175,7 @@ inline void TRndMaterial_DualTexturedReflCubeNormalMap::ProcessVisualHints(TRndR
 {
 #include "RndVisualHintProcess.hpp"
 }
-// Draws an object that reflects the material's cube map or the closest one in the object's sector.
+// Draws an object reflecting the material's cube map or, if dynamic ones are on, one from its sector.
 void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11093be0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

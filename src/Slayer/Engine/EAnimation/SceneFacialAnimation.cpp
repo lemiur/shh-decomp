@@ -91,7 +91,7 @@ TFacialAnimationGroup::TFacialAnimationGroup() // FUNCTION: SHH 0x10fd2660
 	  m_isDirty(false), m_bVisemePlaying(false), m_pdBoneIndices(0)
 {
 }
-// Fades to a new frame while the old one fades out, or, for the same frame, only to a new weight.
+// Fades to a new frame and, unless bIsViseme, fades out the old one; the same frame only gets a new weight.
 void TFacialAnimationGroup::Set(unsigned int frame, float interpTime, float maxWeight, bool bIsViseme) // FUNCTION: SHH 0x10fd2770
 {
 	m_fOldMaxWeight = m_interp;

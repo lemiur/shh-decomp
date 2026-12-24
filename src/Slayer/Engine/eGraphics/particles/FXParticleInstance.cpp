@@ -500,7 +500,7 @@ void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // FUNCTION: S
 
 
 }
-// Switches to a new mesh emitter that copies the emission settings of the template.
+// Switches to a new mesh emitter with the template's emission settings. That emitter supplies no positions.
 void TFXParticleInstance::SetMesh() // FUNCTION: SHH 0x10ffef10
 {
 	ResetEmitter(true);
@@ -1568,7 +1568,7 @@ void TFXParticleInstance::PostRenderPages() // FUNCTION: SHH 0x110031f0
 
 
 }
-// Draws a list of particle pages. The first call only creates the geometry and draws nothing.
+// Draws a list of particle pages. If the effect has no particle geometry yet, only creates it.
 void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages, int maxParticles) // FUNCTION: SHH 0x11003200
 {
 
@@ -1683,8 +1683,8 @@ void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages
 	Render(pCamera->GetMatrix(), TMatrix4(true), 1.0f, 0);
 }
 
-// Ages, moves and colours one list's particles and fills the vertex stream for drawing. Removes expired ones,
-// or holds them at full age with live-until-untrigger. The EPL_Normal list is always empty.
+// Ages, moves and colours a list's particles and fills the vertex stream. Removes expired ones; with
+// live-until-untrigger a page's first expired one stays and later ones stop ageing. EPL_Normal is never filled.
 void TFXParticleInstance::UpdateParticles(float aElapsedTime, EParticleList aList, const TVector& vMovementDiff, const TVector& vMovementNorm) // FUNCTION: SHH 0x11003b70
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "TFXParticleInstance::UpdateParticles");

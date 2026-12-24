@@ -25,8 +25,8 @@ TArray<TString> TFXGroupTemplate::m_strFadeDistance;
 
 
 
-// Starts without effects and without fading, with a camera pull of 5 percent. The first template also fills the
-// list of names for the fade distances.
+// Starts without effects and without fading. The camera pull is set to 5 percent, but it is turned off. The
+// first template also fills the list of names for the fade distances.
 TFXGroupTemplate::TFXGroupTemplate() // FUNCTION: SHH 0x1100e850
 	: m_nRenderMode(EPR_Auto), m_nFadeDistance(EPF_None), m_fBoundingRadius(0.0f),
 	  m_bTickOffScreen(false), m_bUseUIList(false), m_fCamPullPercentage(0.05f), m_flgFlags(0), m_flgOptions(0)
@@ -152,7 +152,7 @@ int TFXGroupTemplate::FindEventMapperNamed(const TString& strName, TFXType aType
 	return -1;
 
 }
-// Looks up the parent mesh of each event mapper by name and stores its index, or -1 if there is none.
+// Stores the index of each event mapper's parent mesh, found by name, or -1. Nothing reads the index.
 void TFXGroupTemplate::BindMappersToParents() // FUNCTION: SHH 0x1100ee50
 {
 	for (int i = 0, numMappers = m_dEventArray.Length(); i < numMappers; ++i)

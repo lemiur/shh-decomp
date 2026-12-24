@@ -101,8 +101,8 @@ void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldSt
 
 
 // Moves to the place named by the AI's search task, at the speed that the task asks for. Without a task, it
-// goes to the last known target position, running if the AI is alert. The head follows the target, and its
-// visibility is no longer taken from the cache.
+// goes to the last known target position, running if the AI is alert. The target's visibility is no longer
+// taken from the cache. Also sets the head tracking flag, which nothing reads.
 void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067f210
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -282,8 +282,8 @@ bool TAIActionSearch::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067f830
 
 
 
-
-// Stops the movement and the head tracking, and lets the sight sensor use cached visibility results again.
+// Stops the movement and lets the sight sensor use cached visibility results again. Also clears the head
+// tracking flag, which nothing reads.
 void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870
 {
 	Parent::DeactivateAction(pAI);

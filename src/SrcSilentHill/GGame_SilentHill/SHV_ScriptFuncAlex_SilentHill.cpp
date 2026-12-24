@@ -260,7 +260,7 @@ void char_script_Alex::Flashlight_SetTargetToPrecision() // FUNCTION: SHH 0x10de
 	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
 	m_pAlex->m_LightFlashlight.SetTargetTrackCharRelativeWithCamPitch(m_pAlex, TGO::GetCamera(), m_FlashlightDefaults.precisionTargetOffset);
 }
-// Swings the light to a point ahead of the camera and switches to the precision mode, for aiming a gun.
+// Swings the light to a point ahead of the camera, for aiming a gun. The precision mode it sets is never read.
 void char_script_Alex::Flashlight_SetTargetPrecision() // FUNCTION: SHH 0x10de6340
 {
 	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
@@ -301,8 +301,8 @@ void char_script_Alex::Flashlight_Enable(bool bEnable) // FUNCTION: SHH 0x10de64
 	}
 }
 
-// Gives the flashlight's beam and the soft light around it a new colour. Each component is a separate value for
-// red, green and blue.
+// Gives the flashlight's beam, the glow where it lands and the light on particles a new colour, as red, green
+// and blue. 1, 1, 1 is white.
 void char_script_Alex::Flashlight_SetColor(float rRed, float rGreen, float rBlue) // FUNCTION: SHH 0x10de6560
 {
 	TRGB newColor(rRed, rGreen, rBlue);
@@ -329,7 +329,7 @@ void char_script_Alex::Flashlight_SetFOV(float rNewFOV) // FUNCTION: SHH 0x10de6
 		m_pAlex->m_LightFlashlight.UpdateProjectorProperties();
 	}
 }
-// Turns the random flicker of the flashlight on or off.
+// Turns a random flicker on or off. It only dims the glow where the beam lands, not the beam itself.
 void char_script_Alex::Flashlight_EnableFlicker(bool bEnable) // FUNCTION: SHH 0x10de6670
 {
 	TFlashlightProperties* pProperties = m_pAlex->m_LightFlashlight.GetProperties();
@@ -348,7 +348,7 @@ void char_script_Alex::Flashlight_SetLightTargetLocation(TVector& pos) // FUNCTI
 {
 	m_pAlex->m_LightFlashlight.SetTargetTrackWorldPos(pos);
 }
-// Places the origin of the light at a fixed position and direction in the world, detached from Alex.
+// Places the origin of the light at a fixed point in the world, not on Alex. The beam still aims at its target.
 void char_script_Alex::Flashlight_SetLightOriginMatrix(TMatrix4& mat) // FUNCTION: SHH 0x10de6720
 {
 	m_pAlex->m_LightFlashlight.SetSourceTrackWorldMtx(mat);
@@ -476,7 +476,7 @@ void char_script_Alex::PreCacheSecondaryModel(const char* modelName) // FUNCTION
 {
 	m_pAlex->PreCacheSecondaryModel(modelName);
 }
-// Creates Alex's secondary model from this file. It is not shown until the swap, and can be set only once.
+// Creates Alex's secondary model from this file, once only. It never shows, as the swap uses the tertiary one.
 void char_script_Alex::LoadSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10de6a80
 {
 	m_pAlex->LoadSecondaryModel(modelName);
@@ -510,12 +510,12 @@ bool char_script_Alex::IsUsingTertiaryModel() // FUNCTION: SHH 0x10de6b50
 {
 	return m_pAlex->IsUsingTertiaryModel();
 }
-// Returns true if Alex's model is shown with the radio.
+// Returns true if Alex has the radio on his model. The flag only changes when progress is saved or loaded.
 bool char_script_Alex::IsRadioVisible() // FUNCTION: SHH 0x10de6b80
 {
 	return m_pAlex->unk2379 || m_pAlex->unk237A;
 }
-// Returns true if Alex's model is shown with the flashlight.
+// Returns true if Alex has the flashlight on his model. The flag only changes when progress is saved or loaded.
 bool char_script_Alex::IsFlashLightVisible() // FUNCTION: SHH 0x10de6bd0
 {
 	return m_pAlex->unk2379 || m_pAlex->unk237B;

@@ -69,7 +69,7 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
-// Starts the mesh as a ragdoll if it is set to or has attachment points. It then hangs from the first one.
+// Starts the mesh as a ragdoll if it is set to or has attachment points, and moves it to the first of them.
 bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
 {
 	memory::TScopeMemTracker memTracker("DynamicMesh", MEMORYGROUP_ENVIRONMENT_ART);
@@ -177,7 +177,7 @@ void IDynamicMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x10299320
 	IMesh::Event_ActivatedByPhysics();
 	SetManagerFlags(managerFlags | 8);
 }
-// Stops ticking the mesh once its physics comes to rest, unless it started as a ragdoll.
+// Stops ticking the mesh once its physics comes to rest, unless its option to start as a ragdoll is on.
 void IDynamicMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x10299350
 {
 	IMesh::Event_DeactivatedByPhysics();
@@ -209,7 +209,7 @@ bool IDynamicMesh::UnFreezeTranslationOnRagdollBone(const TIDString& boneName) /
 		return m_pMesh->GetRagdollMgr()->UnfreezeTranslationOfRagdollBone(boneName);
 	return false;
 }
-// Replaces the list with the names of all ragdoll bones. Leaves it unchanged if the mesh has no ragdoll.
+// Replaces the list with the names of all ragdoll bones. An animated mesh must have a ragdoll, or it crashes.
 void IDynamicMesh::GetRagdollBoneNames(TArray<TIDString>& dBonenames) // FUNCTION: SHH 0x102994d0
 {
 	if (m_pMesh && m_pMesh->GetRagdollMgr())

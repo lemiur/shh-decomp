@@ -902,9 +902,9 @@ void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // FUNCTION: SHH 0x1015b7
 }
 
 
-// Shows how many of the 700 effect handles are in use, the current and peak instance counts, and a table of up
-// to 60 effect groups per owner with their active and inactive handles. Groups without an active handle are
-// grey.
+// Shows how many of the 700 effect handles are in use, the current and peak instance counts, and a table of at
+// most 60 rows with the active and inactive handles of each effect group and owner. Rows without an active
+// handle are grey.
 void TConsoleDebugDisplayActiveFX::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x1015bb20
 {
 	TVector2 offset(0.0f, 0.0f);
@@ -2545,7 +2545,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharac
 		}
 	}
 }
-// Prints a character's distance to the primary one, position, state, ticks, facial animations and health.
+// Prints a character's distance to the primary one, position, state, ticks, expression name and health.
 void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168240
 {
 
@@ -5503,7 +5503,7 @@ void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, co
 
 
 }
-// Shows the class name and the current facial expression of the selected player character.
+// Shows the selected player character's class and an expression name, which is always "Normal".
 void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x101759b0
 {
 	TVector2 vPos(0.0f, 0.0f);
@@ -6147,9 +6147,9 @@ static int L_SortInfo(const TShowInfo* p1, const TShowInfo* p2) // FUNCTION: SHH
 
 
 
-
-// Shows for each script class how many objects were rendered, the time this took and the slowest object, in
-// microseconds. Classes at or below the "microsecondmin" setting are left out unless they were listed before.
+// Shows for each script class how many objects were asked to draw their debug graphics, the time this took and
+// the slowest object, in microseconds. Normal rendering is not timed, so without a debug drawing option all
+// values are 0. Classes at or below the "microsecondmin" setting are left out unless they were listed before.
 // The order stays fixed until the up key is pressed, which sorts by time again.
 void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10178980
 {
@@ -6253,9 +6253,9 @@ void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, con
 
 
 
-
-// Shows the time that awake characters spend on bumping, with the player's share in a separate column. The
-// other movement checks, such as drops and collision, are never timed, so they do not appear in the table.
+// Meant to show how long awake characters spend on each movement check, with the player's share in a separate
+// column. Only the bumping timer is used, and it stops right after it starts, so it measures no real work. Its
+// time is never reset and slowly adds up. The other checks do not appear.
 void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179850
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -7742,7 +7742,7 @@ void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, fl
 
 
 }
-// Shows the stream groups with size meters, warnings and messages, or why streaming is disabled.
+// Shows the stream buckets with size meters, warnings and messages, or why streaming is disabled.
 void TConsoleDebugDisplayStreaming::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017f210
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -7843,7 +7843,7 @@ void TConsoleDebugDisplayStreaming::DrawDebugInfo(const TRectangle& rect, const 
 		}
 	}
 }
-// Up and down move the focus between stream groups, left and right switch the expanded view on or off.
+// Up and down move the focus between stream buckets, left and right switch the expanded view on or off.
 void TConsoleDebugDisplayStreaming::Tick(float elapsed) // FUNCTION: SHH 0x1017fa90
 {
 	if (!s_pGlobalInst)
@@ -7891,9 +7891,9 @@ const char* TConsoleDebugDisplayAnimatedCamera::QuadrantToRomanNumeral(int quadr
 }
 
 // Shows the camera's offset from the player, or from the character that the camera animation is relative to,
-// the camera quadrant and the progress of the animation. Below that it lists the camera paths that were tried
-// with result and blend settings, and draws the collision rays of the paths that have them switched on. Needs a
-// player.
+// the camera quadrant and the progress of the animation. Below that it lists all candidate camera paths of the
+// last choice with result and blend settings, and draws the collision rays of the paths that have them switched
+// on. Needs a player.
 void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ff50
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -8715,8 +8715,8 @@ void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // FUN
 }
 
 
-// Adds an element to the end of the group, which deletes it later. The first element that can have the focus
-// gets it. NULL is ignored.
+// Adds an element to the end of the group. The group deletes it later, unless it is in the global heap. The
+// first element that can have the focus gets it. NULL is ignored.
 void TInteractiveConsoleDisplay::TElementGroup::AddElement(TElement* element) // FUNCTION: SHH 0x101838b0
 {
 	if (element)
@@ -9690,7 +9690,7 @@ void TConsoleDebugDisplaySound::PreviewSound(const TString& strCueName) // FUNCT
 		m_SoundHandle = handle;
 }
 
-// Stops the cue that is being previewed, if any, and releases its handle.
+// Stops the cue that is being previewed, if any, and forgets its handle. ReleaseHandle does nothing.
 void TConsoleDebugDisplaySound::StopSound() // FUNCTION: SHH 0x10187630
 {
 	if (m_SoundHandle)

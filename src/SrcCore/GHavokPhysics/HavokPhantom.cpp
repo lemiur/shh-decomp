@@ -78,9 +78,9 @@ inline void physics::TPhantomOverlapListener::collidableRemovedCallback(const hk
 
 
 
-// Creates a phantom at the owner's place, but does not add it to the world yet; Init() or Enable() does. It
-// takes over the shape, and moves it by the offset in props if there is one. Spheres and capsules without an
-// offset get Havok's simple phantom, everything else the caching one.
+// Creates an enabled phantom at the owner's place, but does not add it to the world yet; Init() does. It takes
+// over the shape, and moves it by the offset in props if there is one. Spheres and capsules without an offset
+// get Havok's simple phantom, everything else the caching one.
 physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape) // FUNCTION: SHH 0x10f92450
 	: TCollisionRep(owner), m_props(props), m_phantom(0), m_shape(shape), m_bActiveListCount(0)
 {

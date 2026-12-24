@@ -1197,8 +1197,8 @@ ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
 
 
 
-// Returns whether nothing blocks the straight way to target. With bCheckGround, there must also be ground
-// within reach below the target, so that the character doesn't step off a ledge.
+// Returns whether no scenery, blocker or dynamic object is in the straight way to target; characters don't
+// count. With bCheckGround, there must also be ground within reach below it, so that nobody steps off a ledge.
 bool TAI::IsMoveSafe(const TVector& target, bool bCheckGround, float radiusOfCheck) const // FUNCTION: SHH 0x105d4a00
 {
 	TVector start = m_pCharacter->Mtx_GetPosition();

@@ -62,7 +62,7 @@ void char_script_Amnion::InitCollision() // FUNCTION: SHH 0x10a89880
 	m_capsule_DrightLeg = DefineCollisionCapsule("DrightLeg", 0x80);
 	m_capsule_DrightUpLeg = DefineCollisionCapsule("DrightUpLeg", 0x80);
 }
-// Loads the Amnion's sounds, effects and throw camera in advance.
+// Loads the Amnion's effects and throw camera in advance. The call for its sounds does nothing.
 void char_script_Amnion::PreCache() // FUNCTION: SHH 0x10a89c00
 {
 	parent::PreCache();
@@ -130,13 +130,13 @@ void char_script_Amnion::InitInLevel() // FUNCTION: SHH 0x10a8af10
 	c.Tween(sq_idx_Amnion_HF_Taunt, 0, 0, false);
 	c.AI_GetBrain().Set_CanAttackMelee(true);
 }
-// Starts only the effects of the base class; the Amnion adds none here.
+// Does nothing: neither the Amnion nor the classes it derives from have effects to start here.
 void char_script_Amnion::StartFX() // FUNCTION: SHH 0x10a8af60
 {
 	parent::StartFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 }
-// Stops only the effects of the base class; the Amnion adds none here.
+// Does nothing: neither the Amnion nor the classes it derives from have effects to stop here.
 void char_script_Amnion::StopFX() // FUNCTION: SHH 0x10a8af80
 {
 	parent::StopFX();
@@ -197,7 +197,7 @@ bool char_script_Amnion::IsMoveConditionMet(unsigned int moveCondition, float da
 		pass &= (c.Health_GetPoints() <= 75.0);
 	return pass;
 }
-// Turns the AI's button and stick input into the attacks that its current form allows.
+// Offers the attacks of its current form to the AI. The inputs count only if a player controls it.
 void char_script_Amnion::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a8b2c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);

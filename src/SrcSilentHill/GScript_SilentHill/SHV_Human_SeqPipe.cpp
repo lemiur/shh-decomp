@@ -1228,8 +1228,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Counter_Up, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Counter_Up)
 
-
-// Counterattack after a backward dodge, also for axes. The weapon can hit from tick 21 to 27.
+// Counterattack after a backward dodge, also for axes. Order soldiers with a pipe can also answer a
+// counterattack with it. The weapon can hit from tick 21 to 27.
 short sq_idx_Pipe_Counter_Down;
 SCRIPT_SEQUENCE(seq_Pipe_Counter_Down, char_script_Human, "Pipe_Counter_Down", sq_idx_Pipe_Counter_Down) // FUNCTION: SHH 0x10b51710
 

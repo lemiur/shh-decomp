@@ -66,7 +66,7 @@ void TRndLight::Init() // FUNCTION: SHH 0x110e8a50
 
 }
 
-// Applies the queued links between lights and the single objects they light: removals first, then additions.
+// Applies the queued light-to-object links, removals first. A light that has an object gets no second one.
 void TRndLight::SychronizeRenderableAssociation() // FUNCTION: SHH 0x110e8b00
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightAssociationRemoveList.Length()); ++i)
@@ -136,7 +136,7 @@ void TRndLight::SychronizeRenderableAssociation() // FUNCTION: SHH 0x110e8b00
 
 
 }
-// Deletes the queued lights and returns the clones of destroyed lights to their pools.
+// Deletes the queued lights and returns the queued clones to their pools, but nothing ever queues any.
 void TRndLight::DeleteDeferredLights() // FUNCTION: SHH 0x110e8d10
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightList.Length()); ++i)
@@ -507,7 +507,7 @@ void TRndVertexLight::Update() // FUNCTION: SHH 0x110e9980
 
 
 }
-// Queues the light's clone for release and frees its lists of lit objects.
+// Frees the light's lists of lit objects. A clone would be queued for release, but none is ever made.
 TRndPixelLight::~TRndPixelLight() // FUNCTION: SHH 0x110e9a20
 {
 	if (GetCloneRef() && !(m_flags & RND_LIGHT_FLAG_CLONE))
@@ -848,7 +848,7 @@ TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenua
 }
 
 // Unregisters the light and frees its texture, shadow maps, cached sector data, the five extra cube face lights
-// and the lists of lit objects. A clone is only queued for release.
+// and the lists of lit objects. A clone would be queued for release, but none is ever made.
 void TRndProjectorLight::DefaultDestructor() // FUNCTION: SHH 0x110ea860
 {
 	TRndShadowMapAgent::UnregisterProjector(this);
@@ -1443,7 +1443,7 @@ void TRndProjectorLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ebbb0
 }
 
 // Recomputes all of the light's constant blocks after a change in mid-frame, such as turning its shadows off.
-// Each block keeps its sort key.
+// Sort keys stay, but the sun strength in every block goes back to 0.
 void TRndProjectorLight::RefreshShaderConstants() // FUNCTION: SHH 0x110ebc50
 {
 	for (unsigned int i = 0; i < sizeof(m_pShaderConstants) / sizeof(m_pShaderConstants[0]); ++i)

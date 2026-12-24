@@ -543,8 +543,8 @@ bool TProperty_DropList::Equals(const TProperty* pProperty, bool bCompareDesc) c
 
 
 
-
-// Selects the entry with the given name; case matters. An unknown name selects the first entry, with a warning.
+// Selects the entry with the given name; case matters. An unknown name selects the first entry, but the warning
+// about it then crashes: Constrain() passes a character where its format text needs a string.
 void TProperty_DropList::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100ed1d0
 {
 	int nIndex = -1;
@@ -674,8 +674,8 @@ bool TProperty_StringDropList::Equals(const TProperty* pProperty, bool bCompareD
 
 
 
-
-// Stores the string if it is one of the choices, otherwise the first choice.
+// Stores the string if it is one of the choices. Any other string should become the first choice, but the
+// warning that comes first passes a character where its format text needs a string, and crashes.
 void TProperty_StringDropList::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100ed9a0
 {
 	SetValue(aPropertyDataPtr, strValue, nArrayIndex);
@@ -686,7 +686,7 @@ TString TProperty_StringDropList::GetString(void* const pCurrent, short nArrayIn
 {
 	return GetValue(pCurrent, nArrayIndex);
 }
-// Replaces a string that is not a choice by the first choice, or empties it when there are no choices.
+// Should turn an unknown string into the first choice, but the warning crashes. Empties it if there are none.
 void TProperty_StringDropList::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100eda30
 {
 	if (!dChoose.IsEmpty())
@@ -1302,7 +1302,7 @@ void* TProperty_FilterGroupInterface::GetPropertyDataPtrForFilterIndex(void* con
 {
 	return static_cast<char*>(aPropertyDataPtr) + offset;
 }
-// Compares addresses, not text, so a typed label isn't found. An integer filter becomes 0, a bool filter true.
+// Meant to select a label by its text, but compares addresses and finds none: bool becomes true, int crashes.
 void TProperty_FilterGroupInterface::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100efcc0
 {
 	int nIndex = m_aDropStringArray.Idx(*strValue);
@@ -1358,7 +1358,7 @@ bool TProperty_FilterGroupInterface::IsEqualItem(void* aPropertyDataPtr, TProper
 
 	return bIsEqual;
 }
-// Clamps the filter value to the range of the labels, then constrains the children that it selects.
+// Clamps the filter value, then constrains the children it selects. The warning about a negative one crashes.
 void TProperty_FilterGroupInterface::Constrain(void* aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100eff40
 {
 	int nData = GetFilterIndex(aPropertyDataPtr, nArrayIndex);

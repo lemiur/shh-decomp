@@ -961,7 +961,7 @@ void TStreamManager::RemoveInstanceCallbacks(void* pInstance) // FUNCTION: SHH 0
 			m_StreamingInstanceData.Remove(i);
 	}
 }
-// Asks for a shutdown. Update() then unloads all groups; IsShutdownComplete() returns true when it is done.
+// Asks for a shutdown. Update() and SynchronizeWithRender() must both keep running to unload all groups.
 void TStreamManager::BeginShutDown() // FUNCTION: SHH 0x10f2c260
 {
 	ASSERTMSG(Threading_GetCurrentThreadIndex() == 0, "StreamMgr Shutdown() can only be called from the main thread!");
@@ -3603,9 +3603,9 @@ bool TStreamManager::IsStreamGroupUnloaded(int groupIndex) // FUNCTION: SHH 0x10
 
 }
 
-
-// Marks a group for unloading; the memory is freed later, when the stream manager picks the group up. Does
-// nothing when streaming is off, for the global group, or when the group is already unloaded.
+// Marks a group for unloading; the memory is freed later, when the stream manager picks the group up. A group
+// whose files are being loaded loses the mark once it is activated, and stays in memory. Does nothing when
+// streaming is off, for the global group, or when the group is already unloaded.
 void TStreamManager::UnloadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31320
 {
 	if (!m_bStreamingEnabled)

@@ -239,10 +239,10 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndTexture* pInte
 
 
 
-
-// Takes a texture from the pool that is meant not to share its real texture with pInternalTextureToExclude.
-// This is only certain when the pool has to create a new one: if any free texture qualifies, the pool still
-// hands out the first free one, which may be another.
+// Takes a free texture from the pool that is meant not to share its real texture with
+// pInternalTextureToExclude. If any free texture qualifies, the pool still hands out the first free one, which
+// may be another. If none does, the search runs past the end of the free list and crashes on a null node, so no
+// new texture is created. Without a texture to exclude, it works like AcquireTexture().
 TRndDynamicTexture* TRndDynamicTextureManager::AcquireTextureExclusive(TRndDynamicTextureFormat format, TRndDynamicTexture* pInternalTextureToExclude) // FUNCTION: SHH 0x1106b710
 {
 	TRndDynamicTexturePool* pPool = m_pTexturePool[format];

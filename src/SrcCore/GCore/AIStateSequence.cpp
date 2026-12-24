@@ -115,9 +115,9 @@ void TAIStateSequence::Uninitialize() // FUNCTION: SHH 0x106d6ff0
 
 
 
-// Plays the queued animation sequences one after the other. A task with m_bAutoDetect set is over as soon as
-// the character plays a different sequence; other tasks go on until something else ends the state. The state is
-// complete when there is no next task to start.
+// Meant to play queued animation sequences, going on to the next once the character has left one with
+// m_bAutoDetect set. Nothing calls AddSequenceTask(), so the queue is always empty: the state only marks the
+// AI's sequence status as set and then waits until something else ends it.
 void TAIStateSequence::Update() // FUNCTION: SHH 0x106d7020
 {
 

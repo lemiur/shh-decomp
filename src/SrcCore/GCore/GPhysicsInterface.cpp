@@ -24,7 +24,7 @@
 namespace physics { namespace sim { bool GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity); } }
 
 
-// Returns true if the geometry of the level blocks the line between two points. Objects in the way don't count.
+// Returns true if the level geometry or an object of the scene class, such as a static mesh, blocks the line.
 static bool SimpleSceneRayTrace(const TVector& from, const TVector& to) // FUNCTION: SHH 0x102233b0 static SimpleSceneRayTrace
 {
 	physics::tests::TWorldTraceOutput output;
@@ -71,7 +71,7 @@ void physics::world::PreCache(const TString& map) // FUNCTION: SHH 0x102232e0
 {
 	TPhysicsManager::Instance()->GetWorld()->PreCache(map);
 }
-// Creates the collision for the level geometry and gives the renderer a test for blocked lines of sight.
+// Creates the collision for the level geometry. The line of sight test it gives the renderer is never used.
 void physics::world::Init(const TString& map) // FUNCTION: SHH 0x10223340
 {
 	TPhysicsManager::Instance()->GetWorld()->Init(map);

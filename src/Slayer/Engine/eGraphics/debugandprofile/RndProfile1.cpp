@@ -39,7 +39,7 @@ void TRndProfile::EndGPUSampleCallback(unsigned int context) // FUNCTION: SHH 0x
 	reinterpret_cast<TRndProfile*>(context)->m_accumulatedTicks = ticks.QuadPart - reinterpret_cast<TRndProfile*>(context)->m_ticks;
 }
 
-// Takes a sample's time off its parent, and so on upward, so that each keeps only its own time.
+// Takes a sample's time off its parent, and so on upward. Nested samples are not timed, so this takes off 0.
 void TRndProfile::SubtractChildTime(TRndProfile* pChild) // FUNCTION: SHH 0x1102ec10
 {
 	TRndProfile* pParent = pChild->m_pParent;
@@ -53,7 +53,7 @@ void TRndProfile::SubtractChildTime(TRndProfile* pChild) // FUNCTION: SHH 0x1102
 
 }
 
-// Reports the frame's GPU samples to the timers, summed by name and without child time, and clears the list.
+// Reports the frame's GPU samples to the timers, summed by name, and clears the list. Nested ones count as 0.
 void TRndProfile::OutputStats() // FUNCTION: SHH 0x1102ec60 // MATCH-PENDING: R17, the empty dead conditional stands in for the X360 GPU-profiler BlockUntilIdle; without it every register is off by one, and the PC text is unknown
 {
 	if (false && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_GPUPROFILER)) // X360 _d lines 55-57 block the GPU until idle here; the PC build compiles the test away

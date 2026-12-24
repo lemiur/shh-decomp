@@ -597,7 +597,7 @@ void physics::import::THavokDataLoader::Init() // FUNCTION: SHH 0x108b21a0
 	TResourceManager::RegisterAssetType(RESOURCETYPE_HAVOK_DATA, false, ResourceSerialize, 0, ResourceFree, 0, 0, 0);
 }
 
-// Locks a collision file, loading it if needed. Notes the type per thread, for ResourceSerialize().
+// Locks a collision file, loading it if needed. Notes the type; all but the main thread share one note.
 TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // FUNCTION: SHH 0x108b2220
 {
 	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
@@ -624,13 +624,13 @@ void physics::import::THavokDataLoader::Free(TResource<void>& data) // FUNCTION:
 		IStandard->base.pIF->Res()->Unlock(data.m_pResBase, false, false);
 }
 
-// Clears the notes about which type each thread is loading.
+// Clears the notes of the type being loaded: one for the main thread and one that all others share.
 void physics::import::THavokDataLoader::Cleanup() // FUNCTION: SHH 0x108b2440
 {
 	for (unsigned short i = 0; i < TC_Count; ++i)
 		m_currentType[i] = RES_Count;
 }
-// Loads a file as sector or as model collision, whichever type Lock() noted for this thread.
+// Loads sector or model collision, by the type Lock() noted for the main thread or for all the others.
 void* physics::import::THavokDataLoader::ResourceSerialize(TArchive& archive, int archiveLen, const TFileName& filename, void* extendedData) // FUNCTION: SHH 0x108b2480
 {
 	void* pData = 0;

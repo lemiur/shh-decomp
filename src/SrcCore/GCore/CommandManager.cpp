@@ -798,8 +798,8 @@ void TCommandManager::ModifyBinding(unsigned char stream, unsigned char command,
 
 
 
-// Adds one binding to a controller layout, identified by device type and layout number. It has no effect on a
-// stream until ActivateConfig() is called.
+// Adds one binding to a controller layout, identified by device type and layout number. Only ActivateConfig()
+// applies a layout to a stream, and nothing calls it.
 void TCommandManager::SetConfigBinding(int deviceUID, int configID, unsigned char cmd, unsigned char device, unsigned char inputObj, unsigned char binding, float minRange, float maxRange, float scalar) // FUNCTION: SHH 0x1010a930
 {
 
@@ -1880,9 +1880,9 @@ void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float 
 
 
 
-
-// Advances the rumble effects and plays the strongest one on each stream. Effects pause while the game is
-// frozen, and finished ones are deleted. The motors stop when rumble is switched off or nothing is playing.
+// Advances the rumble effects, deletes finished ones and plays the strongest one on each stream. Effects that
+// are running when the game freezes stay silent until it goes on, but their time runs on. The motors stop when
+// nothing is playing, and once when rumble is switched off.
 void TCommandManager::TickRumble() // FUNCTION: SHH 0x1010d3d0
 {
 	bool rumbleState = IStandard->base.pIF->pDynamicParams->rumble;
@@ -2166,7 +2166,7 @@ unsigned int TCommandManager::CommandRepeats(unsigned char stream, unsigned char
 	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
 	return static_cast<unsigned int>(state.m_Info.m_Time * 60.0);
 }
-// Returns true in the frame in which a held command auto-repeats.
+// Returns true in the frame in which a held command auto-repeats, which takes 500 seconds of holding.
 bool TCommandManager::CommandRepeated(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e3d0 // Verify the repeat flag return.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2875,7 +2875,7 @@ const char* TCommandManager::BindTargetToString(unsigned char eObject, unsigned 
 	}
 	return 0;
 }
-// Starts the effect at its full magnitude and applies the player's rumble strength setting to the motors.
+// Starts the effect at its full magnitude. Also passes on rumbleScale, but nothing scales the motors by it.
 void TRumble::Init() // FUNCTION: SHH 0x1010f6f0 // Verify the motor-scale setter expansion.
 {
 	m_rMag = m_rMagnitude;

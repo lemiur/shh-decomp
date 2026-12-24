@@ -10,9 +10,9 @@
 
 
 
-
-// Starts with the standard "take" prompt. By default the item goes into the player's hand and the focus point
-// deactivates itself afterwards.
+// Starts with the standard "take" prompt. The item is set to go into the player's hand until the exit delay is
+// over and then into the inventory. The delay starts at 0, so by default the item is packed at once. The focus
+// point deactivates itself afterwards.
 IInvestigationFocusState_Take::IInvestigationFocusState_Take() // FUNCTION: SHH 0x10e731d0
 	: m_bSwitchToPlaceWhenDone(false), m_bJustLoaded(false), m_bHoldInHand(true), m_pForcePassHighlight(0), m_takeSound(""), m_eState(TAKE_DELAY_ACTION_START)
 {
@@ -170,7 +170,7 @@ bool IInvestigationFocusState_Take::ProcessInterrupt() // FUNCTION: SHH 0x10e737
 {
 	return false;
 }
-// Waits, puts the item into the hand or the inventory, waits again if asked to, and fires the triggers.
+// Waits, takes the item and fires the triggers. An item taken into the hand is packed after the exit delay.
 void IInvestigationFocusState_Take::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e73800
 {
 	bool bContinue = true;

@@ -465,8 +465,8 @@ bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radiance
 
 
 
-// Starts without a grid and prepares the view rotations for the six sample directions (up, down, left, right,
-// forward, back).
+// Starts without a grid and computes view rotations for the six sample directions (up, down, left, right,
+// forward, back), but nothing reads them.
 TRndRadiance::TRndRadiance() // FUNCTION: SHH 0x110f1510
 {
 	m_pData = 0;

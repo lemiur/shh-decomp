@@ -179,7 +179,7 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 
 }
 
-// Reads the AHO data of the playing animation, or uses an identity if allowed. With neither, positioning ends.
+// Reads the animation's AHO data; an identity, if allowed, always replaces it. With neither, positioning ends.
 void TGMAnimMeshAHO::RefreshAHOTransformMtx() // FUNCTION: SHH 0x10bfc720
 {
 	if (!m_bUseAHO)
@@ -378,7 +378,7 @@ bool TGMAnimMeshAHO::IsTweenTimeRemaining() const // FUNCTION: SHH 0x10bfce90
 	return m_bUseAHO && m_AHOTweenTime > 0.0f;
 }
 
-// Returns true when the tween is over and the character no longer needs to turn, or has given up on it.
+// Returns true if positioning is on, the tween is over and the character has finished its turn or given up.
 bool TGMAnimMeshAHO::IsAHOTweenAtFinalTM() const // FUNCTION: SHH 0x10bfcee0
 {
 	return m_bUseAHO && m_AHOTweenTime == 0.0f && m_bSmallTrans && m_bSmallRot;

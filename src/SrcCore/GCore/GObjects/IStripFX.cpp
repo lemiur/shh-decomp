@@ -177,7 +177,7 @@ IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStrip
 		return pStrip;
 	return 0;
 }
-// Moves a tracer strip to a new start and end point and restarts it. Asserts on other strips.
+// Lays out a tracer strip anew between two points but does not trigger it. Asserts on others.
 void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos) // FUNCTION: SHH 0x1073b8f0
 {
 	TFXStripTracer* pTracer = rtti_cast<TFXStripTracer>(m_pInstance);

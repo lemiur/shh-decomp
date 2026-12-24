@@ -629,7 +629,7 @@ void TShellCasingsFX::Setup(const TIDString& shellCasingFXId, const TIDString& s
 	m_shellCasingFXId = shellCasingFXId;
 	m_shellCasingAttachmentId = shellCasingAttachmentId;
 }
-// Loads the shell casing effect, if one is set, and finds the point on the weapon where it appears.
+// Loads the shell casing effect, if one is set. It appears at the weapon's origin, as no point is ever named.
 void TShellCasingsFX::Init(IObject* owner) // FUNCTION: SHH 0x10468b30
 {
 	if (!m_shellCasingFXId.IsEmpty())

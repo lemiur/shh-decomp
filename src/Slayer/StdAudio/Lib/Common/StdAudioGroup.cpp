@@ -349,9 +349,9 @@ unsigned int StdAudioGroup::LengthLockless() // FUNCTION: SHH 0x10c3f370
 	return result;
 }
 
-
-// Sends a copy of the event to each item in the group, in order, and makes the group its parent. Attaches the
-// group first if needed. Stops with an error at the first item that can't take the event.
+// Sends a copy of the event to each item in the group, in order. Items that are timelines, such as cues and
+// players, also get the group as their parent. Attaches the group first if needed. Stops with an error at the
+// first item that can't take the event.
 SA_ERROR StdAudioGroup::EnqueueEventToChildren(StdAudioEvent& theEvent) // FUNCTION: SHH 0x10c3f390
 {
 	int id;

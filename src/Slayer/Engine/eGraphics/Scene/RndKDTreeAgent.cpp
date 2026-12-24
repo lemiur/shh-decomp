@@ -37,7 +37,7 @@ TRndKDTreeAgent::~TRndKDTreeAgent() // FUNCTION: SHH 0x1110bff0
 {
 }
 
-// Collects everything the current camera can see in the portal agent's sectors into the output lists.
+// Lists the sectors' visible static models and, if no light is viewing, volumetrics and reflection planes.
 void TRndKDTreeAgent::Execute() // FUNCTION: SHH 0x1110c010
 {
 

@@ -667,7 +667,7 @@ void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) 
 
 
 
-// Precaches the custom text file, in binary form if there is one, then loads the fonts and precaches their
+// Precaches the custom text file, as binary if enabled and found, then loads the fonts and precaches their
 // textures.
 void ICustomTextManager::PreCache() // FUNCTION: SHH 0x10286c20
 {

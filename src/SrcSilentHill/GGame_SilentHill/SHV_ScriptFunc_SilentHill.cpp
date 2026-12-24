@@ -1381,13 +1381,13 @@ void char_script_BaseCharacter::DisableHeadTracking() // FUNCTION: SHH 0x10dde1b
 
 
 
-// Returns the world position that the body follows while the character aims.
+// Returns the body's aim point, which every tick pulls to the weapon target. No code turns the body to it.
 const TVector& char_script_BaseCharacter::GetWeaponTargetBodyFollow() // FUNCTION: SHH 0x10dde1e0
 {
 	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
 	return pCharacter->m_weaponTargetBodyFollow;
 }
-// Returns the world position that the head follows while the character aims.
+// Returns the head's aim point, which every tick pulls to the weapon target. No code turns the head to it.
 const TVector& char_script_BaseCharacter::GetWeaponTargetHeadFollow() // FUNCTION: SHH 0x10dde200
 {
 	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
@@ -1457,13 +1457,13 @@ void char_script_BaseCharacter::SetScreenFilter_off() // FUNCTION: SHH 0x10dde45
 {
 	static_cast<IScreenFilterMgr*>(IScreenFilterMgr::GetSingleton())->StopScreenFilter();
 }
-// Points body and head at a world position at once.
+// Sets the aim points of body and head to a position. The next tick pulls both back to the weapon target.
 void char_script_BaseCharacter::SnapBodyAndHeadToTarget(const TVector& target) // FUNCTION: SHH 0x10dde470
 {
 	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
 	pCharacter->m_weaponTargetBodyFollow = pCharacter->m_weaponTargetHeadFollow = target;
 }
-// Turns Alex's head by an extra yaw and pitch that fade away over the given time. Only works on Alex.
+// Meant to turn Alex's head by an extra yaw and pitch that fade away. Nothing reads them, so it has no effect.
 void char_script_BaseCharacter::HeadTrackingAdditionalRotation(float yawDegrees, float pitchDegrees, float secsToFalloffToZero) // FUNCTION: SHH 0x10dde4d0
 {
 	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
@@ -1912,7 +1912,7 @@ bool char_script_BaseCharacter::IsCameraInputLocked() // FUNCTION: SHH 0x10ddfbe
 {
 	return TGO::GetCameraManager()->IsCameraInputLocked();
 }
-// Shifts the aligned melee camera to the given offset over this many seconds.
+// Shifts the aligned melee camera to the given offset over this many seconds. With 0 the offset is never used.
 void char_script_BaseCharacter::AlignedMeleeCam_Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10ddfc10
 {
 	TCamComAlignedMelee* pCam = rtti_cast<TCamComAlignedMelee>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(CAMERA_COMPONENT_ALIGNED_MELEE));
@@ -2637,7 +2637,7 @@ void char_script_BaseCharacter::Investigation_SetActionDelay(float actionDelay) 
 
 
 // Sets how many seconds the selected point of the investigation waits after its action before it finishes. Only
-// taking an item uses this delay.
+// taking an item waits for it. A sliding block point must keep it at 0, or its move never counts as done.
 void char_script_BaseCharacter::Investigation_SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10de1130
 {
 	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))

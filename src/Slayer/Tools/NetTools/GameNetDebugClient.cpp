@@ -140,7 +140,7 @@ unsigned long TGameNetDebugClient::ConnectionThreadProc(void* pData) // FUNCTION
 	}
 	return 0;
 }
-// Checks whether the connection is up, tells the callback, and tries to connect every 5 seconds if not.
+// Checks the connection, tells the callback and reconnects every 5 seconds to addresses below 128.0.0.0.
 void TGameNetDebugClient::CheckConnection() // FUNCTION: SHH 0x111b6250
 {
 	if (IsStreamValid())
@@ -210,7 +210,7 @@ void TGameNetDebugClient::FlushTextBuffer() // FUNCTION: SHH 0x111b6600
 	MemSet(m_aInputBuffer, 0, sizeof(m_aInputBuffer));
 	m_nBufferPos = 0;
 }
-// Waits up to nTimeout milliseconds for a command from the game. All other input is thrown away.
+// Waits up to nTimeout ms for a command and drops all other input. Never returns if the game hangs up.
 bool TGameNetDebugClient::WaitUntilCommandReceived(const char* pCommand, int nTimeout) // FUNCTION: SHH 0x111b6630
 {
 	if (unk430 || !IsStreamValid())
@@ -648,7 +648,7 @@ void TGameNetDebugClient::SendCommand_ObjectTransform(int instanceId, const TMat
 	SendCommandText(TString("moveobject %d %f,%f,%f,%f,%f,%f", instanceId,
 		axis.x, axis.y, axis.z, position.x, position.y, position.z));
 }
-// Moves the game's debug camera to 80 units behind the given position. The rotation stays the same.
+// Moves the game's debug camera to 80 units behind the given transform, and gives it the same rotation.
 void TGameNetDebugClient::SendCommand_CameraTransform(const TMatrix4& transform) // FUNCTION: SHH 0x111b7170
 {
 	TRotation rotation(*transform.Get_Matrix3());

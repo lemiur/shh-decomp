@@ -168,8 +168,8 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 
 // Finds the first rule that fits the attack and puts its results into dst; returns false if none fits. Table
 // type 0 compares move name and both classes, type 1 (body tables) power level, rank and attacker class, type 2
-// both classes. All types check hit location, category, range, angle and conditions. Reactions, damage and
-// effects already set in dst are kept; the defender's momentum, timing, tween and skip are not.
+// both classes. All types check hit location, category, range, angle and conditions. Reactions, effects and
+// damage in dst are kept, but not percentage damage or the defender's momentum, timing, tween and skip.
 bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation, const TBitField<96>& testCategory, const TBitField<96>* pAttackerCategory, TArray<TString>& dAttackerClass, const TArray<TString>& dDefenderClass, const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) // FUNCTION: SHH 0x10704d80
 {
 	int i;

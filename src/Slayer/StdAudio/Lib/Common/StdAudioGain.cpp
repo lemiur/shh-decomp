@@ -91,8 +91,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::Attach() // FUNCTION: SHH 0x10c3d3b0
 
 
 
-
-// Stops being a reader of the sound input, forgets all buffers and detaches the gain.
+// Forgets all buffers and detaches the gain. The gain stays registered as the reader of its input buffer,
+// because RemoveReader() does nothing.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::Detach() // FUNCTION: SHH 0x10c3d4d0
 {
 	if (m_ppfInput)

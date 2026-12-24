@@ -114,8 +114,8 @@ void TFXParticleCreationParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0
 
 
 
-// Defaults to additive blending, size 5, no weight, a random texture frame and an opacity that rises and falls
-// over the particle's life.
+// Defaults to additive blending, size 5, no weight and an opacity that rises and falls over the particle's
+// life. The texture frame is picked at random, but the default range only holds frame 0.
 TFXParticleLivingParams::TFXParticleLivingParams() // FUNCTION: SHH 0x110142f0
 {
 	m_bUseEndColor = false;
@@ -388,7 +388,7 @@ void TFXParticleTemplate::Setup() // FUNCTION: SHH 0x11015120
 {
 	TResourceManager::RegisterAssetType(RESOURCETYPE_PARTICLE_TEMPLATE, false, ResourceSerialize, 0, ResourceFree, 0, Resource_GetDependencies, 0);
 }
-// Loads the textures the template uses. Warns once about each missing texture but always returns true.
+// Loads the textures the template uses; a missing one becomes the placeholder texture. Always returns true.
 bool TFXParticleTemplate::PreCache() // FUNCTION: SHH 0x11015150
 {
 	m_TextureName.Path_GetName();

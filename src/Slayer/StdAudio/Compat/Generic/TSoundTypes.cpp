@@ -169,8 +169,8 @@ void TSoundListener::SetVelocity(const TVector& velocity) // FUNCTION: SHH 0x10c
 
 
 
-
-// Starts with a falloff range of 1500, the distance at which the volume reaches 0.
+// Starts with a falloff range of 1500, meant as the distance at which the volume reaches 0. Nothing reads the
+// range, so it has no effect on sounds.
 TSoundEmitterParams::TSoundEmitterParams() // FUNCTION: SHH 0x10c8b010
 {
 	fVolumeRange = s_DefaultVolumeRange;

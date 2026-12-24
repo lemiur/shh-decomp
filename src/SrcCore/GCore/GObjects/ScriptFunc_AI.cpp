@@ -107,7 +107,7 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 // Decides whether the character may attack while it moves. The target must be a character. During a goto state
 // that allows attacks, the answer is no if the destination is more than 180 units away and the character is
-// moving away from its target.
+// moving away from its target. A goto state that forbids attacks is not respected: the answer is yes.
 bool scripting::TScriptCharacter::AI_AllowAttackMovement() // FUNCTION: SHH 0x1059c3c0
 {
 	TAI* pAI = m_owner->GetAI();
@@ -216,7 +216,7 @@ bool scripting::TScriptCharacter::AI_GetSquadLeaderInfo(int* id, int* charClass)
 
 	return false;
 }
-// Returns the target's eyes if they are in view, else its last visible point, else its known position.
+// Returns the target's eyes if the AI sees the target, else its last visible point, else its known position.
 TVector scripting::TScriptCharacter::AI_GetTargetAimPosition() // FUNCTION: SHH 0x1059c740
 {
 	TAIBrain* pBrain = m_owner->GetAI()->GetBrain();
@@ -436,7 +436,7 @@ const TIDString& scripting::TScriptCharacter::AI_GetAggressionLevel() // FUNCTIO
 	static TIDString invalidAggression("");
 	return invalidAggression;
 }
-// Sets the character's open level, which a transition or an attack also sets.
+// Sets the character's open level. Transitions and attacks overwrite it, and nothing ever reads it.
 void scripting::TScriptCharacter::SetCharOpenLevel(int openness) // FUNCTION: SHH 0x1059d030
 {
 	m_owner->m_openLevel = openness;
@@ -706,7 +706,7 @@ bool scripting::TScriptCharacter::AI_GetNavMessage(const TVector& position, cons
 {
 	return false;
 }
-// Tells the active sequence, use-hint and goto states of the AI that the current action has finished.
+// Tells the AI's active sequence and use-hint states that the action has finished. The goto state ignores it.
 void scripting::TScriptCharacter::AI_NotifyActionComplete() // FUNCTION: SHH 0x1059d8f0
 {
 	ICharacter* pCharacter = m_scriptData->pCharacter;
@@ -1000,7 +1000,7 @@ float scripting::TScriptCharacter::AI_GetAngleBetweenFacings(const TVector& faci
 	angleDegs = sign < 0.0f ? angleError : -angleError;
 	return angleDegs;
 }
-// For a squad member, returns false if a squad mate or a friendly player blocks the line to the target.
+// Returns false if a squad member has no target, or a mate or friendly player is in the line of fire.
 bool scripting::TScriptCharacter::AI_SafeToShoot() // FUNCTION: SHH 0x1059eb70
 {
 	return TAIActionAttack::SafeToAttack(m_owner->GetAI(), 0);
@@ -1302,7 +1302,7 @@ bool scripting::TScriptCharacter::AI_IsDodgeActive() // FUNCTION: SHH 0x1059f910
 		return m_owner->GetAI()->IsDodgeActive();
 	return false;
 }
-// Makes the squad's brawl pick a new fight owner for this character's target. False if it can't.
+// Makes the squad's brawl choose the fight owner for this character's target again. False without such a brawl.
 bool scripting::TScriptCharacter::AI_InvalidateFightOwner() // FUNCTION: SHH 0x1059f970
 {
 
@@ -1349,19 +1349,19 @@ bool scripting::TScriptCharacter::AI_ForceFightOwner() // FUNCTION: SHH 0x1059fa
 
 
 
-// Sets whether other characters may choose this one as a target.
+// Sets whether attacks may pick this character as their target. The AI can still choose it as its enemy.
 void scripting::TScriptCharacter::AI_SetCanBeATarget(bool canBeATarget) // FUNCTION: SHH 0x1059fb30
 {
 	m_owner->m_canBeATarget = canBeATarget;
 }
 
-// Returns whether other characters may choose this one as a target.
+// Returns whether attacks may pick this character as their target; see AI_SetCanBeATarget.
 bool scripting::TScriptCharacter::AI_CanIBeATarget() // FUNCTION: SHH 0x1059fb50
 {
 	return m_owner->m_canBeATarget;
 }
 
-// Returns true if a squad member is nearer than the target and within the given angle of the line to it.
+// Returns whether a squad mate is nearer than the AI's target and within the angle; ignores targetID.
 bool scripting::TScriptCharacter::AI_FriendlyInWayOfTarget(int targetID, float fAngleThreshold) // FUNCTION: SHH 0x1059fb70
 {
 	if (!m_owner->GetAI()->GetBrain()->Get_TargetObject())

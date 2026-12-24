@@ -147,9 +147,9 @@ bool scripting::TScriptCharacter::UseTrigger() // FUNCTION: SHH 0x105c89b0
 	return false;
 }
 
-
-// Adds a rule for the sequence to play when the character is thrown against a wall. Temporary rules go in front
-// of the permanent ones and end with the current sequence. They are ignored if there is no permanent rule.
+// Adds a rule for the sequence to play when the character is thrown against a wall, but nothing uses these
+// rules. Temporary rules go in front of the permanent ones and end with the current sequence. They are ignored
+// if there is no permanent rule.
 void scripting::TScriptCharacter::WallSplat_DefineRule(scripting::TSequence* sequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, int m_fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8a50
 {
 	ASSERTMSG(bUpperBody || bLowerBody, TErrorString("You can't have Upper Body and Lower Body false for the WallSplat_DefineRule because that would be no splat."));

@@ -1432,22 +1432,22 @@ void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IA
 
 
 
-// Returns the number of AI actions in the AI database.
+// Returns the number of AI action types that the game knows, not how many the AI database has settings for.
 int TAITools::GetNumActions() // FUNCTION: SHH 0x106149b0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumActions();
 }
-// Returns the number of sensors in the AI database.
+// Returns the number of sensor types that the game knows, not how many the AI database has settings for.
 int TAITools::GetNumSensors() // FUNCTION: SHH 0x106149d0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumSensors();
 }
-// Returns the number of goals in the AI database.
+// Returns the number of goal types that the game knows, not how many the AI database has settings for.
 int TAITools::GetNumGoals() // FUNCTION: SHH 0x106149f0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumGoals();
 }
-// Returns the number of character classes in the AI database.
+// Returns the number of character classes that the game knows; the engine itself has none.
 int TAITools::GetNumCharacterClasses() // FUNCTION: SHH 0x10614a10
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumCharClasses();

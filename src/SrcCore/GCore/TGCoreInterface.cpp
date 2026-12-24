@@ -354,7 +354,7 @@ void TGCoreInterface::GetGameModeNames(TArray<TString>& dModeNames, TArray<int>&
 	dModeNames.Add(TString(static_cast<const char*>("Action")));
 	dModeFlags.Add(2);
 }
-// Returns a property reader by ID. Only ID 1, the weapon property reader, exists; others give NULL.
+// Meant to return the weapon property reader for ID 1, but nothing ever sets that reader. Always returns NULL.
 TGPropertyReader* TGCoreInterface::GetPropReader(int readerID) // FUNCTION: SHH 0x108844c0
 {
 	switch (readerID)
@@ -400,7 +400,7 @@ TAIConditionMgr* TGCoreInterface::AI_AllocateConditionManager() // FUNCTION: SHH
 {
 	return new TAIConditionMgr;
 }
-// Creates an AI action of one of the core types. Returns NULL for any other type.
+// Creates a core AI action. Returns NULL for any other type and for 21 core types, such as UseCoverPoint.
 TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10884650
 {
 	switch (eAction)
@@ -411,7 +411,7 @@ TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 
 	}
 	return 0;
 }
-// Creates an AI goal of one of the core types. Returns NULL for any other type.
+// Creates a core AI goal. Returns NULL for any other type and for 6 core types, such as UseHintCoverPoint.
 TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10885830
 {
 	switch (eGoal)
@@ -672,8 +672,8 @@ unsigned int TGCoreInterface::SequenceCategoryToBit(const char* pCategoryName) /
 
 
 
-
-// Returns the names of all core sequence categories that are set, separated by commas. Used in debug displays.
+// Returns the names of the core sequence categories that are set, separated by commas, for debug displays.
+// Leaves upAttack, downAttack, leftAttack and rightAttack to TGSilentHillInterface's version.
 TString TGCoreInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10887e90
 {
 	TString str;

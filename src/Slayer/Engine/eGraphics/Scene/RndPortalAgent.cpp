@@ -2318,7 +2318,7 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox&
 	hull.Plane(4).Compute(pVertices[6], pVertices[7], pVertices[4], 0.0f);
 }
 
-// Fills hull with a view-aligned box, 1.4 radii wide, on a sphere and the space behind it up to the far clip.
+// Fills hull with a view-aligned box, 1.4 radii wide, from a sphere to a far clip distance behind it.
 void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphere& sphere, TRndConvexHull& hull) // FUNCTION: SHH 0x111150e0
 {
 
@@ -2832,7 +2832,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 
 }
 
-// Picks the light's shadow map resolution, level 0 (full) to 4, from the size of its cone on screen.
+// Picks the light's shadow map level from its cone's size on screen: 0 full, 1 half, 2 to 4 no shadow.
 void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x11117300
 {
 
@@ -3580,7 +3580,7 @@ unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSect
 	return 1;
 }
 
-// Finds the sectors (at most 8) an object is in or reaches into through a portal; returns their number.
+// Finds the sectors (at most 8) that an object is in or touches, also through portals; returns their number.
 unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // FUNCTION: SHH 0x1111a0b0
 {
 
@@ -3838,7 +3838,7 @@ void TRndPortalAgent::SetCameraOverride(TRndSector** ppCameraSectors, int numSec
 	m_pCameraConvexHullOverride = pConvexHull;
 }
 
-// Removes the current camera's "visible" marks from everything it put in the output lists.
+// Removes this camera's "visible" marks from the listed dynamic, static and skybox objects and their parents.
 void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 {
 

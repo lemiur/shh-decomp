@@ -36,7 +36,7 @@
 
 
 
-// Starts with a threshold and a maximum of 1, so only full confidence sets the AI's alarm level.
+// Sets the maximum confidence to 1. The threshold only controls the AI's alarm level, which nothing reads.
 TAISensorBaseStimulatable::TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068cc60
 	: m_fLastSensorUpdate(0.0f), m_fStimulationThreshold(1.0f), m_fStimulationMax(1.0f)
 {

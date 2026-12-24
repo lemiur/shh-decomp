@@ -800,7 +800,7 @@ void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_
 
 
 }
-// Records the wall's normal, its angle to the character and the place of the hit, then tries a wall splat.
+// Records the wall's normal, its angle to the character, the hit's place and a wall splat nobody reads.
 void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_Bump& output, bool bHitWall) // FUNCTION: SHH 0x105694d0
 {
 	TVector wallNormal = params.m_normal;
@@ -864,7 +864,7 @@ bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x1056980
 	return physics::helpers::GetCharacterAABB(bound, this);
 }
 
-// Picks the wall splat for a character in a reaction: wall, rail or low ledge, facing it or backing into it.
+// Notes whether a reacting character hits a wall, rail or ledge, with its front or back. Nothing reads this.
 void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // FUNCTION: SHH 0x10569820 // MATCH-PENDING: R17, six code-free statements (lines 907-912) at X360 _d lines 905-914 (no code there; owner ruling 2026-12-11)
 {
 
@@ -1681,7 +1681,7 @@ float ICharacter::GetPrimaryBoundHeight() const // FUNCTION: SHH 0x1056d160
 {
 	return m_fPrimaryBoundHeight;
 }
-// Measures the movement bound, or else the largest bound. Radii under 10 become 10, heights under 10 become 69.
+// Measures the movement bound, or uses the largest radius as radius and height. Under 10 they become 10 and 69.
 void ICharacter::UpdatePrimaryBoundDimensions() // FUNCTION: SHH 0x1056d180
 {
 	m_fPrimaryBoundRadius = 0.0f;

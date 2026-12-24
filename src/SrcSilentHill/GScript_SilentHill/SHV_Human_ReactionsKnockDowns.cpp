@@ -7,8 +7,8 @@
 
 
 // Heavy hit high from the front: the character falls on his back and goes on to OnBack_Idle, or to OnBack_Death
-// if he is dead. A button press timed for frames 41 to 51 gives a handspring instead, but not if the player
-// already pressed one just before frame 36. The death of Curtis gets its own sounds and an animated camera.
+// if dead. At frames 41 to 51, a button press in the last 15 ticks gives a handspring instead, unless the
+// player already pressed one in the 10 ticks before frame 36. Curtis's death has its own events and camera.
 short sq_idx_R4_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_R4_Hit_High_Front, char_script_Human, "R4_Hit_High_Front", sq_idx_R4_Hit_High_Front) // FUNCTION: SHH 0x10b9fe90
 

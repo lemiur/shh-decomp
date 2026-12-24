@@ -57,7 +57,7 @@ void _UI::TUICreditsScript::OnMapUnload() // FUNCTION: SHH 0x10d8cd80
 		}
 	}
 }
-// Reads the credits line by line from the "SHVcredits" text, blank lines included.
+// Reads the credits from the "SHVcredits" text, one entry per line. Skips blank lines and # comments.
 void _UI::TUICreditsScript::Init() // FUNCTION: SHH 0x10d8cf70
 {
 	m_dCreditsList.Clear();

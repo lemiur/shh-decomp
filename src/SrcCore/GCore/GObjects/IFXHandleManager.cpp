@@ -188,9 +188,9 @@ static int L_CmpStr(const TIDString* p1, const TIDString* p2) // FUNCTION: SHH 0
 	return StrICmp(p1->ToCharPtr(), p2->ToCharPtr());
 }
 
-
-// Loads the "fx_strings" table, which gives the particle group file for each effect ID. Aborts the game if the
-// table cannot be loaded. The list of IDs is sorted and contains an empty ID for "no effect".
+// Loads the "fx_strings" table, which gives the particle group file for each effect ID. The list of IDs is
+// sorted and contains an empty ID for "no effect". The abort for a table that could not be loaded is never
+// reached, because LoadNameTable() always returns the table number it was given.
 TFXIDStringTable::TFXIDStringTable() // FUNCTION: SHH 0x1072ade0
 	: m_stringTableID(1)
 {

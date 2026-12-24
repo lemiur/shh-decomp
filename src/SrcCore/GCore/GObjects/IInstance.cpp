@@ -204,7 +204,7 @@ const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(c
 	}
 	return 0;
 }
-// Returns true if the property still has the value that the chosen template gives it.
+// Returns true if the property still has the value the chosen template gives it. Parent templates do not count.
 bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SHH 0x10335500
 {
 	const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName);

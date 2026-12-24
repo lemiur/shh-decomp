@@ -198,8 +198,8 @@ long StdAudioCurve::GetProperties(char* pProperties, bool bSwapEndian) const // 
 
 
 
-
-// Replaces all points of the curve with a copy of the given ones.
+// Replaces the curve's points with the given ones, but doesn't copy them: both arrays then share the memory,
+// and both free it in the end. The old points are leaked.
 void StdAudioCurve::SetPoints(const StdAudioArray<StdAudioCurvePoint>& points) // FUNCTION: SHH 0x10c30460
 {
 	m_Points = points;

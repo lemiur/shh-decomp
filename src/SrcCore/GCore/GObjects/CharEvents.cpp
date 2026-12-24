@@ -48,7 +48,7 @@ CHAR_EVENT_POOL(TCharEvent_ItemCollision); CHAR_EVENT_POOL(TCharEvent_ChangeVelo
 
 
 // Creates the sound for the cue name and registers it with the character's event manager. The pointer stays
-// null when the cue can't be loaded.
+// null without a cue name or script definition. An unknown cue is not noticed here.
 void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723140
 {
 	if (!m_soundCueName.IsEmpty())
@@ -186,8 +186,8 @@ TCharEvent_Sequence::~TCharEvent_Sequence() // FUNCTION: SHH 0x10723740
 	m_events.Clear();
 }
 
-
-// Registers the entry under its sequence or animation name, prepares its events, and sorts them by frame.
+// Registers the entry under its sequence or animation name, and sorts its events by frame. The Init call to the
+// events does nothing, as no timed event has an Init of its own.
 void TCharEvent_Sequence::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723820
 {
 
@@ -202,7 +202,7 @@ void TCharEvent_Sequence::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10
 }
 
 
-// Lets each event of the sequence finish its setup in the level.
+// Passes the call on to the timed events. Has no effect, as none of them has a setup step for the level.
 void TCharEvent_Sequence::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x107238d0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -492,13 +492,13 @@ void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-// Defaults to a volume of 100 and a range of 500.
+// Defaults to a volume of 100 and a range of 500. The footstep manager ignores both.
 TCharEvent_Footstep::TCharEvent_Footstep() : m_volume(100.0f), m_range(500.0f) // FUNCTION: SHH 0x10724490
 {
 }
 
-// Plays a footstep at a bone, as a loop when a loop id is given. Single steps get a random pitch within the set
-// variation. Warns when the bone name is missing.
+// Plays a footstep's sound, and its effect at a bone. With a loop id only the effect runs, once; nothing loops.
+// The random pitch has no effect, as the footstep manager ignores it. Warns when the bone name is missing.
 void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724560
 {
 
@@ -547,7 +547,7 @@ void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-// Stops the footstep loop with this id; does nothing when the id is empty.
+// Meant to stop the footstep loop with this id. Has no effect, as footsteps never loop.
 void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x107248b0
 {
 	if (!m_loopID.IsEmpty())

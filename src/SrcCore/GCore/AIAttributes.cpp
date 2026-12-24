@@ -137,8 +137,8 @@ TAIAttributes::TAIAttributes_Data::~TAIAttributes_Data() // FUNCTION: SHH 0x105e
 
 
 
-// Starts with the default attribute values, no attribute set and "Tick" as the script function to run each
-// tick.
+// Starts with default attribute values and no attribute set. "Tick" is stored as the script function to run
+// each tick, but nothing runs it.
 TAIAttributes::TAIAttributes() : m_nCharacterSetHash(0) // FUNCTION: SHH 0x105ee700
 {
 
@@ -187,8 +187,8 @@ bool TAIAttributes::SynchToAttribRecord(TAIDB_AttributeSetRecord* pRecord) // FU
 
 
 // Exposes the AI tuning values to the editor: sight, hearing and hint ranges, squad and ranged attack
-// permissions, confidence, awareness decay, the initial drives, the aggression level and the script function
-// that runs each tick.
+// permissions, confidence, awareness decay, the initial drives and the aggression level. The tick script
+// function is offered too, but nothing runs it.
 void TAIAttributes::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105ee930
 {
 

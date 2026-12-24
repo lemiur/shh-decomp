@@ -545,7 +545,7 @@ void IMesh::Object_Remove() // FUNCTION: SHH 0x1041a3e0
 		m_pMesh = 0;
 	}
 }
-// Applies the chosen mesh property template, unless this mesh has its own property settings.
+// Resets the mesh properties to the defaults, unless they are overridden. No property template is ever loaded.
 void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 {
 	if (!m_overrideMeshProperties)
@@ -1100,7 +1100,7 @@ void IMesh::SetMeshProperties(int index) // FUNCTION: SHH 0x1041c940
 		}
 	}
 }
-// Returns the number of the property template made for this mesh file, counted from 1, or 0 if there is none.
+// Returns the number of this mesh file's property template, but always 0, as no template is ever loaded.
 int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
 {
 	TString meshName(mesh.m_file.GetFilePath(KEEP_EXT));
@@ -1335,8 +1335,8 @@ void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0
 	}
 }
 
-// Gives the mesh a sun shadow map of its own, and so sharper shadows, for the length of a cutscene, if it is
-// set to use high resolution shadows.
+// Gives the mesh a shadow map of its own, and so sharper shadows, for the length of a cutscene, if it is set to
+// use high resolution shadows.
 void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1041dc50
 {
 	IObject::Event_CineStart(pCine);
@@ -1354,7 +1354,7 @@ void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0
 
 
 
-// Puts the mesh back on the shared sun shadow map after a cutscene.
+// Puts the mesh back on the shared shadow maps after a cutscene, if it is set to use high resolution shadows.
 void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
 {
 	IObject::Event_CineEnd();
@@ -1371,8 +1371,8 @@ void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
 
 
 
-
-// Starts ticking the mesh, but only if it plays a cutscene animation or its parent moves with one.
+// Starts ticking the mesh, but only if it has cinematics or its parent has the "Transform Cinematics" option
+// set.
 void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 {
 	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_bTransformCinematics))
@@ -1380,7 +1380,7 @@ void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 	}
 }
-// Stops ticking the mesh, but only if it or its parent plays a cutscene animation.
+// Stops ticking the mesh, but only if it or its parent has cinematics, whether they are playing or not.
 void IMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x1041de00
 {
 	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_pCinematics))
@@ -1395,7 +1395,7 @@ void IMesh::Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamag
 		m_breakController.TakeDamage(*params.m_pDamage);
 }
 
-// Breaks the mesh, acts on the linked objects, turns its collision off unless set to keep it, and may explode.
+// Breaks the mesh, acts on the linked objects, and turns its collision off unless it is set to keep it.
 void IMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1041dea0
 {
 	if (m_bAllowBreak && params.m_pDamage)
@@ -1442,7 +1442,7 @@ void IMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1041dea0
 
 
 
-// Spawns the mesh's explosion, if one is set.
+// Spawns the explosion chosen for the mesh, but has no effect, as no code ever chooses one.
 void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 {
 	if (m_eExplosion != -1)

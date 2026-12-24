@@ -120,7 +120,7 @@ void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
 	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000010);
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000010);
 }
-// Loads the sounds and effects in advance that every human may need: weapons, saw, doors, breathing, items.
+// Loads effects in advance that every human may need: dust, blood, smoke, sparks. The sound calls do nothing.
 void char_script_Human::PreCache() // FUNCTION: SHH 0x10adad30
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	c.SoundPreCache("ELE100");
@@ -2234,7 +2234,7 @@ bool char_script_Human::Script_ExecuteScript(const TIDString& ScriptName, void* 
 
 
 
-// Names a hit "defend" when the human blocks it with immunity on. The base class then works out the wound.
+// Lets the base class name the wound. The "defend" set here for an immune block never has any effect.
 void char_script_Human::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ae4cc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2398,10 +2398,10 @@ void char_script_Human::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-// Updates what depends on the situation while the human is alive: interactions, item controls, head tracking,
-// the switch to the interaction state, the aim layer of melee attacks, the category for the weapon in hand, the
-// footstep noise that the AI can hear, and the slow healing of Elle and Wheeler. For a dead human it only turns
-// off the saw's engine effect and sound.
+// Updates what depends on the situation while the human is alive: interactions, item controls, the switch to
+// the interaction state, the aim layer of melee attacks, the category for the weapon in hand, the footstep
+// noise that the AI can hear, and the slow healing of Elle and Wheeler. The head tracking never runs. For a
+// dead human it only turns off the saw's engine effect and sound.
 void char_script_Human::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10ae5350
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2637,10 +2637,10 @@ void char_script_Human::Bounds_Update() // FUNCTION: SHH 0x10ae5d00
 
 
 
-// Turns the head with the camera stick (player) or with the movement input (AI). While the camera stick is at
-// rest and there is a stalk target within about 79 degrees of straight ahead, the head turns to that target.
-// While walking, running or stalking, the head turns at most half as far to the side. Only the head of Alex
-// really moves.
+
+// Turns the head with the camera stick (player) or the movement input (AI), or to a stalk target within about
+// 79 degrees of straight ahead while the camera stick is at rest. While walking, running or stalking, it turns
+// at most half as far to the side. Never runs, because nothing sets HV.Enabled; only Alex's head could move.
 void char_script_Human::Head_UpdateTracking() // FUNCTION: SHH 0x10ae5d20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2790,8 +2790,8 @@ void char_script_Human::Nav_DodgeRollControl() // FUNCTION: SHH 0x10ae6540
 
 
 
-// Restores 0.025 of this character's own hit points per tick, up to full health, once 300 ticks have passed
-// since its last reaction or grab. Runs only for the allies Elle and Wheeler.
+// Restores 0.025 hit points per tick, up to full health, once 300 ticks have passed since this character's last
+// reaction or grab. Runs only for the allies Elle and Wheeler.
 void char_script_Human::Ally_RegenerateHealth() // FUNCTION: SHH 0x10ae6d10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4256,10 +4256,10 @@ int char_script_Human::Melee_SelectDodgeDirection() // FUNCTION: SHH 0x10aeab10
 
 
 
-// Selects the bone from dTargetBoneList that is horizontally closest to vSourcePos, targets it and returns its
-// position in vTargetPos. Changes nothing during an attack, without the stalk button, within 30 ticks of the
-// last change, or, once a bone is selected, while nobody moves. Without bAllowAnyBone it only moves to a bone
-// with a neighboring index. Always empties the list.
+// Targets the bone from dTargetBoneList horizontally closest to vSourcePos. Writes its position to vTargetPos
+// if the choice is new, but not when none was selected before and the first in the list wins. Nothing changes
+// during an attack, without the stalk button, for 30 ticks after a change, or, once a bone is selected, while
+// nobody moves. Without bAllowAnyBone only neighboring indices are allowed. Always empties the list.
 void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTargetPos, bool bAllowAnyBone) // FUNCTION: SHH 0x10aeb0d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5041,8 +5041,8 @@ void char_script_Human::Ranged_UpdateReticule() // FUNCTION: SHH 0x10aeec80
 
 
 // Sets how accurately a gun shoots. The player loses accuracy by moving, turning the camera and recoil. Wheeler
-// always gets full accuracy as an AI; other AIs get 0.8, or 0.5 when someone moves or the target is fighting,
-// dodging or over 400 units away.
+// always gets full accuracy as an AI; other AIs get 0.8, or 0.5 when the shooter or the target moves more than
+// about 3 units in a tick, or the target is fighting, dodging or over 400 units away.
 void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5318,9 +5318,9 @@ void char_script_Human::Ranged_HandleShotgunFire(float rCenterSpread, float rWil
 
 
 
-// Fires a fully automatic gun while the trigger is held, one shot every AutomaticFireRate ticks. Stops the
-// firing clip when the trigger is released, the ammo runs out or the combat wheel is open. Returns true if it
-// fired.
+// Fires a fully automatic gun while the trigger is held, one shot every AutomaticFireRate ticks. Returns true
+// if it fired. When the trigger is released, the ammo runs out or the combat wheel is open, it stops the
+// sequence on layer 1; the firing clip plays on layer 7, so it is not cut short.
 bool char_script_Human::Ranged_HandleAutomaticFire() // FUNCTION: SHH 0x10aefb90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5796,9 +5796,9 @@ void char_script_Human::Item_EquipSelected(bool bPlayAnimation) // FUNCTION: SHH
 
 
 
-
-// Puts away the item in the hand; a temporary weapon is dropped instead. With bPlayAnimation it only asks for
-// it, and the equip controls play the clip later.
+// Puts away the item in the hand. For a temporary weapon it only empties the temporary slot: the drop has no
+// effect, because it is requested without overrideCanDrop. With bPlayAnimation it only asks for it, and the
+// equip controls play the clip later.
 void char_script_Human::Item_UnequipSelected(bool bPlayAnimation) // FUNCTION: SHH 0x10af10c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5932,8 +5932,8 @@ void char_script_Human::Item_UpdateWeaponState() // FUNCTION: SHH 0x10af12a0
 
 
 
-// Sets the point that the weapon aims at: the targeted bone of the stalk target, else the position of the AI's
-// target, or for the player a point 500 units in front of the camera.
+// Sets the point that the weapon aims at: the targeted bone of the stalk target. Without one it is the place
+// where the AI last saw its target, or for the player a point 500 units in front of the camera.
 void char_script_Human::Item_UpdateTarget() // FUNCTION: SHH 0x10af1440
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6136,9 +6136,9 @@ void char_script_Human::Item_SwitchEquipTypeImmediate(int iPickupID) // FUNCTION
 
 
 
-
-// Carries out a change between equipped and not equipped. Playing the clip, it packs or drops the old weapon,
-// or draws the new one; the animations of moving and aiming are changed to suit the weapon in both cases.
+// Carries out a change between equipped and not equipped. With bPlayAnimation it plays the clip that packs the
+// old weapon, the drop clip of a temporary one, or the clip that draws the new one. The animations of moving
+// and aiming are changed to suit the weapon in both cases.
 void char_script_Human::Item_SwitchEquipType(bool bPlayAnimation) // FUNCTION: SHH 0x10af1dd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6232,9 +6232,9 @@ void char_script_Human::Item_SwitchEquipType(bool bPlayAnimation) // FUNCTION: S
 
 
 
-
-// Plays the sound of the weapon that was just equipped, and starts the idling engine of the saw or stops it for
-// any other weapon. Upgraded guns have their own sound. Silent in the first frame.
+// Plays the equip sound of the weapon in the hand, and starts the idling engine of the saw or stops it if the
+// saw is not held. Upgraded guns have their own sound. Does nothing in the first quarter of a second of game
+// time.
 void char_script_Human::Item_PlayEquipSFX() // FUNCTION: SHH 0x10af2080
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6446,10 +6446,10 @@ void char_script_Human::Item_SwitchToBareHands() // FUNCTION: SHH 0x10af29b0
 
 
 
-
 // Swaps the idle, look, walk and turn animations for the set that fits the equipped weapon, or restores the
 // unarmed set. Then blends to the new version of the current animation over iTweenFrames, or, when pack and
-// equip animations are disabled, only sets a flag so that the idle and stalk states do it.
+// equip animations are disabled, only sets a flag and leaves the blend to the current state (idle, walking,
+// stalking or aiming).
 void char_script_Human::Item_UpdateWeaponOverrides(int iTweenFrames) // FUNCTION: SHH 0x10af2a30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6649,8 +6649,8 @@ bool char_script_Human::Item_IsAiming() // FUNCTION: SHH 0x10af3410
 
 
 
-
-// Returns true while a recoil animation plays, as the main sequence or on layer 1.
+// Returns true while a recoil animation plays in any animation slot, such as layer 7, where Ranged_Fire starts
+// the firing clip. The second test, for layer 1 alone, adds nothing.
 bool char_script_Human::Item_IsFiring() // FUNCTION: SHH 0x10af34b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);

@@ -336,7 +336,7 @@ TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
 
 }
 
-// Fills the render lists with the translucent objects, back to front in a color pass; skips light passes.
+// Lists the translucent objects: back to front in a color pass, where fading ones are lost; skips light passes.
 void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 {
 	if (!m_pCurrentLight)
@@ -1540,9 +1540,9 @@ struct TRndOcclusionGeometry
 #include "platform_specific\dx9\RndDriver_DX9.hpp"
 #include "System/RndDisplayManager.h"
 
-// Splits the input objects into render lists: opaque ones by light batch and material, translucent ones from
-// back to front, and separate lists for fading objects and the skybox. In a light pass, it also adds the
-// current light to the objects, and lists only what casts a shadow.
+// Splits the input objects into render lists: opaque ones by light batch and, with hint flag 8, by material;
+// translucent ones, from back to front only with flag 2; and separate lists for fading objects and the skybox.
+// A light pass also adds the current light to the objects, and lists only what casts a shadow.
 void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 {
 	ClearOutputLists();

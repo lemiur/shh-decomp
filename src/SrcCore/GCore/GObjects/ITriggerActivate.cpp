@@ -43,7 +43,7 @@ static const char* s_pCommandNames[] =
 };
 
 INSTANCE_IMPLEMENT(ITriggerActivate, ITriggerBound) // FUNCTION: SHH 0x104ee110 // FUNCTION: SHH 0x104ee120 // FUNCTION: SHH 0x104ee130 // FUNCTION: SHH 0x104ee140 // FUNCTION: SHH 0x104ee150
-// By default needs a command from the player, moves the character into place and locks input meanwhile.
+// By default needs no command from the player, moves the character into place and locks input meanwhile.
 ITriggerActivate::ITriggerActivate() // FUNCTION: SHH 0x104ee190
 	: m_bTriggeredFromScript(false)
 	, m_LockInput(true)

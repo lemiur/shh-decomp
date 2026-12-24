@@ -6,7 +6,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 
 struct TRndTexture;
-// The textures for snow, rain, splashes and fog. The effect keeps them locked while it exists.
+// Textures for snow, rain and splashes, locked while the effect exists. Nothing draws with its fog texture.
 struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368550
 	static const char* XML_GetName() { return "WeatherTextures"; }

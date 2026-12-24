@@ -289,7 +289,7 @@ TCineList::iterator TCineList::GetLastEvent(float fTime) // FUNCTION: SHH 0x107a
 
 	return m_iLastAccess;
 }
-// Searches forward for an event of this type, starting with the last event at or before fTime.
+// Searches for this type from the last event at or before fTime onwards. Finds none if no event is so early.
 TCineList::iterator TCineList::GetFirstEventOfType(float fTime, int nType) // FUNCTION: SHH 0x107a3670
 {
 	iterator iEvent = GetLastEvent(fTime);

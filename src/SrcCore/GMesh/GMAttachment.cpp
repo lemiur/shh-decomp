@@ -16,7 +16,7 @@
 
 
 // Creates an attachment point for a named bone, but without a base matrix, so GetWorld() returns only the
-// offset. With bMayaTransform, the X axis of a world transform is mirrored.
+// offset. bMayaTransform has an effect only in a copy that is given a base matrix.
 TGMAttachment::TGMAttachment(const TIDString& strName, const TIDString& strBone, const TMatrix4& mOffset, bool bMayaTransform) // FUNCTION: SHH 0x10bfde20
 	: m_pmBase(0), m_name(strName), m_fScale(1.0f), m_bone(strBone),
 	  m_hAnim(0), m_BoneIndex(-1), m_bMayaTransform(bMayaTransform), m_bDelete(false)

@@ -77,9 +77,9 @@ IInvestigationPuzzle_WireSwap::~IInvestigationPuzzle_WireSwap() // FUNCTION: SHH
 }
 
 
-
-// Lays the puzzle out when the level starts: gives every wire a mesh, moves the box, connector, light and
-// switch meshes into place, and lets the player choose only among the upper connectors and the switch.
+// Lays the puzzle out when the level starts: gives every wire a mesh, moves the connector, light and switch
+// meshes to the position of the wiring box, and activates only the focus points of the upper connectors and the
+// switch.
 void IInvestigationPuzzle_WireSwap::InitInLevel() // FUNCTION: SHH 0x10e8c380
 {
 	IInvestigationPuzzleController::InitInLevel();
@@ -468,7 +468,7 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 	return false;
 }
-// Carries out the last input: picks up or places a wire, throws the switch, moves the selection or cancels.
+// Picks up or places a wire, throws the switch or moves the selection. Back lets go of a wire where it is now.
 void IInvestigationPuzzle_WireSwap::ActionStart() // FUNCTION: SHH 0x10e8e720
 {
 	switch (m_LastInput)
@@ -970,7 +970,7 @@ TXMLWirePuzzleOnOffData::~TXMLWirePuzzleOnOffData() // FUNCTION: SHH 0x10e90800
 {
 	Clear();
 }
-// Reads or writes the on and off meshes and textures of a light or the switch, and its grid location.
+// Reads or writes the on and off meshes of a light or the switch, and textures and a location nothing uses.
 void TXMLWirePuzzleOnOffData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e908c0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("OnMeshName", m_meshNameOn);
@@ -986,7 +986,7 @@ void TXMLWirePuzzleOnOffData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90940
 	IStandard->base.pIF->pRes->PreCache(m_OnTextureName, RESOURCETYPE_TEXTURE, 0);
 	IStandard->base.pIF->pRes->PreCache(m_OffTextureName, RESOURCETYPE_TEXTURE, 0);
 }
-// Loads the on and off meshes and locks both textures in memory. Whatever does not exist stays empty.
+// Loads the on and off meshes and locks both textures, which nothing uses. What does not exist stays empty.
 void TXMLWirePuzzleOnOffData::CreateXMLAssets() // FUNCTION: SHH 0x10e90a80
 {
 	m_meshSpec_On.m_file.Set(m_meshNameOn);
@@ -1081,7 +1081,7 @@ void TXMLWireSwapPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x
 		}
 	}
 }
-// Loads the meshes and textures of all puzzle parts. The editor only loads the base class assets.
+// Loads the meshes and textures of all puzzle parts. The editor only expands focus point blocks.
 void TXMLWireSwapPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e91450
 {
 	if (TGO::RunningEngine())
@@ -1519,8 +1519,8 @@ void TXMLWireSwapPuzzleControllerData::ReleaseMesh(TGMMesh* finishedMesh, int xD
 
 
 
-
-// Defaults: a white highlight, no sounds, the switch off and a base switch-on time of 1.9 seconds.
+// Defaults: a white highlight, no sounds, the switch off and a switch-on time of 1.9 seconds. The switch really
+// stays on for a fifth of that time, plus another fifth for each right wire.
 inline TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e96650
 	: m_meshFadeTime(0.0f)
 	, m_highlightColor(1.0f, 1.0f, 1.0f, 1.0f)

@@ -16,7 +16,7 @@
 
 
 static const char* RESPONSE_TYPES[] = { "No Collision", "Stick", "Bounce", 0 };
-// Defaults to full gravity and chunks that bounce, with a bounciness of 0.25.
+// Defaults to full gravity and a bounciness of 0.25. The collision class and response type are never used.
 ChunkSystem::TSharedPhysicsProperties::TSharedPhysicsProperties() // FUNCTION: SHH 0x105050f0
 	: m_gravityScale(1.0f), m_frictionFactor(0.25f), m_class(PHYSICS_CLASS_PLAYER), m_responseType(RESP_Bounce)
 {}
@@ -149,7 +149,7 @@ void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) 
 	pScriptDef->Prop_AddGrp_("Collide effect properties", m_collideEffectProps, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
 
 }
-// Gives a new chunk its random speed, spin and lifetime, its flags and colour, and its effects.
+// Gives a new chunk its random speed, spin and lifetime, its flags and its effects. The colour is not used.
 void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x10505cc0
 {
 	if (!(m_chunkFlags & 0x20))

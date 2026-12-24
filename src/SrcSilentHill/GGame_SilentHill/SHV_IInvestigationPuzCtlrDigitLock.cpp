@@ -50,8 +50,8 @@ bool IInvestigationPuzzle_DigitLock::ProcessState(TInvestigationInputEnum input,
 }
 
 
-// Returns true if all dials of this lock are right and, for the master, if the other locks are solved as well.
-// A solved lock that is not the master also asks the master to test itself.
+// Returns true if all dials of this lock were right when it last checked them and, for the master, if the other
+// locks are solved as well. A solved lock that is not the master also asks the master to test itself.
 bool IInvestigationPuzzle_DigitLock::TestForSolution() // FUNCTION: SHH 0x10e81280
 {
 	if (m_dDigitPuzzles.Length() == 0 && !m_bIsMasterPuzzle)

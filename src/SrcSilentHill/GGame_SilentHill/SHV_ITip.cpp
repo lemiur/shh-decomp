@@ -82,7 +82,7 @@ bool ITip::Init() // FUNCTION: SHH 0x10d6b200
 
 	return true;
 }
-// Shows the tip in white at the bottom of the screen for its set time, or until untriggered if that is 0.
+// Shows the tip at the bottom of the screen for its set time, or until untriggered if that is 0.
 void ITip::Trigger() // FUNCTION: SHH 0x10d6b260
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_text, TIDStringLiteral("White"), m_time, 1, 3, false);

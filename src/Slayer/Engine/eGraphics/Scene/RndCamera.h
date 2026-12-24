@@ -3,7 +3,7 @@
 
 #include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMathMatrix.h"
-// A set of 128 bits, one per camera ID, that records which cameras or agents have accepted an object.
+// A set of 128 bits, mostly one per camera that accepted an object. Bit 127 means any non-light camera.
 struct TRndSMData
 {
 private:
@@ -74,7 +74,7 @@ inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // FUNCTION: S
 	m_current[3] &= ~mask.m_current[3];
 	return *this;
 }
-// A camera's lens settings: field of view in radians, height over width, clip distances and depth range.
+// Lens settings: field of view in radians (2D: view height), height over width, clip distances, depth range.
 struct TRndProjection
 {
 	float m_fov;
@@ -202,7 +202,7 @@ public:
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&);
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&, unsigned char&);
 };
-// Adds bits to the first word only, that is for the first 32 cameras.
+// Adds bits to the first word only. It serves the flags of sectors, which are not camera bits.
 inline TRndSMData& TRndSMData::operator|=(unsigned int flag)
 {
 	m_current[0] |= flag;

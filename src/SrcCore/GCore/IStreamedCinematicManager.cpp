@@ -277,13 +277,13 @@ void IStreamedCinematicManager::PreCache() // FUNCTION: SHH 0x10768f10
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	Mem_PopCategory("PreCacheCinematic");
 }
-// Returns the size of the cinematic's animations in bytes. The cinematic must be loaded.
+// Returns how many bytes the animations need. Only the cinematic must be loaded, not its animations.
 int IStreamedCinematicManager::GetAnimSize() // FUNCTION: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	return m_assetData->GetAnimSize();
 }
 
-// Creates the event manager, which preloads what its events need. m07_030_010 gets one for German as well.
+// Creates the event manager, which preloads what its events need. For m07_030_010 the German one replaces it.
 void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x107691f0
 {
 	if (!m_strCinematicStream.IsEmpty())
@@ -803,7 +803,7 @@ bool IStreamedCinematicManager::LoadMesh(const TIDString& meshName, const char* 
 		Warning(WARNING_Cinematics, TString("Cinematic %s: Object %s refers to auto-load-mesh named %s, but this could not be found!", *m_strCinematicStream, meshName.ToCharPtr(), targetName));
 	return success;
 }
-// Moves an effect group to position, turned about the X, Y and Z axes by the angles in rotation (radians).
+// Moves an effect group to position and turns it. The angles count as degrees, but LoadFX() passes radians.
 void L_SetOffset(IFXGroup* pGroup, const TVector& position, const TVector& rotation) // FUNCTION: SHH 0x1076b840
 {
 	TRotation rotX(g_vX, rotation.x);

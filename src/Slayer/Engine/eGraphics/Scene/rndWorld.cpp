@@ -200,9 +200,9 @@ void* TRndWorld::Resource_Load(TArchive& archive, int archiveLength, const TFile
 
 
 
-
-// Loads and locks every sector, each within its stream group, and adds the world to the default scene list.
-// Aborts if a sector that belongs to no stream group cannot be loaded.
+// Looks up every sector within its stream group, and loads and locks the ones that are not streamed; streamed
+// sectors that are not in memory yet are left to the streaming system. Adds the world to the default scene
+// list. Aborts if a sector that belongs to no stream group cannot be loaded.
 void TRndWorld::Resource_Init(void* pData) // FUNCTION: SHH 0x110ffdd0
 {
 	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);

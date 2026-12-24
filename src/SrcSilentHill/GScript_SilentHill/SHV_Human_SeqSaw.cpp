@@ -632,9 +632,9 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_Attempt_Low, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Attempt_Low)
 
-// Keeps the saw running after a heavy attack that ended with the button still held, then lowers it. If the
-// target is 80 degrees or more to one side at tick 25, turns a little towards it; characters other than the
-// player then swipe at that side.
+// Keeps the saw running after a heavy attack that ended with the button still held, then lowers it. An AI
+// character whose target is 80 degrees or more to one side at tick 25 turns to face it and swipes at that side.
+// For the player the tested direction is never set, so whether he turns too is arbitrary.
 short sq_idx_Saw_HeavyEnder_Miss;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Miss, char_script_Human, "Saw_HeavyEnder_Miss", sq_idx_Saw_HeavyEnder_Miss) // FUNCTION: SHH 0x10b655e0
 

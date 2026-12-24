@@ -47,8 +47,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-// Starts out empty with the standard prompts. No item is expected, and an item that was placed cannot be taken
-// back.
+// Starts out empty with the standard prompts. No item is expected. By default, an item put down through
+// PlaceItem cannot be taken back; one put down through PlaceItemImmediate always can.
 IInvestigationFocusState_Place::IInvestigationFocusState_Place() // FUNCTION: SHH 0x10e6bed0
 	: m_takeSound(""), m_tsExpectedObject("none"), m_bHoldInHand(true), m_eTakeMode(DONT_TAKE),
 	  m_placeSound(""), m_bExpectedItemIsPlaced(false), m_pQueuedObject(0), m_eState(PLACE_AVAILABLE)
@@ -703,7 +703,7 @@ void IInvestigationFocusState_Place::StartState() // FUNCTION: SHH 0x10e6d650
 {
 	NextState(INPUT_NONE);
 }
-// Moves on to the step that follows; only the choice of an item waits for input. Also restarts the delay.
+// Moves on to the next step; only the choice of an item waits for input. The step with the delay is skipped.
 void IInvestigationFocusState_Place::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6d670
 {
 	TPlaceStateEnum eNextState = m_eState;

@@ -38,7 +38,7 @@ const char* g_TextMessageLocations[] = { "Middle", "Bottom", 0 };
 #include "scene/RndConvexHull.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-// Defaults to white text at the bottom of the screen that stays up until it is removed.
+// Defaults to text at the bottom of the screen that stays up until it is removed. The color has no effect.
 TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 {
 	ColorName = TIDStringLiteral("White");
@@ -46,7 +46,7 @@ TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 	Justification = _UI::Justify_Center_Left_Aligned;
 	TimeToDisplay = -1.0f;
 }
-// Exposes one page of the message: text tag, color, screen location, justification and display time.
+// Exposes one page of text: tag, location and display time, plus a color and justification without effect.
 void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5a640
 {
 	pScriptDef->Prop_AddIDStr("Text Tag", Tag, 0)->SetHelpText("The Text Tag from the strings file.");
@@ -476,7 +476,7 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-// Queues the invitation text in white, if there is one, it is not up yet and the player faces the right way.
+// Queues the invitation text, if there is one, it is not up or waiting and the player faces the right way.
 void ISilentHillTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5bdd0
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -512,7 +512,7 @@ bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x
 
 	return false;
 }
-// Queues the current page of text for display. Its Justification setting is ignored.
+// Queues the current page of text for display. Its color and justification settings have no effect.
 void ISilentHillTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5c030
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -587,7 +587,7 @@ void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f
 {
 	m_currentIndex = 0;
 }
-// Shows the "next" button hint, and "back" if allowed, for a message that immobilizes the player.
+// For an immobilizing message, shows the "next" button hint, and "back" unless Cannot Back Out is set.
 void ISilentHillTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5c410
 {
 	if (!m_bImmobilizePlayer)
@@ -1353,7 +1353,7 @@ void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
-// Queues the invitation text in white, if there is one, it is not up yet and the player faces the right way.
+// Queues the invitation text, if there is one, it is not up or waiting and the player faces the right way.
 void TTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5ea90
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -1389,7 +1389,7 @@ bool TTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5ec30
 
 	return false;
 }
-// Queues the current page of text for display. Its Justification setting is ignored.
+// Queues the current page of text for display. Its color and justification settings have no effect.
 void TTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5ecf0
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -1457,7 +1457,7 @@ void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
 {
 	m_currentIndex = 0;
 }
-// Shows the "next" button hint, and "back" if allowed, for a message that immobilizes the player.
+// For an immobilizing message, shows the "next" button hint, and "back" unless Cannot Back Out is set.
 void TTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5f0a0
 {
 	if (!m_bImmobilizePlayer)

@@ -29,7 +29,7 @@ public:
 	void SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity);
 	float Tick(float elapseTime);
 };
-// State of the weather for the debug display. The type is 0 for none, 1 for rain and 2 for snow.
+// Strength and type of the weather (0 for none, 1 for rain, 2 for snow). It is kept but nothing reads it.
 struct TRndWeatherStats
 {
 	float m_Intensity;
@@ -128,7 +128,7 @@ inline TVector2 TRndWeatherManager::RandInUnitCircle() // FUNCTION: SHH 0x1118ba
 			return ret;
 	}
 }
-// Sets the range of the weather's strength (up to 1) and how often it changes (1 to 120 seconds).
+// Sets the weather's strength range (up to 1) and change time (1 to 120 s). Tick() applies the maximum twice.
 inline void TRndWeathrIntensityMgr::SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity) // FUNCTION: SHH 0x10809b80
 {
 	m_intensityScalar = intensity;

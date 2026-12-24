@@ -307,8 +307,8 @@ void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759
 
 
 
-// Tells the projectile manager and every character that a cutscene has started, and restarts the cutscene
-// clock. Cinematics that are already running are marked, so that pausing the cutscene does not pause them.
+// Tells the projectile manager and all characters, except hidden or disabled ones, that a cutscene has started.
+// Restarts the cutscene clock. Marks the cinematics already running, so that pausing skips them.
 void ICinematicsManager::Event_CutsceneStart(ICutscene* pCutscene) // FUNCTION: SHH 0x10759770
 {
 	TCineEventInfo aEventInfo;
@@ -335,7 +335,7 @@ void ICinematicsManager::Event_CutsceneStart(ICutscene* pCutscene) // FUNCTION: 
 
 	m_fCurrentCutsceneElapsed = 0.0f;
 }
-// Untriggers the objects waiting for the cutscene's end and tells every character that it has stopped.
+// Untriggers the objects waiting for the cutscene's end. Characters are told too, but do nothing.
 void ICinematicsManager::Event_CutsceneStop(ICutscene* pCutscene) // FUNCTION: SHH 0x10759980
 {
 	TCineEventInfo aEventInfo;
@@ -374,7 +374,7 @@ void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) /
 		dObjects.Add(pObject);
 	}
 }
-// Clears all cutscene and fade state for a level change, and stops any streamed cinematic still playing.
+// Clears all cutscene and fade state for a level change. Stops streamed cinematics too, but skips every second.
 void ICinematicsManager::CleanupSingleton() // FUNCTION: SHH 0x10759bf0
 {
 	static_cast<ICinematicsManager*>(GetSingleton())->m_dInfo.Clear();
@@ -511,7 +511,7 @@ void TFullScreenFade::SetUpFade(float fadeTime, const TRGBA& fadeToColor) // FUN
 	m_fadeToColor = fadeToColor;
 }
 
-// Cancels any fade and sets both of its colours to black.
+// Cancels any fade and makes both of its colours transparent black, so that nothing is drawn.
 void TFullScreenFade::Reset() // FUNCTION: SHH 0x1075a3c0
 {
 	m_time = 0.0f;

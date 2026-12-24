@@ -479,7 +479,7 @@ localization::TText TDialogueLine::GetLocalizedText() // FUNCTION: SHH 0x101230d
 
 
 static unsigned int GetTagCompareValue(const char* tag);
-// Tells the tracker which animations this line's events may play on each mesh that has the right speaker tag.
+// Tells the tracker which animations the line's events may play on each mesh. It misses events without a tag.
 void TDialogueLine::GatherSequences(TSequenceUsageTracker* pSequences, TArray<ICharacter *>& dList, TDialogueEngine& engine) // FUNCTION: SHH 0x101231b0
 {
 	TArray<TTagList> dTags;
@@ -594,9 +594,9 @@ float TDialogueEngine::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x10
 }
 
 
-// Runs all playing and queued dialogue to its end at once, in steps of 0.2 seconds. With bTriggerEvents set,
-// animations and events still happen; sounds and cameras are left out. The call blocks until everything is
-// finished.
+// Runs all playing and queued dialogue to its end at once, in steps of 0.2 seconds, and blocks until everything
+// is finished. Sounds and cameras are left out. Animations and object triggers happen only with bTriggerEvents
+// set; other events, such as expressions and conditions, always do.
 void TDialogueEngine::SkipDialog(bool bTriggerEvents) // FUNCTION: SHH 0x10123830
 {
 	if (m_bSkipping)
@@ -1090,7 +1090,7 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 // Returns true if the streamed cinematic has reached the given time, allowing for the audio delay. Also returns
-// true if none is playing or dialogue is being skipped.
+// true if no cinematic with its own camera is playing or dialogue is being skipped.
 bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
 {
 	IStreamedCinematicManager* pCinematic = IStreamedCinematicManager::IsStreamingCinePlaying();
@@ -1767,9 +1767,9 @@ IObject* TDialogueEngine::GetSpeakerActor(const TString& SpeakerTag, const TStri
 
 
 
-
-// Returns the object the talker speaks to: one with the listener tag, or else the nearest object within 800
-// units, with a preference for the player. Returns null if there is none.
+// Returns whom the talker speaks to: an object with the listener tag, or else the nearest, preferring the
+// player, both within 800 units. With g_bHackStickyHeadTracking, an IPoint with the tag may be anywhere. Null
+// if none.
 IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& ListenerTag) // FUNCTION: SHH 0x10127d90
 {
 	IObject* bestObj = 0;
@@ -3376,9 +3376,9 @@ int TDialogueEngine::IsObjectTypeOf(unsigned int id, char* pName) // FUNCTION: S
 
 
 
-// Tests one keyword condition for an object, such as ENEMYISA, PICKEDUP, HASITEM, PLAYERIS or IDLING. CONDITION
-// looks up a named condition from the database. Returns 1 if it holds, 0 if it does not or the keyword is
-// unknown, and -1 if the number of arguments is wrong or the named condition does not exist.
+// Tests one keyword condition, such as ENEMYISA, PICKEDUP or IDLING for the object, or HASITEM and PLAYERIS for
+// the player. CONDITION looks up a named condition from the database. Returns 1 if it holds, 0 if not or if the
+// keyword is unknown, and -1 if the number of arguments is wrong or the named condition does not exist.
 int TDialogueEngine::TestCondition(IObject* pObject, TArray<const char*>& dCondition, TDialogueType* pType) // FUNCTION: SHH 0x1012e1f0
 {
 

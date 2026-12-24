@@ -715,9 +715,9 @@ void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // FUNCTION: SHH 0
 
 
 // Moves on to the phoneme for the current time, and stops the speech as soon as the last one is reached.
-// Returns whether the mouth should change. It should not for a consonant with the same column number in
-// VisemeMapping.csv as the consonant before, or for a hardly visible sound after a hardly visible plosive or
-// fricative.
+// Returns whether the mouth should change. An s or a z always changes it. Otherwise it should not change for a
+// different consonant with the same column number in VisemeMapping.csv as the one before, or for a hardly
+// visible sound, except a glide, after a hardly visible plosive or fricative.
 bool TGameFacialAnimation::TickPhoneme() // FUNCTION: SHH 0x10874f60
 {
 	bool bChanged = false;
@@ -834,7 +834,7 @@ void TGameFacialAnimation::PlayPhonemeData(TPhonemeData* pPhonemeData, GSound* p
 	}
 }
 
-// Stops the speech, fades the mouth back to the character animation and ends the moods' dialog state.
+// Ends the lip movement, not the sound: fades the mouth to the character animation and ends the dialog state.
 void TGameFacialAnimation::StopPhonemeData() // FUNCTION: SHH 0x10875480
 {
 	if (m_pFacialAnimation)
@@ -886,9 +886,9 @@ void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float int
 
 
 
-
-// Hands the current frames and weights of the five parts of the face to the mesh, which plays them. During
-// speech the mouth is always fully under facial control.
+// Hands the current frames and weights of brows, glance, eyelids and mouth to the mesh, which plays them.
+// During speech the mouth is always fully under facial control. Of the head, the mesh only uses the head
+// tracking pose: it ignores the head frame of the mood and the blend weight.
 void TGameFacialAnimation::UpdateAnimation() // FUNCTION: SHH 0x10875610
 {
 	if (m_pFacialAnimation && m_initialized)
@@ -1180,7 +1180,7 @@ void TGameFacialAnimation::EnableHeadTracking() // FUNCTION: SHH 0x10876370
 {
 	m_bHeadTrackingEnabled = true;
 }
-// Stops the head from following a target and fades it back to the character animation.
+// Stops the head from following a target. The head drops its pose at once; the fade started here has no effect.
 void TGameFacialAnimation::DisableHeadTracking() // FUNCTION: SHH 0x10876390
 {
 	if (m_bHeadTrackingEnabled)

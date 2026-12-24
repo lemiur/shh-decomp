@@ -18,8 +18,8 @@ static TRndVtxFormat* s_pVolumetricVtxFormat; // GLOBAL: SHH 0x11e0da7c
 
 
 
-// Starts as a white fog volume with a range and density scale of 1000, which is never culled by the camera. The
-// shape and the density clamp are not set until the volume is loaded.
+// Starts as a white fog volume with a range and density scale of 1000. The shape and the density clamp are not
+// set until the volume is loaded.
 TRndVolumetric::TRndVolumetric() : m_shineDirection(0.0f, 0.0f, 1.0f) // FUNCTION: SHH 0x110feac0
 {
 	TRndConvexHull(); // R36: The original constructs and discards a temporary base object here.

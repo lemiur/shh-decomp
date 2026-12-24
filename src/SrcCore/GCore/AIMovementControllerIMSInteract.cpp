@@ -73,8 +73,8 @@ void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // FUNCTION: SH
 
 
 
-// Stops the character's movement and returns BypassAll when it has just started to use an interactive mesh;
-// otherwise returns Pass.
+// Stops the character's movement and returns BypassAll when it has just tried to use an interactive mesh, even
+// if the mesh refused; otherwise returns Pass.
 unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x1069f830
 {
 	if (TestForIMSInteract())
@@ -93,8 +93,8 @@ unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypasse
 
 
 // Makes a moving character use the interactive mesh (such as a door) whose usable side it faces most directly.
-// Returns true if an interaction was started. After more than 15 frames with almost no progress the AI's own
-// facing limit is dropped; the stall counter and last position are shared by all AIs.
+// Returns true if it tried to, even if the mesh refused. After more than 15 frames with almost no progress the
+// AI's own facing limit is dropped; the stall counter and last position are shared by all AIs.
 bool TAIMovementControllerIMSInteract::TestForIMSInteract() // FUNCTION: SHH 0x1069f890
 {
 	if (m_pAI->GetCharacter()->m_pInteractiveMesh)

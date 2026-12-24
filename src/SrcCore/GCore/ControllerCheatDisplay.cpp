@@ -534,7 +534,7 @@ TCameraCheatDisplay::~TCameraCheatDisplay() // FUNCTION: SHH 0x1011aa60
 	m_pCameraMenu->DeleteAllElements();
 	delete m_pCameraMenu;
 }
-// Uses the punch command to raise a value and the kick command to lower it.
+// Uses the keyboard key 3 to raise a value and the key 4 to lower it.
 TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1011aaf0
 	: TI_C_D_D_ElementEdit(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster)
 {
@@ -542,7 +542,7 @@ TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElem
 	m_valueTickDownCommands.AddCommand(5);
 	m_valueTickUpCommands.AddCommand(4);
 }
-// Raises or lowers the selected value each time punch or kick is pressed while the element has the focus.
+// Raises or lowers the selected value each time the key 3 or 4 is pressed while the element has the focus.
 void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // FUNCTION: SHH 0x1011ac00
 {
 	TI_C_D_D_ElementEdit::Tick();

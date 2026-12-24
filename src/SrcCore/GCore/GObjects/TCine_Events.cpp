@@ -670,7 +670,7 @@ void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
 		aArchive << nID;
 	}
 }
-// Turns the target ID that was read from the file into a pointer to the object.
+// Meant to link the target by its ID from the file, but looks up its address instead, and so clears it.
 void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778480
 {
 
@@ -857,7 +857,7 @@ void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
 		aArchive << m_bUntriggerAtEndOfCutscene;
 	}
 }
-// Turns the object IDs read from the file into pointers, and drops the objects that no longer exist.
+// Replaces each object ID from the file by the one the table holds for it. Drops IDs not in the table.
 void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778cf0
 {
 	if (nRefType == ertiInstance)
@@ -1027,7 +1027,7 @@ void TCine_SequenceTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107
 		aArchive << m_bRelative;
 	}
 }
-// Turns the object ID read from the file into a pointer to the object that plays the sequence.
+// Meant to link the object by its ID from the file, but looks up its address instead, and so clears it.
 void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10779510
 {
 
@@ -1319,7 +1319,7 @@ void TCine_AnimationTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077a5f0
 	Prop_AddFlt("Script Speed Scale", m_fScriptSpeedScale, 0, 0.01f, 50.0f);
 	Prop_AddBool("Disable Auto Speed Adjustment", m_bDisableAutomaticPlaybackSpeedAdjustment, 0);
 }
-// Refreshes the list of animation names after a property has changed.
+// Empties the list of animation names after a property has changed. Nothing ever fills that list.
 void TCine_AnimationTrigger::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a700
 {
 	UpdateAnimationArray(pCinematic);
@@ -1863,7 +1863,7 @@ void TCine_SequenceSwitch::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077
 		aArchive << nID;
 	}
 }
-// Turns the enabler ID read from the file into a pointer.
+// Meant to link the enabler by its ID from the file, but looks up its address instead, and so clears it.
 void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x1077c520
 {
 

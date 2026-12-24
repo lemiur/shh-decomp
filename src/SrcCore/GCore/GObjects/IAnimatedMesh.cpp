@@ -76,8 +76,8 @@ void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 
 
 
-// Exposes the hit reactions, the sequences, when the skeleton is updated (outside the view, beyond a distance),
-// and whether the physics follow the animation.
+// Exposes the hit reactions, the sequences, and when the skeleton is updated (outside the view, beyond a
+// distance). The "Needs Ragdoll Physics" option is offered too, but nothing reads it.
 void IAnimatedMesh::Prop_Serialize() // FUNCTION: SHH 0x1034b880
 {
 	IMesh::Prop_Serialize();
@@ -180,8 +180,8 @@ void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
 
 
 
-
-// Returns the radius of the bounding box around the physics shape.
+// Returns half the diagonal of the model's bounding box in the world. The physics shape is only used while no
+// model is loaded.
 float IAnimatedMesh::GetRadius() // FUNCTION: SHH 0x1034bc00
 {
 	TBoundBox bound;
@@ -702,8 +702,8 @@ void TMesh_SequenceManager::InitStartingPosition() // FUNCTION: SHH 0x1034d530
 
 
 // Advances the current sequence. At its end it loops, goes on to the next one, or waits for a trigger before
-// the following list entry. A sequence without a successor is not stopped, so its loop triggers may be sent
-// again and again.
+// the following list entry. A sequence whose next name is "None" is not stopped, so its loop triggers are sent
+// again and again. An empty next name does stop it, unless a sequence has no name.
 void TMesh_SequenceManager::Tick(float elapsed) // FUNCTION: SHH 0x1034d620
 {
 	if (!m_IsAnimating)

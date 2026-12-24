@@ -426,8 +426,8 @@ bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1
 	return false;
 }
 
-// Grows the radius of a cylinder or sphere by units, or the length and width of a box by half of that. The
-// height stays the same. Negative units shrink the bound.
+// Grows the radius of a cylinder or sphere by units, or the length and width of a box by half of that. Negative
+// units shrink it. Has no effect on touches: the physics phantom keeps the size it had at Init().
 void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify the switch and floating-point evaluation.
 {	switch (m_type)
 	{

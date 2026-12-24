@@ -687,7 +687,7 @@ void scripting::TScriptCharacter::SendMessageToPhysics(TScriptMessage* pMessage)
 
 	pCharacter->m_pPhysicsControl->Event_ReceivedMessage_Script(pMessage);
 }
-// Sets the health to 0 and lets the character die after the given number of ticks, unless it is invincible.
+// Sets the health to 0, so that the character dies, unless it is invincible. The ticks do not delay this.
 void scripting::TScriptCharacter::Death_Begin(int delayTicks) // FUNCTION: SHH 0x105b96b0
 {
 
@@ -837,8 +837,8 @@ float scripting::TScriptCharacter::Stun_GetTargetCurrent() // FUNCTION: SHH 0x10
 
 }
 
-
-// Returns the current stun points as a fraction of the maximum, from 0 to 1, despite the name.
+// Returns the current stun points as a fraction of the maximum, despite the name. 1 is full, and hits can take
+// it below 0.
 float scripting::TScriptCharacter::Stun_GetPercent() // FUNCTION: SHH 0x105b9c70
 {
 	if (m_owner)

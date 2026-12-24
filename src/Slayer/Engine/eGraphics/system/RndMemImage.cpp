@@ -319,8 +319,8 @@ void TRndMemImage::LoadAndInitAllocationGroup(TArchive& archive, unsigned int al
 
 
 
-// Repairs the pointers that lead from one allocation group to another, so all groups must be loaded by now.
-// Reads nothing from the archive.
+// Repairs the pointers that lead from one allocation group to another. The groups at both ends of every such
+// pointer must be loaded by now. Reads nothing from the archive.
 void TRndMemImage::PatchGlobalPointers(TArchive& archive) // FUNCTION: SHH 0x11150b10
 {
 	for (unsigned int i = 0; i < m_pHeader->m_numGlobalPointers; ++i)

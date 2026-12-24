@@ -149,7 +149,7 @@ void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 
 // Snaps the hint to a nearby surface if it is set to align: it tries down, up and then the four sides, and
 // stops 6 units in front of the first surface found. Warns the level designer if there is no surface, or no
-// navigation mesh below the hint.
+// navigation mesh near the hint.
 void IAIHint::InitInLevel() // FUNCTION: SHH 0x106ae130
 {
 	IObject::InitInLevel();
@@ -574,8 +574,8 @@ bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 
 
 
-// Returns true if using the hint can lower one of the AI's drives. The search for the best hint prefers such
-// hints.
+// Returns true if using the hint can lower one of the AI's drives, and also for a hint with default drive
+// settings if any drive is above 0. The search for the best hint prefers such hints.
 bool IAIHint::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af5f0
 {
 	return m_driveVars.SatisfiesVariables(pAI);
@@ -1044,10 +1044,10 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 
 
 
-
 // Checks whether a point suits an AI for a fight. It is refused if a known character is close to it, or if the
-// AI's target is within the safety radius or outside the hint's or the AI's field of view. Strict checking also
-// refuses points beyond the target, as seen from the AI. Always true for TACTICS_None.
+// AI's target is within the safety radius or too far to the side: seen from the point, the target must lie
+// within both the hint's and the AI's field of view around the hint's direction. Strict checking also refuses
+// points beyond the target, as seen from the AI. Always true for TACTICS_None.
 bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106b1420
 {
 	if (eStrictness == TACTICS_None)

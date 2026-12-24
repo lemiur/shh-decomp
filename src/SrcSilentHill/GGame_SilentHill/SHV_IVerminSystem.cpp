@@ -142,7 +142,7 @@ bool IVerminManager::TVermin::TMesh::Init() // FUNCTION: SHH 0x10ec1af0
 
 
 
-// Defaults: no animation, no movement, and animated at any practical distance from the camera.
+// Defaults to no animation, no movement. Reading the XML always replaces the animation distance set here.
 IVerminManager::TVermin::TState::TState() // FUNCTION: SHH 0x10ec1b20
 : m_animationLength(0.0f), m_speed(0.0f), m_repeat(0.0f), m_reset(0.0f), m_pathMultiplier(1.0f), m_animationMultiplier(1.0f), m_animationDistanceSq(1.0e19f), m_time(0.0f), m_frames(0), m_bInited(false), m_bPreCached(false), animationDistance(0.0f)
 {
@@ -186,7 +186,7 @@ void IVerminManager::TVermin::TState::Reset() // FUNCTION: SHH 0x10ec1e50
 	m_bPreCached = false;
 	m_bInited = false;
 }
-// Loads and locks the state's animation and notes its length. Returns false if the animation is missing.
+// Loads, locks and measures the state's animation. Returns false if it is missing, only on the first call.
 bool IVerminManager::TVermin::TState::Init() // FUNCTION: SHH 0x10ec1e70
 {
 	if (m_bInited)
@@ -518,7 +518,7 @@ void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEv
 IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLState(0), m_pTemplate(0), m_pPathSpline(0), m_pNextBound(0), m_pathTimer(0.0f), m_pMesh(0), m_matWorld(true), m_boundRadius(0.0f), m_realScale(1.0f), m_realInverseScale(1.0f), m_scale(1.0f), m_animTimer(0.0f), m_speed(1.0f), m_state(0), m_rand(0.0f), m_timer(0.0f), m_bReact(false), m_bStayInStateUntilReact(false), m_bSkip(false) // FUNCTION: SHH 0x10ec3460
 {
 }
-// Deletes the vermin's meshes and hands its own path splines back to the spline manager.
+// Deletes the vermin's meshes and its random path. Splines linked behind that path stay with the manager.
 IVerminSystem::TVermin::~TVermin() // FUNCTION: SHH 0x10ec3640
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
@@ -689,7 +689,7 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 
 	return true;
 }
-// Moves the vermin along its path or around its bound, lets it flee, changes its state and draws it if visible.
+// Moves a vermin on a path, or a ground type in a bound (it may flee). Draws it if visible, changes its state.
 void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 {
 	static bool bUpdateBase = true;
@@ -1476,7 +1476,7 @@ void IVerminSystem::RegisterStreamingCallbacks() // FUNCTION: SHH 0x10eca170
 
 
 
-// When a vermin model has been streamed in, works out the bounding radius of every vermin in the system.
+// Meant to set every vermin's bounding radius once a model is streamed in, but it is never registered.
 void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10eca3a0
 {
 	IVerminSystem* pSystem = static_cast<IVerminSystem*>(pThisInstance);

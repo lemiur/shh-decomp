@@ -217,9 +217,9 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDivid
 
 
 
-
 // Takes samples from the input buffer, runs them through Render() and puts the result in the output buffer.
-// Does nothing while paused. Returns an error if there is no input to read, or if the output buffer is full.
+// Renders nothing in the state SA_PROCESS_PAUSE, which only a gain reaches; other effects carry on while
+// paused. Returns an error if there is no input to read, or if the output buffer is full.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c372d0
 {
 	if (!m_ppOutput || !m_ppfInput)

@@ -135,8 +135,8 @@ extern TFeedbackEngine g_feedbackEngine;
 
 
 
-// Direction that sets a named condition to a value or, with the value -1, runs an event such as depth of field,
-// a facial expression, head tracking or a game event.
+// Direction that sets a named condition to true or false or, with the value -1, runs an event: depth of field,
+// a facial expression, head tracking or, for any other name, a trigger for the objects with that name.
 struct TEventDirection
 {
 	TString m_event;
@@ -890,8 +890,8 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueCondition& DC)
 
 
 
-
-// Interface through which the dialogue engine controls the camera. It is told when a dialogue begins and ends.
+// Interface through which the dialogue engine controls the camera. It is told when a line that locks the camera
+// begins, and when that lock or the dialogue ends.
 struct TDialogueCameraFuncAdaptor
 {
 	virtual void UpdateAdaptor() = 0;

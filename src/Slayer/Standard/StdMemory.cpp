@@ -876,7 +876,7 @@ void Mem_LogCategory(const TMemoryCategory* pCat, bool bShowStacks) // FUNCTION:
 
 }
 
-// Does nothing. The memory console command calls it for each group, but nothing is logged.
+// Does nothing. The memory console command calls it for the group named in its argument; nothing is logged.
 void Mem_LogGroup(TMemoryGroup group, const char* pDisplayName) // FUNCTION: SHH 0x100fe560
 {
 
@@ -1723,7 +1723,7 @@ void MemHeapTracker::AddAllocation(unsigned int start, unsigned int size) // FUN
 	}
 }
 
-// Frees a block and updates the statistics. A block from a memory pool goes back to its pool; null is ignored.
+// Frees a block and updates the statistics, or returns it to its pool if the pool allows that. Ignores null.
 void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 {
 	if (!pData)

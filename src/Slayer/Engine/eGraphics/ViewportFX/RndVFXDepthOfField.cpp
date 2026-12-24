@@ -371,8 +371,8 @@ void TRndVFXDepthOfField::Render() // FUNCTION: SHH 0x1115e190 // the four rende
 
 }
 
-// Gives up one use of the effect. The last user frees the shaders and the render targets, except those that
-// live in the global heap.
+// Gives up one use of the effect. The last user releases the shaders. The render targets stay: they were
+// created at start-up, so they live in the global heap and are not freed here.
 void TRndVFXDepthOfField::Release() // FUNCTION: SHH 0x1115eae0
 {
 	if (gRefCounter)

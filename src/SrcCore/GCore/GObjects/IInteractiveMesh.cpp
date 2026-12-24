@@ -2081,8 +2081,8 @@ void TInteractiveAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 // Loads in advance the animation, the failed sequence, the interaction types that can follow a success or a
-// rewind, the linked meshes, script variants, effects and chunks. With bForceLoad, parts for other mesh
-// profiles are loaded too.
+// rewind, the linked meshes, script variants and effects, but not the chunks. With bForceLoad, parts for other
+// mesh profiles are loaded too.
 void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e3f0
 {
 	if (m_bPreCached)
@@ -2153,8 +2153,8 @@ void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 
 
 // Gets the animation, and sets up the interaction types that can follow, the failed sequence, script variants,
-// linked meshes, sounds, effects and chunks. Returns false if one of them failed, but a missing animation only
-// counts when no other interaction type follows.
+// linked meshes, sounds, effects and chunks. Returns false if one of them failed. A missing type and the failed
+// sequence never count, and a type that is found overwrites the failures before it.
 bool TInteractiveAttachment::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e850
 {
 	if (m_bInited)
@@ -2441,8 +2441,8 @@ void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-// Loads in advance the state's animation, interaction spots, state changes, effects and chunks. With
-// bForceLoad, parts for other mesh profiles are loaded too.
+// Loads in advance the state's animation, interaction spots, state changes and effects, but not the chunks.
+// With bForceLoad, parts for other mesh profiles are loaded too.
 void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390190
 {
 	if (m_bPreCached)
@@ -2829,7 +2829,7 @@ void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bFo
 			m_dMeshState.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 }
-// Warns if the profile's default type or state is missing. Returns false if a part cannot be set up.
+// Sets up the type's animations, further types and states. Returns false if one fails, which states never do.
 bool TInteractiveMeshType::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10392640
 {
 	if (m_bInited)
@@ -4277,10 +4277,10 @@ void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // 
 
 
 
-
 // Creates the trigger volume that detects characters at this spot, and a keyframed rigid body too if the
-// dynamic bound is on. That body is enlarged when it is small compared with the player. Returns false only for
-// an unknown shape name; does nothing if either object already exists.
+// dynamic bound is on. That body has a minimum size taken from the player, but a box can come out narrower than
+// its bound, and a sphere is sized by the cylinder radius. Returns false only for an unknown shape name; does
+// nothing if either object already exists.
 bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
 {
 	if (m_pPhantom || m_pRigid)
@@ -4554,7 +4554,7 @@ void TInteractiveRequiredItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 TInteractiveRequirements::TInteractiveRequirements() : m_idsStateName(TIDStringLiteral("Any")), m_idsAttachmentName(TIDStringLiteral("Any")), m_bAutoEquipNeededItem(true), m_bEquipLastHeldItem(true), m_bPackHeldItem(false), m_bOnlyGiveToPlayer(true), m_bOnlyGiveOnce(true) // FUNCTION: SHH 0x1039a5f0
 {
 }
-// Exposes the items needed, the items given on success or failure, and the equip options.
+// Exposes the needed items, equip options, success items and failure items. Failure items are never given.
 void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a6f0
 {
 	if (!m_dStateNames.Length())
@@ -4636,9 +4636,9 @@ void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TAr
 
 
 
-
 // Serializes the state and attachment the requirements apply to, the needed items, the equip options and the
-// items given on success or failure.
+// items given on success. The items listed for a failure are never given: a failure hands out one success item
+// for each of them instead.
 void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
 {
 	f.XML_Attr("StateName", m_idsStateName);
@@ -5882,7 +5882,7 @@ bool IInteractiveMesh::IsPlayerInInteractiveMesh() // FUNCTION: SHH 0x103a4010
 		return false;
 	return pCharacter->m_pInteractiveMesh != 0;
 }
-// Looks up the group, profile, type and state by mesh file name, and refills the editor's name lists.
+// Finds group and profile by mesh file name, type and state by name or default. Also refills the name lists.
 void IInteractiveMesh::ResetMesh() // FUNCTION: SHH 0x103a4050
 {
 	m_dTypeNames.Clear();
@@ -7003,7 +7003,7 @@ bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& 
 // FUNCTION: SHH 0x10407980 ?Add@?$TArray@UTInteractiveScriptOverride@@@@QAEHABUTInteractiveScriptOverride@@@Z
 	return false;
 }
-// Returns true if the character has the items it needs; m_bShouldAttempt tells if it may try without.
+// Returns true if the character has the items it needs. Only the first requirement's inventory items count.
 bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 {
 	m_bShouldAttempt = true;
@@ -7442,7 +7442,7 @@ void IInteractiveMesh::ActivateTriggerList(TArray<TInteractiveTriggerList>& dLis
 		}
 	}
 }
-// Starts an interaction for the last character at the spot named in m_automaticStartAttachment.
+// Starts an interaction for the character in m_characterID at the spot named in m_automaticStartAttachment.
 bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103abf50
 {
 	if (m_characterID == 0)
@@ -9681,7 +9681,7 @@ void IInteractiveMesh::NotifyCharacterTrans(const char* SequenceName) // FUNCTIO
 // FUNCTION: SHH 0x104024d0 ??0TInteractiveAttachment@@QAE@ABU0@@Z
 	m_pSequence = pSequence;
 }
-// Forgets the character's sequence, so the character no longer counts as being in the interaction.
+// Forgets the character's sequence, so that the interaction no longer waits for the character to finish it.
 void IInteractiveMesh::Finish() // FUNCTION: SHH 0x103b92d0
 {
 	m_pSequence = 0;
@@ -11041,8 +11041,8 @@ void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 
 // Ends a successful interaction: shows the player the success text, sends the finish triggers, uses up one of
 // the allowed uses and switches to the type and state that follow. The character is released. The mesh may then
-// start its next interaction by itself, and the character is handed to the next mesh in the chain if there is
-// one.
+// start its next interaction by itself, and the mesh trigger chained to it, if any, is set off with this
+// character as the one to use its mesh.
 void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -12323,7 +12323,7 @@ void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 		pType->Init(m_pIMS, false);
 	}
 }
-// Applies the chosen changes to the linked mesh. A new type only takes effect if a new state is set as well.
+// Applies the chosen changes to the mesh. A new type needs a state too; a state alone sets the default type.
 void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
 {
 	IObject::Trigger();

@@ -51,7 +51,7 @@ void char_script_Adam::AddStates() // FUNCTION: SHH 0x109373b0
 }
 
 
-// Loads nothing beyond the sounds that every human character needs.
+// Adds nothing to what every human character loads in advance: effects and camera animations, but no sounds.
 void char_script_Adam::PreCache() // FUNCTION: SHH 0x109373d0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
 

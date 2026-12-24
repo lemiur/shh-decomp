@@ -166,7 +166,7 @@ TActiveCollisionSound* ICollisionSoundManager::FindActiveSound(int objectID, TCo
 
 	return 0;
 }
-// Precaches a sound table's XML file, in binary form if there is one, and adds an empty table for it.
+// Precaches a sound table's XML file, as binary if enabled and found, and adds an empty table for it.
 void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // FUNCTION: SHH 0x1083bbb0
 {
 	if (FindEntry(entryName))

@@ -218,7 +218,7 @@ int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4& objectPo
 
 
 
-// Restarts the strip without segments, activates it at once and starts the fade-in.
+// Restarts the strip with Reset(), activates it at once and starts the fade-in.
 void TFXStripInstance::Trigger() // FUNCTION: SHH 0x1100b3b0
 {
 	Reset();
@@ -314,7 +314,7 @@ void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end
 
 
 
-// Changes the strip to a new colour over the given time in seconds, or at once if the time is not above 0.
+// Shifts the strip colour over the given seconds, or at once if time is 0 or less. Tracer strips ignore it.
 void TFXStripInstance::ShiftColor(const TRGBA& targetColor, float time) // FUNCTION: SHH 0x1100baf0
 {
 	if (time > 0.0)

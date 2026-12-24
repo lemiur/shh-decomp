@@ -30,7 +30,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Detach() // FUNCTION: SHH 0x10c48
 	m_pkFrequency = 0;
 	return StdAudioPipe::Detach();
 }
-// Adds a triangle wave to the output patch, at the pitch of the frequency knob or at 440 Hz without one.
+// Adds a triangle wave to the output patch. It always has 440 Hz, because nothing sets a frequency knob.
 StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c488a0
 { // pfTriangleOriginal, fVolume and fFreqAccel are declared ahead of their first use: the X360 _d frame keeps that declaration order (one hash bucket).
 	unsigned int nRequestedSamples = 1024;
@@ -177,8 +177,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 
 
 
-
-// Serializes the state of the wave: its current level, its maximum and the step per sample.
+// Serializes the state of the wave: its current level and its step per sample. The maximum is serialized too,
+// but nothing uses it; the wave always runs between -1 and 1.
 void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c48cc0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);

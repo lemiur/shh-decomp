@@ -386,8 +386,8 @@ void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 
 }
 
-// Startup step of the game module: creates the core interface, the Silent Hill manager and the global TGame
-// object, then hooks the resource load callbacks.
+// Startup step of the game module: routes engine warnings and aborts through TGame, creates the Silent Hill
+// manager and the global TGame object, then hooks the resource load callbacks.
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
 {
 	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
@@ -409,8 +409,8 @@ void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTIO
 // Last loading step of the game module. Silent Hill has nothing left to do here.
 void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: SHH 0x10de7300
 
-
-// Shutdown step of the game module: destroys the core interface, which also deletes the global TGame object.
+// Shutdown step of the game module: writes the performance log, if there is one, and deletes the global TGame
+// object. The core interface itself stays.
 void GameManager_TermSilentHill(float&, unsigned int&) // FUNCTION: SHH 0x10de7310
 {
 	TGCoreInterface::CoreInterfaceDestroy();
@@ -567,12 +567,12 @@ void TGSilentHillInterface::DeInit() // FUNCTION: SHH 0x10de7860
 {
 	TGCoreInterface::DeInit();
 }
-// Prepares the game core for use inside the level editor, with no setup specific to Silent Hill.
+// Prepares the game core for the level editor. All it does is create the Silent Hill camera manager.
 void TGSilentHillInterface::SlayEd_Init() // FUNCTION: SHH 0x10de7880
 {
 	TGCoreInterface::SlayEd_Init();
 }
-// Shuts down the game core when it was running inside the level editor.
+// Meant to shut down the game core in the level editor. It has no effect, as the core does nothing.
 void TGSilentHillInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10de78a0
 {
 	TGCoreInterface::SlayEd_Deinit();
@@ -842,8 +842,8 @@ bool TGSilentHillInterface::GetDefaultPlayerMeshPath(TFileName& playerMeshFileNa
 	return true;
 }
 
-// Gives "SilentHill" as the default player script. Cinematics use it for the editor's animation preview, and
-// for animation events whose owner has no script.
+// Gives "SilentHill" as the default player script. Returning true makes the editor offer the animation preview
+// of a cinematic player object. The callers do not use the name itself.
 bool TGSilentHillInterface::GetDefaultPlayerScript(TString& data) // FUNCTION: SHH 0x10de96a0
 {
 	data = "SilentHill";
@@ -1326,8 +1326,8 @@ const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eContro
 
 
 
-// Asks the game manager to play the outro movie set in the startup parameters. Does nothing if the player is
-// dead or no movie is set.
+// Meant to play the outro movie set in the startup parameters, if one is set and the player is alive. It has no
+// effect: the game manager works out the file name but never plays the movie.
 void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
 {
 	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current > 0.0f)

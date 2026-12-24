@@ -330,7 +330,7 @@ inline void hkaPose::setBoneLocalSpace(int boneIdx, const hkQsTransform& transfo
 namespace HavokAnimationAPI { bool g_bHackMakeAllTrackWeights1 = false; }
 
 // Blends the playing animations into a local-space pose. Normal ones are averaged by weight, with the reference
-// pose filling in for low ones; additive ones go on top. A first track that moves the head is ignored.
+// pose filling in for low ones and a first track that moves the head left out; additive ones go on top.
 void CustomAnimatedSkeleton::customSampleAndCombineAnimations(hkQsTransform* poseOut, hkaChunkCache* cache) const // FUNCTION: SHH 0x10fbaf70
 {
 	const unsigned short numBones = static_cast<unsigned short>(getSkeleton()->m_numBones);
@@ -859,15 +859,15 @@ void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, floa
 	return hInst->CreateTrackMask(boneNames, weight);
 }
 
-// Creates a mask that gives an animation a separate weight, from 0 to 1, on each named bone. Bones that are not
-// listed keep full weight. The last parameter is ignored.
+// Creates a mask with a weight from 0 to 1 for each named bone; others keep full weight. It only works if the
+// names follow the skeleton's order from bone 0 on. The last parameter is ignored.
 void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, const TArray<float>& weights, float) // FUNCTION: SHH 0x10fbce70
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	return hInst->CreateTrackMask(boneNames, weights);
 }
-// Creates an animation mask from bone indices and their weights. Both lists must have the same length.
+// Creates an animation mask from bone indices and as many weights. The indices must be 0, 1, 2 and so on.
 void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights) // FUNCTION: SHH 0x10fbcec0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1655,7 +1655,7 @@ bool TAnimationAPI::BoneGroupExists(const TIDString& name, void* skeleton) // FU
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
 	return TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, instance->GetSkeletonData().GetPtr()) != -1;
 }
-// Lists the bone group XML files that must be loaded together with a skeleton file.
+// Lists the files that a skeleton's bone group file includes, and the skeleton's name instead of that file.
 void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps) // FUNCTION: SHH 0x10fbfdb0
 {
 	TArray<TString> fileNames;
@@ -2238,7 +2238,7 @@ int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) 
 	}
 	return result;
 }
-// Returns the reference transform of the animation helper object. Unchanged if the file has none.
+// Returns the character's place relative to the animation helper object; unchanged without one.
 void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc1d10
 {
 	if (m_ahoSkelIndex == -1)
@@ -3052,7 +3052,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float d
 	animData->GetHKAnimation(0)->getExtractedMotionReferenceFrame(rep.GetTime(), transform);
 	HavokQsTransformToSlayerTR(outQ, outV, transform);
 }
-// Returns how far the playing animations move the character within deltaTime seconds.
+// Returns the character's motion in deltaTime seconds, which is always none: every playback speed is 0.
 void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float deltaTime, TMatrix4& deltaTM) // FUNCTION: SHH 0x10fc4960
 {
 	hkQsTransform delta;

@@ -133,8 +133,8 @@ void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float&
 
 
 
-
-// Turns collision with other characters on or off, and records whether such collisions are to be ignored.
+// Turns collision with other characters on or off. It also records the opposite of bState in a flag of the
+// character, but nothing reads that flag.
 void scripting::TScriptCharacter::Phys_SetCharacterCollision(bool bState) // FUNCTION: SHH 0x105ca360 // Pending comparison with the retail body.
 {
 	m_owner->Phys_SetCharacterCollisions(bState);
@@ -189,7 +189,7 @@ int scripting::TScriptCharacter::Phys_GetControllerType() // FUNCTION: SHH 0x105
 		return GCOMMIT_None;
 	return m_owner->m_pPhysicsControl->GetType();
 }
-// Turns the last hit's momentum into a slide over the given ticks, or a launch if it points up and vert is set.
+// Starts a slide from the last hit's momentum, or a launch if it points up and vert is set. Ignores horiz.
 void scripting::TScriptCharacter::Phys_EnableMomentumDistance(bool horiz, bool vert, int ticks, float power, float scale) // FUNCTION: SHH 0x105ca4d0 // Pending comparison with the retail body.
 {
 	m_owner->ApplyMomentumDistance(horiz, vert, TTickTime::TicksToTime(ticks), power, scale);
@@ -414,7 +414,7 @@ void scripting::TScriptCharacter::Coll_EnableAllOffensive(bool enabled) // FUNCT
 
 
 // Turns all of the character's defensive capsules on or off, which decides whether it can be hit. Before the
-// capsules exist, the setting is stored for the moment they are created.
+// capsules exist, the setting is stored but has no effect, because new capsules always start turned on.
 void scripting::TScriptCharacter::Coll_EnableAllDefensive(bool enabled) // FUNCTION: SHH 0x105cb170
 {
 

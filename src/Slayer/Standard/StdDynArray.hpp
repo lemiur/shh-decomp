@@ -526,8 +526,8 @@ void TArray<T>::Erase(T* first, T* last) // FUNCTION: SHH 0x10097670
 
 
 
-// Allocates a buffer for newCount elements. Without a count it grows by half, or to 4 elements when the array
-// has no buffer yet.
+// Allocates a buffer for newCount elements. Without a count the capacity becomes 1.5 times the old one plus 1,
+// or 4 elements when the array has no buffer yet.
 template <class T>
 void TArray<T>::Expand(int newCount) // FUNCTION: SHH 0x100978a0
 {

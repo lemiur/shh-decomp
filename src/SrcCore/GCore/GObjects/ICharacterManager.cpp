@@ -163,7 +163,7 @@ int TOddsEngine::GetRandomOddsId() // FUNCTION: SHH 0x10261bf0
 	}
 	return -1;
 }
-// Turns the weights into running shares of 1. Fails only for a negative total; a total of 0 is not caught.
+// Turns the weights into running shares, usable for up to 3 choices. Fails for a negative total, not for 0.
 bool TOddsEngine::Init() // FUNCTION: SHH 0x10261c80
 {
 	float totalWeight = 0.0f;
@@ -2143,8 +2143,8 @@ void ICharacterManager::Trigger() // FUNCTION: SHH 0x10269a90
 	OnMessageRestart();
 }
 
-
-// Switches the manager off. The untrigger setting decides whether its characters are deleted or set free.
+// Switches the manager off, unless an engine or a command takes the untrigger. The untrigger setting decides
+// whether its characters are deleted or set free.
 void ICharacterManager::UnTrigger() // FUNCTION: SHH 0x10269ab0
 {
 	if (m_UnTriggerType == UTT_DESTROY_RESET)

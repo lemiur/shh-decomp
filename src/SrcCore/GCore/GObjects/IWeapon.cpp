@@ -1537,7 +1537,7 @@ bool IWeapon::Weapon_CanBurstFire() // FUNCTION: SHH 0x1043e280
 {
 	return HasActionAvailable(WEAPON_ACTION_SHOOT_BURST, 0) > 0;
 }
-// Returns true if a component allows fast firing.
+// Always returns false, because no component answers the question about fast firing.
 bool IWeapon::Weapon_CanFastFire() // FUNCTION: SHH 0x1043e2b0 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1551,7 +1551,7 @@ bool IWeapon::Weapon_CanFastFire() // FUNCTION: SHH 0x1043e2b0 // Awaiting byte 
 	}
 	return bCan;
 }
-// Returns true if a component allows fast reloading.
+// Always returns false, because no component answers the question about fast reloading.
 bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1617,7 +1617,7 @@ void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e56
 			break;
 	}
 }
-// Returns the type of reticule for the fire group and mode, or -1 if no component has one.
+// Returns the reticule type of the first shooting component, or -1 if there is none. Ignores group and mode.
 int IWeapon::Weapon_GetReticuleType(int group, int mode) // FUNCTION: SHH 0x1043e5d0
 {
 
@@ -1636,7 +1636,7 @@ int IWeapon::Weapon_GetReticuleType(int group, int mode) // FUNCTION: SHH 0x1043
 	}
 	return reticuleTypeInfo.m_out_reticuleType;
 }
-// Returns the accuracy at the given distance. Group 0 stands for the default fire group and mode.
+// Returns the accuracy; distance only counts for single shots. Group 0 means the default group and mode.
 float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTION: SHH 0x1043e670
 {
 	TWeaponAccuracyQuestionInfo accuracyInfo;
@@ -1686,7 +1686,7 @@ int IWeapon::Weapon_GetRankingRanged() // FUNCTION: SHH 0x1043e7a0 // Awaiting b
 
 	return rangedRank;
 }
-// Returns the weapon's upgrade level. Leaves level as it is if no component answers.
+// Meant to return the weapon upgrade level, but always leaves level as it is: no component answers.
 void IWeapon::Weapon_GetUpgradeLevel(int& level) // FUNCTION: SHH 0x1043e820 // Awaiting byte comparison for the component query.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)

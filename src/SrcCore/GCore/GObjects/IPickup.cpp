@@ -345,7 +345,7 @@ bool IPickup::CountsForMaximum(IPickup* pPickup) // FUNCTION: SHH 0x1042d1d0 // 
 {
 	return pPickup->IsTypeOf(GetTypeInfo());
 }
-// Returns whether so many of these items are packed already that this one cannot leave the hand.
+// Returns whether the carry limit keeps this item in the hand. Always false, as no code sets a limit.
 bool IPickup::MustStayInHand(ICharacter* pOwner) // FUNCTION: SHH 0x1042d200
 {
 	if (m_maxPack == 0)
@@ -368,7 +368,7 @@ bool IPickup::MustStayInHand(ICharacter* pOwner) // FUNCTION: SHH 0x1042d200
 
 	return false;
 }
-// Returns whether the owner already has the maximum of this item. A maximum of 0 means no limit.
+// Returns whether the owner has the maximum of this item. Always false, as every item's limit stays at 0.
 bool IPickup::ExceedsMaximum(ICharacter* pOwner) // FUNCTION: SHH 0x1042d310
 {
 	if (m_maxPack == 0)
@@ -2745,7 +2745,7 @@ void IPickup::AttachToObject(IObject* pObject, const TMatrix4& attachLoc) // FUN
 	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 	m_moveMode = 2;
 }
-// Makes an object the owner and hangs the item on it, if it has an attachment point by that name.
+// Makes the object the owner if it has this attachment point, but Position() then chooses the point anew.
 void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntName) // FUNCTION: SHH 0x10432f60
 {
 	TGMAttachment* pAttach = pAttachTo->Attachment_Get(idsAttachPntName, false);
@@ -3081,7 +3081,7 @@ void IPickup::PrepareCollisionForPhysicsMode() // FUNCTION: SHH 0x10433f70
 
 
 }
-// Turns collision on, but only for an item that has a sphere bound.
+// Turns collision on for an item with a sphere bound, but no item ever gets one, so it has no effect.
 void IPickup::PrepareCollisionForNonPhysicsMode() // FUNCTION: SHH 0x10433f80
 {
 	if (m_hSphereBound >= 0)
@@ -3154,8 +3154,8 @@ void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer
 
 
 
-// Attaches the item to the right place on its owner: the cinematic point, the wear point or the hand. An item
-// for both hands gets two attachment points. Then moves it there.
+// Attaches the item to its owner at the cinematic point, the wear point or the hand, and moves it there if it
+// follows the owner. An item for both hands gets two points but isn't moved; if held, it causes a fatal error.
 void IPickup::Position() // FUNCTION: SHH 0x10434260
 {
 	ASSERTMSG(Owner(), "Can't detect owner.");

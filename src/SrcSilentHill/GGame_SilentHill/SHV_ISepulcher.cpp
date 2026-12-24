@@ -66,7 +66,7 @@ bool ISepulcher::Init() // FUNCTION: SHH 0x10cd74d0
 }
 
 
-// Requests the falling glass and the effects of its breaking ahead of time.
+// Loads the effects of the breaking glass ahead of time. The falling glass itself has nothing to load.
 void ISepulcher::PreCache() // FUNCTION: SHH 0x10cd74f0
 {
 	ICharacter::PreCache();

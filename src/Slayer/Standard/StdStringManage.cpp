@@ -412,8 +412,8 @@ void StringsManager::ClearStringUseCounts() // FUNCTION: SHH 0x10c98730
 
 
 
-// Sort order for LogStrings(): the strings with the most uses come first, then those with the most references.
-// Equal ones are sorted by name, ignoring case.
+// Sort order for LogStrings(): the strings with the most references come first, equal ones by name, ignoring
+// case. The use counts are compared before that, but they are always -1 and decide nothing.
 int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const StringsManager::TStrEntry* p2) // FUNCTION: SHH 0x10c987a0
 {
 	if (p1->useCount > p2->useCount)

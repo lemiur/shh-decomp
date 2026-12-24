@@ -298,7 +298,7 @@ void _UI::TUITextScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION:
 	aOptionsList.Opt_AddBool("RenderPost3D", m_bRenderPost3D, 0);
 	aOptionsList.Opt_AddIntDropList("Justification", reinterpret_cast<int&>(m_eHorizontalJustification), _UI::UI_HORIZONTAL_TEXT_JUSTIFICATION, 0);
 }
-// Looks up the text for the tag. In Japanese the item always uses the Japanese font.
+// Looks up the text for the tag. In Japanese the item gets the Japanese font, whatever font the settings name.
 void _UI::TUITextScreenItem::Init() // FUNCTION: SHH 0x107fbca0
 {
 	TUIScreenItem::Init();
@@ -463,7 +463,7 @@ void _UI::TUINonLocalizedTextScreenItem::Init() // FUNCTION: SHH 0x107fcf60
 	TUITextScreenItem::Init();
 	SetNonLocalizedText(m_text);
 }
-// Frees the children's level data and forgets the string, whose memory goes away with the level.
+// Frees the children's level data, and the copy of the string if that was allocated for the level.
 void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fcfa0
 {
 	TUIScreenItem::FreeLevelData();
@@ -673,7 +673,7 @@ void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // FUNCTION: 
 
 // Splits the text into lines no wider than the maximum width, breaking at the last space. Characters that the
 // font does not have count as spaces. A word that is too wide for a line loses its beginning, up to the
-// character that no longer fits, and leaves an empty line behind. If there is no text, the old lines stay.
+// character that no longer fits, and leaves an empty line behind. An empty text gives one empty line.
 void _UI::TUIWordWrappedTextScreenItem::SetText(localization::TText text) // FUNCTION: SHH 0x107fd4c0
 {
 	TUITextScreenItem::SetText(text.UnicodeString());
@@ -1651,7 +1651,7 @@ void _UI::TUIMeshScreenItem::OnStreamGroupLoaded() // FUNCTION: SHH 0x10801e10
 {
 	SetMesh(m_meshFileName);
 }
-// Drops the mesh or weapon when the stream group goes out of memory.
+// Drops the mesh or weapon when its stream group stops being the current one.
 void _UI::TUIMeshScreenItem::OnStreamGroupUnloaded() // FUNCTION: SHH 0x10801e30
 {
 	ReleaseMeshAndWeapon();

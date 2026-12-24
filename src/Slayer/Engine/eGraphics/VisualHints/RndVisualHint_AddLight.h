@@ -34,7 +34,7 @@ struct TRndLightBatch
 		m_numPerPixelsUncapped = 0;
 	}
 };
-// Persistent hint that adds a light, ambient colors and a radiance texture to an object.
+// Persistent hint with an object's ambient colors and sun strength; no drawing code uses its light or texture.
 struct TRndVisualHintP_AddLight : public TRndVisualHint
 {
 protected:

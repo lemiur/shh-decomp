@@ -197,7 +197,7 @@ short TCrcPathList::AddString(char* string) // FUNCTION: SHH 0x100a8010
 	return InsertList(sum, string);
 }
 
-// Returns the index of a path, or the place to insert it with the top bit set when it is not found.
+// Finds a path's index. If it is not listed, returns where to insert it, or one less, with the top bit set.
 int TCrcPathList::ScanList(unsigned int sum, char* path) // FUNCTION: SHH 0x100a7c00
 {
 	int low, mid, high;

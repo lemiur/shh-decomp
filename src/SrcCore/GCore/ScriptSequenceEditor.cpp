@@ -1439,8 +1439,8 @@ bool TInGameSequenceEditor::SetVariableStateFinalOutput() // FUNCTION: SHH 0x108
 	return dFileNames.Length() == 0;
 }
 
-// Opens the sound list to pick the reference ID of a loaded sound. SelectionDone() tells when that is done, and
-// GetRefID() returns the choice. Always returns true.
+// Opens the list of the character's loaded sounds to pick one. SelectionDone() tells when that is done, and
+// GetRefID() returns the choice: a cue name, not a reference ID. Always returns true.
 bool TInGameSequenceEditor::SetSelectRefID() // FUNCTION: SHH 0x1085eda0 // Verify the inline group accessors and the editor state transition.
 {
 	AlterWindowVisibility(true, GetSoundListGroup());
@@ -1456,7 +1456,7 @@ bool TInGameSequenceEditor::SetSelectSoundName() // FUNCTION: SHH 0x1085eec0 // 
 	GetSoundListGroup()->m_bSelectSound = true;
 	return true;
 }
-// Hides the sound list, gives the focus back to the event list if it came from there, and returns the ID.
+// Hides the sound list, gives the focus back to the event list if it came from there, and returns the cue name.
 const TString& TInGameSequenceEditor::GetRefID() // FUNCTION: SHH 0x1085ef70 // Verify the group accessor expansions and return to the events window.
 {
 	AlterWindowVisibility(false, GetSoundListGroup());
@@ -1711,7 +1711,7 @@ void TInGameSequenceSelectedGroup::GetDataFromSequence() // FUNCTION: SHH 0x1086
 }
 
 
-// Closes the window and lets go of the sequence.
+// Lets go of the sequence when the window closes. The caller, TConsoleWindow::SetVisible(), hides the window.
 void TInGameSequenceSelectedGroup::Hide() // FUNCTION: SHH 0x10860040
 {
 	TInteractiveConsoleDebugDisplay::Hide();
@@ -3061,7 +3061,7 @@ void TInGameSequenceEditorBaseGroup::CreateError(const TString& errorString, boo
 {
 	m_pMaster->CreateError(errorString, bFatalError);
 }
-// Creates a child window of the sequence editor that also reacts to the controller.
+// Creates a child window of the sequence editor. m_bUseControllerInput only adds the keyboard keys ' ` ; and L.
 TInGameSequenceEditorBaseGroup::TInGameSequenceEditorBaseGroup(TInGameSequenceEditor* pMasterDisplay) : m_toggleCommand(0), m_pMaster(pMasterDisplay) // FUNCTION: SHH 0x10866a40
 {
 	m_toggleCommand.SetMasterDisplay(this);

@@ -154,7 +154,7 @@ void TFootstepManager::PreCache() // FUNCTION: SHH 0x10594200
 	else
 		IStandard->base.pIF->pRes->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
 }
-// Loads the common footstep rules, plus the custom rule file if one is named, and spawns their effects.
+// Loads the common footstep rules and any custom ones. The first manager to use a rule file spawns its effects.
 TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSetFile) // FUNCTION: SHH 0x105942a0
 	: m_pParent(pParent)
 	, m_pRules(NULL)

@@ -110,7 +110,7 @@ void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf40
 	g_TreeFileList.Clear();
 	ProcessDir(path, "*.*", ProcessFile);
 }
-// Groups the listed files with this extension by directory. Files with a bad name or no content are set aside.
+// Groups files of one type by directory. Skips empty or badly named ones; a directory's first may have spaces.
 void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf430
 {
 	for (int i = 0; i < g_TreeFileList.Length(); ++i)

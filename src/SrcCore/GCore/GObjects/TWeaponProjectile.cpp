@@ -2345,7 +2345,7 @@ void TRoundBehaviorLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-// Starts with the contact trigger. The other values are not set until the settings are read.
+// Starts with the contact trigger and empty blasts. The other values stay unset if the settings lack them.
 TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 	: triggertype(0)
 {
@@ -2360,9 +2360,9 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
-// Sets off the primary blast where the projectile is, with its damage, force, effect and sound, and a screen
-// shake if wanted. The projectile is then disarmed and deleted on the next tick. The secondary blast is never
-// used. Does nothing if the projectile is already finished.
+// Sets off the primary blast where the projectile is, with its damage, force, effect and sound. A screen shake
+// is created if wanted, but it is never started. The projectile is then disarmed and deleted on the next tick.
+// The secondary blast is never used. Does nothing if the projectile is already finished.
 void TRoundBehaviorExplosive::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104ca090
 {
 	if (proj->m_bDeleteMe)

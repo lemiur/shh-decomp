@@ -86,8 +86,8 @@ TLightEffectInstance::~TLightEffectInstance() // FUNCTION: SHH 0x107ba930
 	}
 }
 
-
-// Exposes the parent object, manager, template name, attachment point or bone, and whether it starts enabled.
+// Exposes the parent object, manager, template name and whether it starts enabled. It also exposes an
+// attachment point and a bone, but these are never used.
 void TLightEffectInstance::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107baa60
 {
 	pDef->Prop_AddInstPtr("Parent Object", m_pObject, 0)->SetHelpText("Object to attach a light effect to.");
@@ -282,13 +282,13 @@ void TLightEffectInstance::GetColor(TRGB& color) // FUNCTION: SHH 0x107bb850
 {
 	color = m_color;
 }
-// Sets the full-brightness colour and shows it at once.
+// Sets the full-brightness colour at once. Only the projector light uses it, not the light fan or lens flare.
 void TLightEffectInstance::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bb880
 {
 	m_color = color;
 	m_currentColor = color;
 }
-// Fades in from off or from a pulse, or turns a running fade-out around. Also enables the effect.
+// Fades the projector light in from off or a pulse, or turns a fade-out around. Also enables the effect.
 void TLightEffectInstance::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bb8d0
 {
 	if (m_state == LIGHT_EFFECT_FADE_IN || m_state == LIGHT_EFFECT_ON)
@@ -303,7 +303,7 @@ void TLightEffectInstance::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x10
 	m_bEnabled = true;
 }
 
-// Fades to black over the given seconds, then disables the effect; a pulsing one stays enabled but black.
+// Fades the projector light to black over the given seconds, then disables the effect unless it was pulsing.
 void TLightEffectInstance::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bb940
 {
 	m_timer = fadeOutTime;
@@ -323,9 +323,9 @@ void TLightEffectInstance::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x
 
 
 
-
-// Starts pulsing between minAlpha and maxAlpha of the full colour, once every cycleTime seconds, and enables
-// the effect. The test for a pulse that is already running is always true, so each call restarts the pulse.
+// Makes the projector light pulse between minAlpha and maxAlpha of the full colour, once every cycleTime
+// seconds, and enables the effect. The light fan and lens flare do not pulse. The check meant to leave a
+// running pulse alone never does, so each call restarts the pulse.
 void TLightEffectInstance::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bb9e0
 {
 	// BUG: original restarts the pulse even when a pulse is already active.
@@ -605,7 +605,7 @@ void TLightEffectInfo::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bc8d
 	pInstance->SetOffset(mat);
 }
 
-// Sets the instance's full-brightness colour.
+// Sets the instance's full-brightness colour, which only its projector light uses.
 void TLightEffectInfo::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bc940
 {
 	if (!m_pLightManager)
@@ -631,7 +631,7 @@ void TLightEffectInfo::GetColor(TRGB& color) // FUNCTION: SHH 0x107bc9b0
 	pInstance->GetColor(color);
 }
 
-// Fades the instance in and enables it. An instance that is already on or fading in is left alone.
+// Fades the projector light in and enables the instance. One that is already on or fading in is left alone.
 void TLightEffectInfo::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bca20
 {
 	if (!m_pLightManager)
@@ -644,7 +644,7 @@ void TLightEffectInfo::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bca
 	pInstance->FadeIn(fadeInTime);
 }
 
-// Fades the instance to black over the given seconds, then disables it unless it was pulsing.
+// Fades the projector light to black over the given seconds, then disables the instance unless it was pulsing.
 void TLightEffectInfo::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bca90
 {
 	if (!m_pLightManager)
@@ -657,7 +657,7 @@ void TLightEffectInfo::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107b
 	pInstance->FadeOut(fadeOutTime);
 }
 
-// Makes the instance pulse between two brightness levels, once every cycleTime seconds.
+// Makes the projector light pulse between two brightness levels, once every cycleTime seconds.
 void TLightEffectInfo::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bcb00
 {
 	if (!m_pLightManager)
@@ -1358,8 +1358,8 @@ void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
 
 
 
-
-// Fades out every light effect instance over the given number of seconds.
+// Fades the projector light of every instance to black over the given number of seconds. Then disables the
+// instance, unless it was pulsing.
 void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f0
 {
 	unsigned int num;

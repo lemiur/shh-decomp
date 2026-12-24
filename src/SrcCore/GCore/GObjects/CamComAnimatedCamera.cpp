@@ -37,7 +37,7 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 {
 	m_bTickThisComponenet = false;
 }
-// Computes the view of the running animated camera and tweens it in or out. Only modified.m_fov is changed.
+// Computes the running animated camera's view, tweened in but never out. Of modified, only m_fov changes.
 void TCamComAnimatedCamera::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10470070
 {
 
@@ -299,7 +299,7 @@ void TCamComAnimatedCamera::Play(const TCameraPlaying& newCam) // FUNCTION: SHH 
 	sm_sharedState.m_animElapsed = 0.0f;
 	GotoState(STATE_TWEENIN);
 }
-// Ends the animated camera at once, or starts its tween-out and leaves it marked as running.
+// Ends the animated camera at once. With bTweenOut it goes on running: the tween-out set up here never starts.
 void TCamComAnimatedCamera::Stop(bool bTweenOut) // FUNCTION: SHH 0x10470a20
 {
 	sm_sharedState.m_bLooping = false;

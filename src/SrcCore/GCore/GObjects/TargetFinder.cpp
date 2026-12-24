@@ -226,7 +226,7 @@ bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& 
 
 
 }
-// Adds a pickup within 45 units or with a clear line to it. An AI only gets those it may pick up.
+// Adds a pickup within 45 units across and 74 up, or in clear sight. An AI only gets those it may pick up.
 bool TTargetFinder::AddPickupProspect(IObject* pObject, TGTargetProspect& prospect, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106eaa20
 {
 	IPickup* pPickup = rtti_cast<IPickup>(pObject);

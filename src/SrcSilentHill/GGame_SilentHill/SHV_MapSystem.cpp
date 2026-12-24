@@ -337,7 +337,7 @@ void IMapNotation::GetNotationFileName(TString& fileName) // FUNCTION: SHH 0x10d
 
 
 
-// Shows the marker on the map. It will also be visible the next time the level is loaded.
+// Shows the marker. If the level lists it as a persistent object, it also starts out visible next time.
 void IMapNotation::Trigger() // FUNCTION: SHH 0x10d76970
 {
 	UnGhost();
@@ -347,7 +347,7 @@ void IMapNotation::UnTrigger() // FUNCTION: SHH 0x10d769a0
 {
 	Ghost();
 }
-// Shows the marker, and remembers this for the next time the level is loaded.
+// Shows the marker, which also starts out visible next time if the level lists it as a persistent object.
 void IMapNotation::UnGhost() // FUNCTION: SHH 0x10d769c0
 {
 	IObject::UnGhost();

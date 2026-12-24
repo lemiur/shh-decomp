@@ -241,10 +241,10 @@ void ISilentHillControllerRemapManager::CreateBindingByCommand(unsigned char com
 }
 
 
-
-// Gives every binding of the list to the command manager, so that remapped controls take effect. Also notes for
-// each camera axis whether buttons of the controller turn it instead of a stick; the last entry in the list
-// decides, even if it is unbound.
+// Has the command manager replace the previous input of every binding with the current one. That does nothing
+// where the manager doesn't hold the previous input, so a saved control that was remapped more than once may
+// not be restored. Also notes for each camera axis whether buttons of the controller turn it instead of a
+// stick; the last entry in the list decides, even if it is unbound.
 void ISilentHillControllerRemapManager::UpdateManager() // FUNCTION: SHH 0x10e20380
 {
 	for (int i = 0, numBindings = m_dBindingList.Length(); i < numBindings; ++i)

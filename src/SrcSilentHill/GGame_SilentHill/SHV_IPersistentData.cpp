@@ -360,7 +360,7 @@ void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archiv
 			archive << inventoryString[i];
 	}
 }
-// Reads or writes the state of the objectives, the journal, the maps and the user interface.
+// Reads or writes the state of the objectives, the journal and the maps. The user interface saves nothing.
 void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& archive) // FUNCTION: SHH 0x10e30420
 {
 	static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->SerializePersistentData(archive);
@@ -368,7 +368,7 @@ void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& a
 	static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->SerializePersistentData(archive);
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SerializePersistentData(archive);
 }
-// Reads or writes all game variables as one text, padded to 4096 characters.
+// Reads or writes the global game variables as one text of 4096 characters. Object pointers are left out.
 void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive) // FUNCTION: SHH 0x10e304b0
 {
 	TString variableString;

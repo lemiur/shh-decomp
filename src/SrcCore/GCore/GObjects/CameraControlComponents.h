@@ -783,7 +783,7 @@ struct TCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, publi
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1626
     TPrimaryFocus m_Focus; /* +0x010 */ // check alignment (holds TPropVector)
 }; // sizeof 0x80
-// One triggered camera in the camera manager's list, with its weight.
+// One triggered camera in the camera manager's list. Only m_camera is used; nothing ever reads the weight.
 struct TActiveCameraControl { // FUNCTION: SHH 0x1049ee00
     TActiveCameraControl(); // cameracontrolcomponents.cpp:2148
     TActiveCameraControl(ICameraControl* pCamera); // cameracontrolcomponents.cpp:2155

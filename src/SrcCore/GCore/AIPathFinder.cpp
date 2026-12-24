@@ -368,8 +368,8 @@ bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, const TNMFaceLoca
 
 
 
-// Returns true if the AI can reach vDestPos without passing close to its target. Looks up the destination face
-// itself.
+// Returns true if the AI can reach vDestPos without passing close to its target, or at all if it is close
+// already. Looks up the destination face itself.
 bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: SHH 0x106a91a0
 {
 	TNMFaceLocater endFace;
@@ -384,8 +384,8 @@ bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: 
 
 
 
-// Returns true if the AI can reach the destination face without passing close to its target. The answer is
-// remembered by the AI; a safe path also counts as proof that the less strict path types work.
+// Returns true if the AI can reach the destination face without passing close to its target, or at all if it is
+// close already. The AI remembers the answer; a safe path also counts for the less strict path types.
 bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly) // FUNCTION: SHH 0x106a91f0
 {
 	if (!TNavMesh::GetInstance())

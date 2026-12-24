@@ -388,15 +388,15 @@ void IObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION
 		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDead, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
 
 }
-// Applies an editor move to the cinematic paths too, if Transform Cinematics is set.
+// Turns the cinematic paths along with an editor rotation, if Transform Cinematics is set. Ignores moves.
 void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
 {
 	if (m_bTransformCinematics && m_pCinematics)
 		m_pCinematics->Transform(tm);
 }
 
-// Creates the nav mesh blocker, once, and marks the faces it covers. Characters always get one unless ghosted;
-// other objects need blocking allowed and either 20 units of mass or the always-block flag.
+// Creates the nav mesh blocker, once; it blocks nothing until updates are requested. Characters always get one
+// unless ghosted. Others need blocking allowed and either 20 units of mass or the always-block flag.
 void IObject::SetupNavMeshOccupier() // FUNCTION: SHH 0x1033abf0
 {
 	if (m_pNavMeshBlocker)
@@ -800,7 +800,7 @@ void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
 		}
 	}
 }
-// Reads or writes the class data of archives before 0x42002, converting old keyframes to cinematics.
+// Reads or writes the class data of archives before 0x42002. Converting old keyframes fails: none are read.
 void IObject::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x1033c610
 {
 	IInstance::SerializeClass(aArchive);
@@ -1230,7 +1230,7 @@ void IObject::Ghost() // FUNCTION: SHH 0x1033d6a0
 	if (m_pNavMeshBlocker)
 		m_pNavMeshBlocker->UnBlockNavMesh(this);
 }
-// Undoes Ghost, except that collision is not turned back on for characters.
+// Undoes Ghost, but leaves collision off for characters and does not block nav mesh faces again.
 void IObject::UnGhost() // FUNCTION: SHH 0x1033d770
 {
 	if (!Ghosted()) return;
@@ -2058,7 +2058,7 @@ void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& outpu
 {
 }
 
-// Notes that death has started, and vetoes it for the primary character in god mode.
+// Marks the object as dying. Nothing reads the veto it sets for the primary character in god mode.
 void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x103401d0
 {
 	m_isDeathInitiated = true;

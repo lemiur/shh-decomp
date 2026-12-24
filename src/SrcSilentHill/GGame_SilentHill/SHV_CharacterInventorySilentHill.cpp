@@ -64,8 +64,8 @@ void TCharacterInventorySilentHill::Equip(IPickup* pPickup, bool bSnapTween, boo
 }
 
 
-
-// Brings an item from the inventory into the hand, just as the base inventory does.
+// Asks the base inventory to take an item out. That only records the request: nothing then puts a carried item
+// into the hand. A held item that can't be stowed is dropped.
 void TCharacterInventorySilentHill::TakeOut(IPickup* pPickup, bool bInTransition, bool bSuperFast) // FUNCTION: SHH 0x10dd6830
 {
 	TCharacterInventory::TakeOut(pPickup, bInTransition, bSuperFast);
@@ -73,8 +73,8 @@ void TCharacterInventorySilentHill::TakeOut(IPickup* pPickup, bool bInTransition
 
 
 
-
-// Puts the held item away, just as the base inventory does.
+// Asks the base inventory to put the held item away. That only records the request: nothing then stows the
+// item. An item that can't be stowed is dropped at once.
 void TCharacterInventorySilentHill::PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab) // FUNCTION: SHH 0x10dd6860
 {
 	TCharacterInventory::PutAway(pPickup, bSuperFast, pItemWeWillGrab);

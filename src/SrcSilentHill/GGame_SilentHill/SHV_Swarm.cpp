@@ -374,9 +374,9 @@ bool TSwarmAttachmentManager::StartFlyingToAttachment(int bone, float travelTime
 }
 
 
-
-// Sends the bug to a spot near a character at a constant speed instead of in a set time. Unlike a flight to an
-// attachment point, it keeps its collisions and faces the target, not the path.
+// Sends the character to a spot near a target at a constant speed instead of in a set time. Unlike a flight to
+// an attachment point, it keeps its collisions, and the flight does not turn it. Only two attacks of the Blood
+// Boss use this; the swarm bugs do not.
 void TSwarmAttachmentManager::StartFlyingToCharacter(int targetID, const TVector& offset, float speed) // FUNCTION: SHH 0x10cea060
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));

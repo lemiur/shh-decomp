@@ -829,8 +829,8 @@ void TAIWorkingMemory::Load() // FUNCTION: SHH 0x1061bb60
 
 
 
-// Adds a new fact of the given type to memory, with full confidence in the type and a new ID. The memory keeps
-// ownership. Returns null if the pool cannot supply a fact.
+// Adds a new fact of the given type to memory, with full confidence in the type and a new ID, and returns it.
+// The memory keeps ownership.
 TAIWMFact* TAIWorkingMemory::CreateWMFact(EAIMemoryFactType eFactType) // FUNCTION: SHH 0x1061bb70
 {
 	Mem_PushCategory("AI_AI_MEMCAT_WORKINGMEMORY", MEMORYGROUP_PROGRAMMING);
@@ -1419,9 +1419,9 @@ TAIWMFact* TAIWorkingMemory::FindFactCharacterMax(TAI* pAI, bool bEnemiesOnly, b
 
 
 
-
 // Returns the fact about the living character nearest to vPos, or null, optionally only enemies or only
-// friends. Facts whose character is dead or missing are marked for deletion.
+// friends. Facts whose character is dead or missing are marked for deletion, but not those that the enemy or
+// friend test has already ruled out: with bEnemiesOnly, facts about missing characters stay.
 TAIWMFact* TAIWorkingMemory::FindFactCharacterNearest(TAI* pAI, const TVector& vPos, bool bEnemiesOnly, bool bFriendliesOnly) // FUNCTION: SHH 0x1061cb10
 {
 	float fBestDistSq = FLT_MAX;

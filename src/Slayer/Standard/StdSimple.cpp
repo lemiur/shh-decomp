@@ -126,7 +126,7 @@ int _GetRootLength() // FUNCTION: SHH 0x10097f50
 {
 	return rootLength;
 }
-// Sets the root folder of the game's files, unless the root is locked.
+// Sets the root folder of the game's files. The lock that could prevent this is never switched on.
 void _SetRoot(const char* path) // FUNCTION: SHH 0x10097f60
 {
 	if (rootLocked)
@@ -268,7 +268,7 @@ TIF_Standard::TIF_Standard(const TIF_Standard& source) // FUNCTION: SHH 0x100984
 	memcpy(&base, &source.base, sizeof(base));
 }
 
-// Sets the name, version and size. The built-in instance also installs all default functions.
+// Sets the name, version and size. The built-in instance also installs the default functions, except _NetLog().
 TIF_Standard::TIF_Standard(int _version, const char* _desc, unsigned int _flags, int strucSize) : fInterfaceLock(false) // FUNCTION: SHH 0x10099c70
 {
 	ASSERTMSG(StrLen(_desc) < sizeof(desc), TString("Desc too long!"));

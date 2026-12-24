@@ -860,7 +860,7 @@ struct TRTTI;
 
 
 
-// Shows the description of the piece on screen for the time set in the file, if it has a description.
+// Shows the description of the piece, if any, for the seconds set in the file. 0 keeps it until it is removed.
 void TXMLBlockSliderPiece::Display_DescriptionTID() // FUNCTION: SHH 0x10e7a2c0
 {
 	if (m_tidDescription.IsEmpty())
@@ -869,7 +869,7 @@ void TXMLBlockSliderPiece::Display_DescriptionTID() // FUNCTION: SHH 0x10e7a2c0
 	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
 	pUIManager->TriggerTip(m_tidDescription, m_fDescriptionTime, false, 0x5D);
 }
-// Takes the description of the piece off the screen, however often it was put up.
+// Takes the description of the piece off the screen and removes one waiting copy. Further copies stay queued.
 void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 {
 	if (m_tidDescription.IsEmpty())
@@ -882,8 +882,8 @@ void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 }
 
 
-// Reads the time a move takes, the pieces, the highlight color and the sounds for a move and for a blocked
-// move.
+
+// Reads the move time, the pieces, the highlight color, which nothing uses, and the move and blocked sounds.
 void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e7a3e0
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
@@ -1054,7 +1054,7 @@ void TXMLBlockSliderPuzzleControllerData::DisplayPieceDescription(const TXML2DGr
 	}
 }
 
-// Takes the description that was shown last off the screen.
+// Takes the last description off the screen, unless its piece has moved away from where it was shown.
 void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: SHH 0x10e7acd0
 {
 	if (m_lastHighlightLocation.IsValidLocation())

@@ -136,8 +136,8 @@ SA_ERROR StdAudioPlayer::CreateOutputPlug() // FUNCTION: SHH 0x10c4e060
 
 
 
-
-// Sets the file format, such as Ogg, on the player and on its source. Fails when there is no source.
+// Sets the file format on the player and on its source. A format other than Ogg does not last: SetFileName(),
+// which Attach() calls as well, always sets both back to Ogg. Fails when there is no source.
 SA_ERROR StdAudioPlayer::SetFormatType(SA_PATCH_FORMAT_TYPE pfType) // FUNCTION: SHH 0x10c4e1f0
 {
 	StdAudioPatchMinorType* pMinor;
@@ -712,7 +712,7 @@ bool StdAudioPlayer::IsPrerolling() // FUNCTION: SHH 0x10c4f600
 	return m_pDecoder->IsPrerolling();
 }
 
-// Returns whether the decoder is paused, or false when there is no decoder.
+// Always returns false: a paused decoder stays in SA_PROCESS_PAUSING and never gets to SA_PROCESS_PAUSE.
 bool StdAudioPlayer::IsPaused() // FUNCTION: SHH 0x10c4f640
 {
 	if (!m_pDecoder)
@@ -730,8 +730,8 @@ SA_ERROR StdAudioPlayer::DestroyDependents() // FUNCTION: SHH 0x10c4f6a0
 	return StdAudioGroup::DeleteDependents();
 }
 
-// Detaches the player and deletes its dependent items. If a stream is still opening or reading its file, the
-// I/O thread deletes them later.
+// Detaches the player and deletes its dependent items. If a stream is still opening or reading its file, it
+// only stops them; the I/O thread then deletes them and also the player itself.
 SA_ERROR StdAudioPlayer::DeleteDependents() // FUNCTION: SHH 0x10c4f6c0
 {
 	StdAudioStream* pStream = static_cast<StdAudioStream*>(m_pSource);

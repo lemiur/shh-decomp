@@ -114,10 +114,10 @@ void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) /
 
 
 
-
-
-// Starts switched off: Alex may only stand, focus points need a 12 degree aim and the flashlight is off. The
-// bound can be triggered any number of times and ends the investigation when the player leaves it.
+// Starts switched off. The bound can be triggered any number of times and ends the investigation when the
+// player leaves it. By default the flashlight is off during the investigation. The pose switches and the 12
+// degree focus angle have no effect: no code looks at the pose to limit Alex, and because the camera view is
+// fixed, the first active focus point is picked without a look at the aim.
 IInvestigation::IInvestigation() // FUNCTION: SHH 0x10e51e00
 	: m_eState(INVESTIGATION_STATE_OFF)
 	, m_bInterrupted(false)
@@ -236,7 +236,7 @@ bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // FUNCTION: SHH 0x10e523e0
 	}
 	return false;
 }
-// Places an item at the active focus point, or queues it until the player has entered. True if either worked.
+// Queues an item for the focus point, or places it now if the point's action is running. False if neither.
 bool IInvestigation::UseItem(IWeapon* pItem) // FUNCTION: SHH 0x10e526a0
 {
 	IInvestigation* pInvestigation = GetActiveInvestigation();
@@ -1245,7 +1245,7 @@ bool IInvestigation::CharWithinAcceptableAngle() // FUNCTION: SHH 0x10e55440
 
 	return false;
 }
-// Runs the player's "InvestigationActivate" script when the invitation comes up.
+// Runs the player's "InvestigationActivate" script, but no character script knows it, so nothing happens.
 void IInvestigation::Character_InformOfInvitation() // FUNCTION: SHH 0x10e554b0
 {
 	ICharacter* pChar = static_cast<ICharacter*>(TGO::GetPlayer());
@@ -2256,7 +2256,7 @@ void IInvestigation::SetSequenceTweenTicks(int index, int tween) // FUNCTION: SH
 		return;
 	m_dSequences.At(index).m_TweenValue = (float)tween;
 }
-// Tells the focus points whether a take action really picks up its item. Other actions ignore this.
+// Sets whether take actions pick up the item; others ignore it. An item bound for the hand is taken anyway.
 void IInvestigation::SetPerformAction(bool bPerformAction) // FUNCTION: SHH 0x10e58d10
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -2378,7 +2378,7 @@ void IInvestigation::AddFocusPoint(IInvestigationFocusPoint* pFP) // FUNCTION: S
 		GetPuzzleController()->SetFocusPoints(m_dPointsOfFocus);
 	}
 }
-// Sets how long the active focus point waits before its action takes effect, in seconds.
+// Sets the delay in seconds before the active point's inspect, move, take or keypad action. Others have none.
 void IInvestigation::SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10e593a0
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();

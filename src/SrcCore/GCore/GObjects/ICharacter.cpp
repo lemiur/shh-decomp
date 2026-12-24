@@ -1865,7 +1865,7 @@ bool ICharacter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode,
 
 	return true;
 }
-// Keeps the player and characters with an AI awake; the others may go to sleep.
+// Keeps the player, and characters that an enabled AI controls, awake; the others may go to sleep.
 bool ICharacter::Sleep_AttemptToSleep() // FUNCTION: SHH 0x10519d70
 {
 	if (this == TGO::GetPlayer())
@@ -5890,9 +5890,9 @@ void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCT
 }
 
 
-
-// Spawns the particle effect that the reaction table names for a hit, at the point of contact if that is known.
-// Shows an error message if the effect fails.
+// Spawns the particle effect that the reaction table names for a hit and attaches it to the bone that was hit;
+// the contact point is not used. Shows an error message if the effect fails, or if the skeleton or the hit bone
+// is unknown.
 void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x1052a900
 {
 	const TAttackCollisionBoneData* pBoneData = pAttackCollision ? &pAttackCollision->m_boneData : NULL;
@@ -7348,7 +7348,7 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 	world = Mtx_GetWorld();
 	return false;
 }
-// Returns true while the physics control forbids velocity changes. False if input-driven or without an AI.
+// Always returns false: it asks an AI character's physics control, but none forbids velocity changes.
 bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 {
 	if (inputId < INPUT_STREAM_COUNT)
@@ -7564,9 +7564,9 @@ void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
 	}
 }
 
-
-// Puts the character into cinematic run mode with the given bone animation. The character moves to the world
-// origin, takes its movement from the animation and is not affected by gravity.
+// Meant to play a cinematic bone animation, but plays nothing, because SetRunMode is empty. Moves the character
+// to the world origin, lets animations move it, and turns gravity off until the next physics tick. If removed,
+// it keeps its memory until Cinematic_Stop.
 void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 {
 
@@ -7851,7 +7851,7 @@ bool ICharacter::CanSeeCharacter(ICharacter* pCheckAgainst) // FUNCTION: SHH 0x1
 
 }
 
-// Plays a facial animation on the mesh together with an older one, each at its own time and weight.
+// Meant to blend two facial animations, but omits the slot, so every value goes to the wrong parameter.
 void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld) // FUNCTION: SHH 0x10531480
 {
 	m_pMesh->PlayFacialAnimation(facialAnimId, time, weight, facialAnimOldId, timeOld, weightOld, 0.0f, -1.0f, false);

@@ -667,7 +667,7 @@ inline void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 inline const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
 inline const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
 inline const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
-// Starts with a frequency of 0, a step of 0.03 and a maximum level of 0.9.
+// Starts without a frequency knob; a triangle wave then plays at 440 Hz. The maximum of 0.9 is never used.
 inline StdAudioOscillator::StdAudioOscillator()
 {
 	m_kFrequency = 0;

@@ -5,8 +5,8 @@
 #include "AutoGenCharSeq.h"
 #include "ICameraAnim.h"
 
-
-// Alex lies strapped to the gurney, in a loop, before the player can struggle. Turns off his flashlight.
+// Alex lies strapped to the gurney, in a loop, before the player can struggle. Switches the flashlight off, but
+// one that was on comes back on at once, unless the flashlight button is blocked.
 short sq_idx_Gurney_Struggle_Pre_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, "Gurney_Struggle_Pre_Idle", sq_idx_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9300
 
@@ -32,9 +32,9 @@ static bool s_bGurneyEnter = true; static bool s_bGurneyPrompt = true; static bo
 short sq_idx_Gurney_Struggle_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Idle, char_script_Alex, "Gurney_Struggle_Idle", sq_idx_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc94c0
 
-// Alex waits strapped to the gurney, in a loop, with player input blocked. After 11 seconds the first time, and
-// at once later, the struggle prompt appears and a press of the button (light attack or left mouse button)
-// starts the struggle.
+// Alex waits strapped to the gurney, in a loop, with the flashlight button blocked. After 11 seconds the first
+// time, and at once later, the struggle prompt appears and a press of its button (light attack or left mouse
+// button) starts the struggle.
 SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9510
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_suspended);
@@ -117,8 +117,8 @@ SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle)
 
-// Alex breaks free of the gurney, shown by an animated camera. Player input and normal control return when it
-// is over.
+// Alex breaks free of the gurney, shown by an animated camera. When it is over, the flashlight button works
+// again and normal control returns.
 short sq_idx_Gurney_Struggle_Success;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Success, char_script_Alex, "Gurney_Struggle_Success", sq_idx_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9d60
 
@@ -541,7 +541,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_Reverse_GA)
 
-// Alex has the lead over the Judge while the player taps heavy attack; at tick 100 the Judge dies.
+// Alex leads while heavy attack is tapped; at tick 100 the Judge dies. The first time this fails at frame 50.
 short sq_idx_IMS_Alex_Winning_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_GA, char_script_Alex, "IMS_Alex_Winning_GA", sq_idx_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb8f0
 

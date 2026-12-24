@@ -46,8 +46,8 @@ TThread::TThread(const char* pName, unsigned long threadId) // FUNCTION: SHH 0x1
 
 }
 
-// Forcibly ends the thread if it is still running and takes it off the thread manager's list. The thread's
-// handle is never closed.
+// Takes a thread that is still running off the thread manager's list, and ends it by force if this object has a
+// handle to it. The handle itself is never closed.
 TThread::~TThread() // FUNCTION: SHH 0x10c167e0
 {
 	if (!m_bThreadHasExited)

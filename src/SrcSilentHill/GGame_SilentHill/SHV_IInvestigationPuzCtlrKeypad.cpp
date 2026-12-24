@@ -805,8 +805,8 @@ void TXMLKeypadPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10
 
 
 
-// Loads the fonts, buttons and the normal and highlighted textures in the running game; the editor creates only
-// the base data.
+// Loads the display font, the buttons and the normal and highlighted textures in the running game, and a
+// failure font that is never drawn with. The editor creates only the base data.
 void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86bb0
 {
 	if (TGO::RunningEngine())

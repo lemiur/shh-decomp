@@ -126,9 +126,9 @@ void TDiscAccessThread::Shutdown() // FUNCTION: SHH 0x100ad140
 
 
 
-
-// Entry point of the file thread: sleeps until a request arrives, then works until the queue is empty. Ends
-// once Shutdown() has been called.
+// Entry point of the file thread: sleeps until a request arrives, then works until no new one waits and at
+// least one has been finished since the last arrival. A request that is still in progress then can stay
+// unfinished until the next one arrives. Ends once Shutdown() has been called.
 unsigned long TDiscAccessThread::AsyncDiscAccessThread(void* pData) // FUNCTION: SHH 0x100ad160
 {
 
@@ -192,10 +192,10 @@ TFileDiscAccess::~TFileDiscAccess() // FUNCTION: SHH 0x100ad290
 	m_sortedRequestTable.Destroy();
 }
 
-
-// Empties the list of waiting file requests before a level is unloaded: waits until the file thread pauses,
-// then starts the remaining requests on the calling thread. Requests that are still in progress are not waited
-// for. The caller must set m_pDiscAccessThreadResumeWork afterwards to let the file thread go on.
+// Empties the list of waiting file requests during a map change, after the old level's objects are gone and
+// before its memory is released: waits until the file thread pauses, then starts the remaining requests on the
+// calling thread. Requests that are still in progress are not waited for. The caller must set
+// m_pDiscAccessThreadResumeWork afterwards to let the file thread go on.
 void TFileDiscAccess::OnMapUnload() // FUNCTION: SHH 0x100ad310
 {
 	SlayerFileSystem().m_pDiscAccessThreadResumeWork->Reset();
@@ -724,8 +724,8 @@ void TFileDiscAccess::UpdateLifetimes() // FUNCTION: SHH 0x100adf90
 
 
 
-
-// Moves the current file to a position counted from its start, but not beyond its end.
+// Moves the current file to a position counted from its start, but not beyond its end. A file opened for
+// writing is not moved, because its size and position count as 0.
 void TFileDiscAccess::SeekStart(unsigned int offset) // FUNCTION: SHH 0x100ae010
 {
 	TFileState& fileState = GetCurrentRequestFileState();
@@ -840,9 +840,9 @@ void TFileDiscAccess::RewindBlocks(TFileState& fileState) // FUNCTION: SHH 0x100
 
 }
 
-// Loads the block with the current read position into the front buffer; if that block was already read ahead,
-// only swaps the buffers. With double buffering, also starts reading the next block. Returns 0, FILE_BLOCK_EOF
-// at the end of the file, or a read error.
+// Loads the block with the current read position into the front buffer and waits until it is there. Returns 0,
+// FILE_BLOCK_EOF at the end of the file, or a read error. It can also read the next block ahead, but the flag
+// for that, m_bDoubleBufferReads, is never set.
 int TFileDiscAccess::LoadBlock() // FUNCTION: SHH 0x100ae4a0
 {
 	TFileState& currState = GetCurrentRequestFileState();

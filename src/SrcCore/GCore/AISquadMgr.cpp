@@ -178,10 +178,10 @@ TAISquad* TAISquadMgr::FindSquad(unsigned int squadID) // FUNCTION: SHH 0x106e3d
 
 
 
-
-// Divides the AI characters into new squads. AIs that are close together and like each other share a squad, and
-// two squads are merged when one AI fits into both. Dead or ghosted characters, those with their senses off and
-// those that can't join squads are left out. In armageddon mode there are no squads at all.
+// Divides the AI characters into new squads. AIs that like each other and touch the squad's area share a squad;
+// one that fits into two merges them. The areas only grow during a level, so distant AIs can join too. Dead or
+// ghosted characters, those with senses off and those that can't join squads are left out. In armageddon mode
+// there are no squads.
 void TAISquadMgr::GenerateSquads() // FUNCTION: SHH 0x106e3e10
 {
 	float fSquadBoundWidth = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fSquadBoundWidth;

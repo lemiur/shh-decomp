@@ -277,8 +277,8 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 
 
 
-// Starts without a face or a blocker ID and with updates off. The first timer value differs from object to
-// object, which spreads the work over several ticks.
+// Starts without a face or a blocker ID and with updates off. m_TickTimerUnBlock starts at a different value
+// from object to object, but nothing reads that timer.
 TNavMeshOccupier::TNavMeshOccupier() : // FUNCTION: SHH 0x1032ca40
 	m_bNMUpdateOnce(false),
 	m_bNMUpdateEveryTick(false),
@@ -753,10 +753,10 @@ void TNavMeshOccupier::GetObjectPosition(IObject* pObj, TVector& vPos) // FUNCTI
 	}
 }
 
-
 // Keeps the blocked faces in step with the object. They are renewed when the object leaves its face, when its
-// AI drops its path, and every few ticks while it moves. A ghosted object, or one more than 80 units from the
-// navmesh, blocks nothing. Updates stop for an object that finds no face, except for characters.
+// AI drops its path, and every few ticks while it moves. A ghosted object blocks nothing, nor does one more
+// than 80 units above or below its nearest face or, if it is beside the navmesh, over about 9 from the center
+// of that face. Updates stop for an object that finds no face, except for characters.
 void TNavMeshOccupier::UpdateNavmesh(IObject* pObj) // FUNCTION: SHH 0x1032fcd0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();

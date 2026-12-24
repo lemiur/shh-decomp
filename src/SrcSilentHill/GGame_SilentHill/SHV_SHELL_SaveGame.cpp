@@ -510,7 +510,7 @@ void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
 		StartLoadGame();
 	}
 }
-// Notes if the storage device was pulled out while loading or saving, so that the error message fits.
+// Meant to note a storage device pulled out while loading or saving. On PC a device is never missing.
 void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
 {
 	if (m_eSaveGameState == SaveGameState_Saving)
@@ -524,7 +524,7 @@ void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
 			m_bDeviceWasRemoved = true;
 	}
 }
-// If the system menu closed without a sign-in or a device during loading, offers to go on without saving.
+// Offers to go on without saving if a sign-in or a device is missing while loading. On PC neither ever is.
 void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -611,7 +611,7 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 	ClearSaveGameState();
 	StartLoadGame();
 }
-// Starts reading the save file and shows a popup meanwhile. Warns the player if the device was removed.
+// Starts reading the save file and shows a popup meanwhile. The check for a removed device never fails on PC.
 void _UI::TUISaveGameScript::StartLoadGame() // FUNCTION: SHH 0x10dc47d0
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -963,7 +963,7 @@ void _UI::TUISaveGameScript::FinishLoadGame() // FUNCTION: SHH 0x10dc74f0
 		ClearSaveGameState();
 	}
 }
-// Tells the player that saving failed. Offers a retry if the storage device is missing.
+// Tells the player that saving failed. The retry offered for a missing storage device never comes up on PC.
 void _UI::TUISaveGameScript::OnSaveGameFailed(int returnCode) // FUNCTION: SHH 0x10dc7680
 {
 	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_SAVING"), m_popupMessageTimer);
@@ -1397,7 +1397,7 @@ void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
 	if (pController)
 		pController->Trigger(0);
 }
-// On the splash screen, waits for a button, watches for the cheat code and starts attract mode when idle.
+// Runs the splash screen: key press, cheat code and timed attract mode. A click or pad button hangs the game.
 void _UI::TUIStartScreenScript::Tick(float elapsed) // FUNCTION: SHH 0x10dcb1d0
 {
 	if (!GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SplashScreen")))

@@ -26,7 +26,7 @@ void TRndVFXFog::Release() // FUNCTION: SHH 0x1115f1e0
 	TRndMaterial::s_fogVolFarPlane = 0.0f;
 	TRndMaterial::s_fogVolNearPlane = 0.0f;
 }
-// Draws nothing itself: passes the fog settings on to the materials, with a density of 0 while disabled.
+// Draws nothing itself: passes the fog settings on to the materials. Cameras skip it while it is disabled.
 void TRndVFXFog::Render() // FUNCTION: SHH 0x1115f2e0
 {
 	TRndMaterial::s_fogDensity = m_bIsEnabled ? m_scale : 0.0f;

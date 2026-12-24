@@ -143,7 +143,7 @@ unsigned int TIF_Input::GetInput(TInputFrame** lplpFrame) // FUNCTION: SHH 0x10f
 	*lplpFrame = m_rgFrames;
 	return m_lFrames;
 }
-// Returns the number of connected devices of this type; empty places do not count.
+// Returns the number of devices of this type. Empty places do not count, but unplugged controllers still do.
 unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device) // FUNCTION: SHH 0x10f444b0
 {
 	unsigned char count = 0;

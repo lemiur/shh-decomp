@@ -301,7 +301,7 @@ void IRumbleRecorder::StopRecording() // FUNCTION: SHH 0x1037bf10
 {
 	m_state = RR_None;
 }
-// Samples the controller while a recording is armed or running.
+// Samples the controller while recording, but is not called: the recorder starts without the tick flag.
 void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf30
 {
 	if (m_state == RR_Record || m_state == RR_Recording)

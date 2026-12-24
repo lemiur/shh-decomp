@@ -31,7 +31,7 @@
 
 // Works out what the AI's enemy is doing (attacking, blocking, knocked down, grabbed, reacting to a hit, dead)
 // and stores it in the brain as flags for the choice of melee attacks. Returns false without a living enemy.
-// The enemy's recovery time can only be lowered here, never extended.
+// The enemy's recovery time never changes here: it would have to lie in the future.
 bool TAISensorMeleeTargetStatus::UpdateSensor() // FUNCTION: SHH 0x106919e0
 {
 	if (!Parent::UpdateSensor())

@@ -43,7 +43,7 @@ unsigned char* TExceptionHandlerBase::GetExceptionModule() // FUNCTION: SHH 0x10
 {
 	return s_hModule;
 }
-// Stores the exit-on-exception flag, which is true by default.
+// Stores the exit-on-exception flag, true by default. Nothing reads it: the crash handler always exits.
 void TExceptionHandlerBase::SetExceptionExit(bool bExit) // FUNCTION: SHH 0x10c1db00
 {
 	s_bExit = bExit;
@@ -53,7 +53,7 @@ bool TExceptionHandlerBase::IsExceptionExit() // FUNCTION: SHH 0x10c1db10
 {
 	return s_bExit;
 }
-// Copies the path of the program binaries for the crash handler; it must be shorter than 260 characters.
+// Stores a path to the program binaries, shorter than 260 characters. The crash handler does not use it.
 void TExceptionHandlerBase::SetExceptionBinPath(const char* pszPath) // FUNCTION: SHH 0x10c1db20
 {
 	StrCpy(s_szBinPath, pszPath);

@@ -31,7 +31,7 @@
 
 
 
-// Sets no upper limit for the stimulation, and a threshold of 0 so that any damage sets the alarm level.
+// Sets no confidence limit (1 is the cap anyway) and lets any damage set the alarm level, which nothing reads.
 TAISensorDamage::TAISensorDamage() // FUNCTION: SHH 0x1068f060
 {
 	m_fStimulationThreshold = 0.0f;
@@ -136,9 +136,9 @@ bool TAISensorDamage::IsDamagerMyTarget(unsigned int hDamager) // FUNCTION: SHH 
 
 
 
-
 // Remembers the damage in one fact for each pair of victim and attacker, which is updated on every further hit.
-// If the AI itself was hurt, its character fact about itself, if any, goes back to full confidence.
+// The last step, meant to refresh the AI's character fact about itself, has no effect: there is never such a
+// fact.
 TAIWMFact* TAISensorDamage::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068f280
 {
 

@@ -248,8 +248,8 @@ void TAIGoalPatrol::ActivateGoal() // FUNCTION: SHH 0x10688960
 
 
 
-
-// Marks the path as free for another character.
+// Marks the path as free for another character. This fails if the patrol was canceled or ended for good at the
+// last node: the AI has no path any more by then, so that path stays taken by this character.
 void TAIGoalPatrol::DeactivateGoal() // FUNCTION: SHH 0x106889e0
 {
 	Parent::DeactivateGoal();

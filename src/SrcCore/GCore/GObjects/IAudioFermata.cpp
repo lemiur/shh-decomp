@@ -127,7 +127,7 @@ void IAudioFermata::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 
 }
 
-// Starts the fermata when the listener enters one of its bounds and ends it when he has left them all.
+// Starts the fermata when the player enters one of its bounds and ends it when he has left them all.
 void IAudioFermata::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b5eb0
 {
 	if (m_triggerType != ATT_EVENT_TRIGGERED && !m_bDisabled)

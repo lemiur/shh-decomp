@@ -732,8 +732,8 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
-// Per-frame update: removes expired stimuli, moves those that follow an object, and then lets the AIs sense. A
-// stimulus that follows an object can be noticed again every frame.
+// Per-frame update: removes expired stimuli, moves those that follow an object, and then lets the AIs sense.
+// AIs that have responded to a stimulus that follows an object can notice it again in their next sensing pass.
 void TAIStimulusMgr::Update() // FUNCTION: SHH 0x1060d550
 {
 
@@ -990,9 +990,9 @@ void TAIStimulusMgr::UpdateSensingList() // FUNCTION: SHH 0x1060d910
 
 
 
-
-// Returns true if the AI may sense the stimulus: it has the right sense, meets the rule about its own stimuli,
-// and has not responded to this one yet. Distance is checked later, by the sensor.
+// Returns true if the AI may sense the stimulus: it meets the rule about its own stimuli and the AI has not
+// responded to it yet. The AI's sense flags must also contain the stimulus type, but they always contain all
+// types. Distance is checked later, by the sensor.
 bool TAIStimulusMgr::CanSense(TAI* pSensing, TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x1060dc00
 {
 

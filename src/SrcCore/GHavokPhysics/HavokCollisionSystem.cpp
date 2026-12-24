@@ -384,7 +384,7 @@ void physics::TObjectInterface::DeleteCollision(TCollisionRep* rep) // FUNCTION:
 	delete rep;
 	TPhysicsManager::Instance()->NotifyEntityRemoved(this);
 }
-// Adds a rigid body and returns its index. The object will follow the first body that is added.
+// Adds a rigid body and returns its index. The object follows the first body added, if that is dynamic.
 unsigned int physics::TObjectInterface::AddRigidBody(TRigidBody* body) // FUNCTION: SHH 0x10f7aad0
 {
 	TMatrix4 transform(m_parent->Mtx_GetWorld()); // The original fetches the transform and leaves the copy unused.

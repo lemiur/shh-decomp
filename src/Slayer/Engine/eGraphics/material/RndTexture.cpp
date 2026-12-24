@@ -128,14 +128,14 @@ bool TRndTexture::LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int m
 
 }
 
-// Loads a .syt texture from an archive. Returns whether the image data could be loaded.
+// Loads a .syt texture from an archive. Always returns true; aborts if an image cannot be created.
 bool TRndTexture::LoadFromArchive(TArchiveReadFile& archive) // FUNCTION: SHH 0x11068ab0
 {
 	return LoadFromArchivePrivate(archive, false);
 }
 
-// Reads the header, the filter settings and all frames of a .syt texture. An invalid header triggers an assert
-// but does not stop the loading. Returns whether the image data could be loaded.
+// Reads the header, filter settings and all frames of a .syt texture. An invalid header asserts but does not
+// stop the loading. Always returns true; aborts if an image cannot be created.
 bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock) // FUNCTION: SHH 0x11068ad0
 {
 	ASSERT((bReadingFromFileMemoryBlock == FALSE && m_pFileMemoryBlock == NULL) || (bReadingFromFileMemoryBlock == TRUE && m_pFileMemoryBlock != NULL));
@@ -262,9 +262,9 @@ bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadin
 
 
 
-
 // Loads a texture by its asset name, given without path and extension; the asset directory supplies the path of
-// the .syt file. Returns false when the directory does not know the name or the data cannot be loaded.
+// the .syt file. Returns false only when the directory does not know the name; the loading itself always
+// reports success.
 bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x11069230
 {
 	bool bSuccess = false;
@@ -415,10 +415,10 @@ TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // FU
 
 
 
-
-// Creates a texture that the caller owns. A .tga file is read from the given path; for any other name only the
-// base name counts, and it is looked up as a .syt asset. A missing texture gives a warning and is replaced by
-// "__missingTexture".
+// Creates a texture that the caller owns. A .tga file is read from the given path; any other file is looked up
+// as a .syt asset by its base name (a name without a folder must have no extension). An unknown asset gives a
+// warning and is replaced by "__missingTexture"; a missing .tga file goes unnoticed and leaves the texture
+// without an image.
 TRndTexture* TRndTexture::CreateFromFile(const char* filename) // FUNCTION: SHH 0x110699c0
 {
 	TRndTexture* pNewTexture = new TRndTexture;

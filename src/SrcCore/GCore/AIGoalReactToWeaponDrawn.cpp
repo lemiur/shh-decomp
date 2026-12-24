@@ -48,9 +48,9 @@ TAIGoalReactToWeaponDrawn::~TAIGoalReactToWeaponDrawn() // FUNCTION: SHH 0x10689
 
 
 
-
-// Relevant for half a second after the AI has noticed that its target drew a weapon, as long as the AI's own
-// weapon has a clear view of the target.
+// Relevant for half a second after each time the AI's sensor finds that its target has a ranged weapon drawn,
+// as long as the AI's own weapon has a clear view of the target. The sensor renews this at every update while
+// the weapon is out.
 void TAIGoalReactToWeaponDrawn::CalculateGoalRelevance() // FUNCTION: SHH 0x106898d0
 {
 

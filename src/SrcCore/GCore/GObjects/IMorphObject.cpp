@@ -61,8 +61,8 @@ void IMorphObject::Prop_Serialize() // FUNCTION: SHH 0x102b02a0
 
 
 
-// Loads the mesh that the object will change into. If it can't be loaded, the object warns and still works, but
-// never changes its mesh.
+// Loads the mesh the object is meant to change into, but the change never happens, because nothing calls
+// Event_OnEnd(). Only warns if the mesh can't be loaded.
 bool IMorphObject::Init() // FUNCTION: SHH 0x102b0380
 {
 	if (!Parent::Init())
@@ -115,8 +115,8 @@ void IMorphObject::UnTrigger() // FUNCTION: SHH 0x102b05e0
 
 
 // Hides the current mesh, puts the other one in its place and adds that to the render list. Does nothing
-// without a second mesh. Another call swaps them back, but the first mesh is still hidden then, so nothing is
-// seen.
+// without a second mesh. Nothing calls it, so the object never changes its mesh. A second call would swap them
+// back, but the first mesh would still be hidden then.
 void IMorphObject::Event_OnEnd() // FUNCTION: SHH 0x102b0650
 {
 	if (!m_pMorphedMesh)

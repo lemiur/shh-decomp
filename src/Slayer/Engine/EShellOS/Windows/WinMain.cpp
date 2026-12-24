@@ -393,7 +393,7 @@ TRectangle TShellImplementation::GetWindowPlacement() // FUNCTION: SHH 0x1118ce9
 	ClientToScreen(hwndApp, &origin);
 	return TRectangle((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
 }
-// Stores the wanted window size. The window that is already open is not resized.
+// Stores a window size that is never used: only ExecuteGame() creates a window, with a size of its own.
 void TShellImplementation::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118cf60
 {
 	windowWidth = width;
@@ -564,7 +564,7 @@ template TResource<TRndTexture>::TResource(TResource_Base* pData);
 
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
 template TResource<TRndMaterial>::TResource(TResource_Base* pData);
-// Replaces the parameters that were passed to the game with a new command line.
+// Stores a new command line that nobody reads: ExecuteGame() replaces it with the program's own arguments.
 void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
 {
 	s_parameterList.Set(params.GetBufPtr());

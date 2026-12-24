@@ -1346,9 +1346,9 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // FUNCTION: SHH 0x
 
 
 
-
-// Reads the saved window layout from windows_pc.cfg and applies it to the windows that exist. Entries that
-// start with "CollisionTrees" are skipped.
+// Reads the saved window layout from windows_pc.cfg and applies it to the windows that exist. The reader splits
+// the lines at spaces, so a window with a space in its name, such as "Animated Cam", is not restored. Entries
+// that start with "CollisionTrees" are skipped.
 void TConsole::LoadPreferences() // FUNCTION: SHH 0x10f50360
 {
 	TArray<TString> dPrefs;

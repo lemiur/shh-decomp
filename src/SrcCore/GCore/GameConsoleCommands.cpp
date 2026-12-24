@@ -243,7 +243,7 @@ bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 // Console command "setconfig <device type> <layout> <command> <device> <key, axis or button> [min] [max]
-// [scale]": adds a binding to a stored controller layout. It has no effect until that layout is activated.
+// [scale]": adds a binding to a stored controller layout. It has no effect, as nothing activates a layout.
 bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101496f0
 {
 	if (dArgs.Length() < 5)
@@ -670,7 +670,7 @@ bool TConsoleCommandEvent::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 	}
 	return true;
 }
-// Console command "rumble": records, plays and logs controller rumbles. Needs a player character.
+// Console command "rumble": records, plays and logs controller rumbles. Needs a player or other character.
 bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
 {
 	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
@@ -792,9 +792,9 @@ bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 }
 
 // Console command "spawn <class> [mesh]", or "s": creates an object 36 units in front of the player, facing
-// him, or of the camera if there is no player. The class is given without its leading "I". The mesh is a number
-// for characters and a file name for mesh objects. An unknown class becomes the character or mesh class with
-// the most similar name. "spawn -h <class>" only lists the class and those derived from it.
+// him; without a player, of another character or the camera. The class is given without its leading "I". The
+// mesh is a number for characters and a file name for mesh objects. An unknown class becomes the character or
+// mesh class with the closest name. "spawn -h <class>" only lists the class and those derived from it.
 bool TConsoleCommandSpawn::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014bc90
 {
 	if (dArgs.Length() < 2)
@@ -1066,7 +1066,7 @@ bool TConsoleCommandReload::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 {
 	return TGO::PlayerDeathReload("");
 }
-// Console command "die": kills the player character. Returns false if there is none.
+// Console command "die": kills the player or, without one, another character. Returns false if there is none.
 bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014d320
 {
 	TEventParams_Die params;
@@ -1992,9 +1992,9 @@ bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& 
 
 
 
-// Console command "setprop [-c] <class> "<property>" <value>": sets a property on all objects of a class, and
-// with -c also on those of derived classes. The property name needs quotes and is case-sensitive. Ghosted
-// objects are included, disabled ones are not.
+// Console command "setprop [-c] <class> "<property>" <value>": sets a property on all objects of a class and of
+// the classes derived from it, with or without -c. The property name needs quotes and is case-sensitive.
+// Ghosted objects are included, disabled ones are not.
 bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152340
 {
 	if (dArguments.Length() < 4)
@@ -2381,7 +2381,7 @@ bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // F
 		TGO::Interface_GameMapManager()->m_performanceTracker.SetCameraFrame(dParams[1].ToInt());
 	return true;
 }
-// Console command "wound": tests, reloads, resets or ends wounds, or wounds the player or his target.
+// Command "wound": reloads, resets or ends wounds, or wounds the player or his target. "test" has no effect.
 bool TConsoleCommandWound::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153980
 {
 	if (dParams.Length() < 2)

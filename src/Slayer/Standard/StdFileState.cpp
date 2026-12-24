@@ -176,8 +176,8 @@ unsigned char*& TFileState::FrontSerializeBuffer() // FUNCTION: SHH 0x100baf50
 
 
 
-
-// Returns the buffer that the next block is read into ahead of time.
+// Returns the buffer for reading the next block ahead. It is always null, because m_bDoubleBufferReads is never
+// set.
 unsigned char*& TFileState::BackSerializeBuffer() // FUNCTION: SHH 0x100baf70
 {
 	return m_pBuffers[m_backBufferIdx];

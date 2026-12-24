@@ -12,7 +12,7 @@ struct TPosSegment;
 struct TRotSegment;
 struct TPosSplineInfo;
 struct TRotSplineInfo;
-// A curve through keys that each have a time. The end can be joined to the start (looped).
+// A curve through keys that each have a time. If looped, the time wraps from the last key to the first.
 struct TSpline
 {
 	TSpline();
@@ -112,7 +112,7 @@ protected:
 	float Velocity(float u, TPosSegment* segment);
 	float Acceleration(float u, TPosSegment* segment);
 };
-// Smooth sequence of rotations, with tension, continuity and bias at each key.
+// Sequence of rotations, with tension, continuity and bias at each key.
 struct TKBRotSpline : public TSpline
 {
 	TKBRotSpline();
@@ -197,7 +197,7 @@ inline void TSpline::Loop(bool makeLooped) // FUNCTION: SHH 0x1032aa80 // Verify
 {
 	looped = makeLooped;
 }
-// Returns true if the end of the spline is joined to its start.
+// Returns true if times past the last key continue at the first key. No segment is added between the two.
 inline bool TSpline::IsLooped() const // FUNCTION: SHH 0x1032aaa0 // Verify the loop flag access.
 {
 	return looped;

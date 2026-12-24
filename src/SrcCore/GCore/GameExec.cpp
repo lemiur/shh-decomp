@@ -727,7 +727,7 @@ void TGame::SetGameState(TGAMESTATE newState) // FUNCTION: SHH 0x101bec20
 {
 	m_eGameState = newState;
 }
-// Logs how long startup took, with the time lost to disk reads, if the logLoad parameter is set.
+// Logs how long each startup step and class took, if the logLoad parameter is set. The disk time is always 0.
 void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
 {
 	if (IStandard->base.pIF->pStaticParams->logLoad)
@@ -741,7 +741,7 @@ void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
 	}
 
 }
-// Reads the global special effects file and the level's own. With reload set, restarts the "Global" effects.
+// Loads the global and the level's special effects files. With reload set, only empties the list of effects.
 void TGame::LoadSpecialFX(bool reload) // FUNCTION: SHH 0x101bee20
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginSerialization();
@@ -1106,8 +1106,8 @@ void TGame::WaitForInitialStreamGroups() // FUNCTION: SHH 0x101bfdd0
 }
 
 
-// Starts the level heap: memory allocated from now on belongs to the level, until ResetLevelHeap clears it when
-// the map changes. Also tells the persistent containers about the switch.
+// Starts the level heap: memory that is in use now counts as global, and all that is allocated later as level
+// memory, even after a map change. Also tells the persistent containers about the switch.
 void TGame::CreateLevelHeap() // FUNCTION: SHH 0x101bfe70 // Verify heap activation and container notification.
 {
 	Mem_ActivateLevelHeap();
@@ -1229,7 +1229,7 @@ void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
 	IStandard->base.pLog("RESET: Notifying persistent containers");
 	TStdContainerManager::GetInstance()->OnHeapResetComplete();
 }
-// Shows how much of Havok's memory is free and used, if bOutputStats is set. The other flags have no effect.
+// Shows Havok's memory numbers, which are always 0, if bOutputStats is set. The other flags have no effect.
 void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // FUNCTION: SHH 0x101bff20
 {
 
@@ -1816,8 +1816,8 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 // Runs the debug keyboard shortcuts and updates the debug displays once per frame. Ctrl+Shift with a function
 // key switches parts of the rendering. Alt, Ctrl or Shift with a letter switches cheats and debug drawing, or
-// kills, unghosts or selects characters. Comma and period change the field of view, or the fog scale while left
-// Shift is held.
+// kills, unghosts or selects characters. Comma and period change the fov parameter, which does not zoom the
+// view, or, with left Shift, the fog scale, which nothing reads.
 void TGame::FrameUpdate_Input(float elapsed, bool isActive) // FUNCTION: SHH 0x101c19d0
 {
 	if (!m_pSelectedPlayer)
@@ -3410,7 +3410,7 @@ void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
 
 
 }
-// Draws the version and the game's own debug lines on a black box at the lower left of the screen.
+// Draws the version on a black box at the lower left. The list of extra debug lines is always empty.
 void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
 {
 	char version[256];
@@ -3703,8 +3703,8 @@ int TGame::GetPlayerInputStreamBinding() // FUNCTION: SHH 0x101cb440 // Verify t
 
 
 
-// Returns a pseudo-random number from 0 to 1, both included. The sequence is the same in every run and soon
-// repeats, because only 15 bits are kept from one call to the next.
+// Returns a pseudo-random number between 0 and 1, never 0 or 1 itself. The sequence is the same in every run,
+// and after 286 calls the same 135 numbers repeat, because only 15 bits are kept from call to call.
 float TGame::GetRandomNormalizedFloat() // FUNCTION: SHH 0x101cb480 // Verify the retail function-local seed referent.
 {
 	static int seed = 127;
@@ -4073,7 +4073,7 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 // One-time setup after the global game object has been created: UI, network, dialogue and map managers, script
 // variables, AI data, singletons and the debug console. In live mode it also starts the debug server on port
-// 35001. Turns cinematics off if the cutScene parameter is not set. Always returns true.
+// 35001. If the cutScene parameter is off, it sets noCinematics, which nothing reads. Always returns true.
 bool TGame::InitGameInstance() // FUNCTION: SHH 0x101cc970
 {
 	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
@@ -5209,8 +5209,8 @@ bool TGame::PreMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101
 	return true;
 }
 
-// Last part of a map load: stops the loading sound, runs a first tick of half a second and tells the singletons
-// that the map has started. Always returns true.
+// Last part of a map load: runs a first tick of half a second and tells the singletons that the map has
+// started. It would also stop m_levelLoadSound, but nothing ever sets that. Always returns true.
 bool TGame::PostMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101d0950
 {
 	OutputMemoryStats(true, true, true);

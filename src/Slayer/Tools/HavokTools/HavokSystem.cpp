@@ -228,7 +228,7 @@ void SetLowMemoryCallback(void (*callback)()) // FUNCTION: SHH 0x108b56b0
 	if (g_pHavokLowMemoryListener)
 		g_pHavokLowMemoryListener->m_pLowMemCallback = callback;
 }
-// Releases the memory that Havok keeps cached, when a map is unloaded.
+// Asks Havok to free its cached memory when a map is unloaded. No effect, as Havok is set to cache none.
 void OnMapUnload() // FUNCTION: SHH 0x108b56d0
 {
 	if (g_pHavokThreadMemory)
@@ -242,8 +242,8 @@ void OnMapUnload() // FUNCTION: SHH 0x108b56d0
 
 
 // Starts up Havok: sends its memory requests to the engine's allocator, gives the calling thread a stack area
-// of 768 KB for Havok's calculations, and installs the engine's error handler with two message IDs disabled.
-// Aborts the game on failure.
+// of 768 KB for Havok's calculations, and installs the engine's error handler. Disabling two message IDs there
+// does not silence their warnings or errors. Aborts the game if Havok can't start.
 void InitializeBaseSystem() // FUNCTION: SHH 0x108b5710
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);

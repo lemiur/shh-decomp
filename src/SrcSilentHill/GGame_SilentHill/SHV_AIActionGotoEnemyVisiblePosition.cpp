@@ -97,7 +97,7 @@ bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, T
 
 
 }
-// Runs to the spot from which the enemy can be seen, with the head turned to the target. Uses the spot up.
+// Runs to the spot from which the enemy can be seen and uses it up. The head tracking flag has no effect.
 void TAIActionGotoEnemyVisiblePosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02070
 {
 	TAISensorEnemyVisiblePosition* pSensor = (TAISensorEnemyVisiblePosition*)pAI->GetSensorMgr()->FindSensor(static_cast<EAISensorType>(SENSORTYPE_EnemyVisiblePosition));

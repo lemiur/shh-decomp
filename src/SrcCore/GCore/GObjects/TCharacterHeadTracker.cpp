@@ -101,8 +101,8 @@ void TCharacterHeadTracker::Update(ICharacter* pChar, float elapsed) // FUNCTION
 
 }
 
-
-// Stores the world position of the character's head bone, or of its eyes if the bone cannot be found.
+// Stores the world position of the character's head bone. If the bone cannot be found, it stores a point just
+// above the top of the character's body instead.
 void TCharacterHeadTracker::UpdateHeadPosition(ICharacter* pChar) // FUNCTION: SHH 0x106ef7a0
 {
 

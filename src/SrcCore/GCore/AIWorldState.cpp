@@ -14,9 +14,9 @@
 
 
 
-
-
-// Returns the name of a world state property, or "OutOfRange" or "InvalidKey" if the key is not usable.
+// Returns the name of a world state property, or "OutOfRange" or "InvalidKey" for a bad key. The table has only
+// the engine's 20 names: for the first of the game's own two keys the result is null, and for the second the
+// read goes past the end of the table.
 const char* const GetAIWorldStatePropertyName(EAIWorldStatePropKey eKey) // FUNCTION: SHH 0x1061f5f0
 {
 	if (eKey < WSK_INVALID || eKey >= TAITools::GetNumWorldStateProps())
@@ -202,9 +202,9 @@ void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, 
 
 
 
-
-
-// Sets a number property for a subject. For the boolean type, any value above 0 counts as true.
+// Sets a property with a number value for a subject. The types int and bool have the same enum value, so for
+// both of them the lowest byte of the number becomes 1 if the number is above 0, and 0 if not. Other types keep
+// the number as it is.
 void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, EAIWorldStatePropType eType, int nValue) // FUNCTION: SHH 0x1061f9b0
 {
 	m_WSProps[eKey].m_eWSKey = eKey;

@@ -97,9 +97,9 @@ void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-// Runs to the squad member that ValidateContextPreconditions() chose, up to 80 units away from him, while
-// looking at the target. The visibility of his target is no longer taken from the cache, so it is noticed at
-// once. Without a squad member, the movement fails immediately.
+// Runs to the squad member that ValidateContextPreconditions() chose, up to 80 units away from him. The
+// visibility of his target is no longer taken from the cache, so it is noticed at once. Also sets the head
+// tracking flag, which nothing reads. Without a squad member, the movement fails immediately.
 void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ae60
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -284,7 +284,7 @@ bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-// Stops looking at the target, and lets the sight sensor use cached visibility results again.
+// Lets the sight sensor use cached visibility again, and clears the head tracking flag that nothing reads.
 void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b220
 {
 	Parent::DeactivateAction(pAI);

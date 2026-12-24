@@ -95,8 +95,8 @@ inline TVector ToSlayerVector(const hkVector4& v)
 
 
 
-// Returns the rotation of a matrix. Axes that are not of unit length or not at right angles, as in a scaled
-// matrix, are corrected.
+// Returns the rotation of a matrix. Axes that are not of unit length or not at right angles are corrected, but
+// a scaled matrix can then give a rotation by a different angle.
 inline hkRotation ToHavokRotation(const TMatrix4& tm) // FUNCTION: SHH 0x10618ac0 ?ToHavokRotation@physics@@YA?AVhkRotation@@ABUTMatrix4@@@Z
 {
 	hkRotation out;
@@ -156,7 +156,7 @@ inline hkRotation ToHavokRotation(const TMatrix4& tm) // FUNCTION: SHH 0x10618ac
 
 
 
-// Returns the rotation and position of a matrix as a Havok transform in meters. A scale in the matrix is lost.
+// Returns a matrix as a Havok transform in meters. A scale is lost, and it can change the rotation angle.
 inline hkTransform ToHavokTransform(const TMatrix4& tm) // FUNCTION: SHH 0x106188f0 ?ToHavokTransform@physics@@YA?AVhkTransform@@ABUTMatrix4@@@Z
 {
 	hkTransform out;

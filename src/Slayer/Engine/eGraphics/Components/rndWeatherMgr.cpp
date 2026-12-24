@@ -94,7 +94,7 @@ TRndWeatherManager::TRndWeatherManager() // FUNCTION: SHH 0x1117d7f0
 	g_pRndWeatherMgr = this;
 }
 
-// Sets up rain, snow and fog and registers for updates and drawing. False if that was already done.
+// Sets up rain and snow and registers for updates and drawing. False if that was already done.
 bool TRndWeatherManager::Init() // FUNCTION: SHH 0x1117d960
 {
 	if (m_enable)
@@ -112,8 +112,8 @@ bool TRndWeatherManager::Init() // FUNCTION: SHH 0x1117d960
 }
 
 
-
-// Loads the fog's resources ahead of time. Returns false and does nothing once the weather is running.
+// Loads nothing: the fog, the only part it asks, has no resources to load. Returns false once Init() has run,
+// otherwise true.
 bool TRndWeatherManager::PreCache() // FUNCTION: SHH 0x1117da00
 {
 	if (m_enable)
@@ -167,7 +167,7 @@ bool TRndWeatherManager::AffectedByWeather(const TVector& pos) // FUNCTION: SHH 
 	return true;
 }
 
-// Updates the strength of the weather, the wind, rain, snow and fog, and the statistics for debugging.
+// Updates the weather's strength, the wind, rain and snow, and statistics nothing reads. Leaves the fog alone.
 bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // FUNCTION: SHH 0x1117db60
 {
 	if (!camera)

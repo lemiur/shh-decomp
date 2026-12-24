@@ -14,7 +14,7 @@ TOptionsList::TOptionsList() // FUNCTION: SHH 0x100bf010
 }
 
 // Copies every option of the other list. The copies hold their own values and no longer point at the variables
-// that the originals edit.
+// that the originals edit. A list with a color gradient cannot be copied; it crashes.
 TOptionsList::TOptionsList(const TOptionsList& list) // FUNCTION: SHH 0x100bf080
 {
 	m_nUserData = list.m_nUserData;

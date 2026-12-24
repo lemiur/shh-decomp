@@ -531,7 +531,7 @@ void TCharEventManager::ReCreateSequenceHashTable() // FUNCTION: SHH 0x107168b0
 	}
 	m_sequenceTable.CreateHash();
 }
-// Lists the loaded sounds for the editor and shows an error for each sound that failed to load.
+// Lists the loaded sounds for the editor; shows an error for an entry without a sound, not for an unknown cue.
 void TCharEventManager::GetLoadedSoundInfo(TArray<TLoadedSoundInfo>& dLoadedSoundInfo) // FUNCTION: SHH 0x10716980
 {
 	dLoadedSoundInfo.Clear();

@@ -9,8 +9,8 @@
 
 
 
-// Pose layer that turns the body toward the aimed-at bone of the target during melee. While the character
-// dodges, the aim data is reset at every tick, so it does not stay on one bone.
+// Pose layer that bends the body up or down toward the aimed-at bone of the target during melee. While the
+// character dodges, the aim data is reset at every tick, so it does not stay on one bone.
 short sq_idx_Melee_AimBlend;
 SCRIPT_SEQUENCE(seq_Melee_AimBlend, char_script_Human, "Melee_AimBlend", sq_idx_Melee_AimBlend) // FUNCTION: SHH 0x10afd260
 

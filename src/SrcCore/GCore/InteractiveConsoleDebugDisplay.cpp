@@ -263,7 +263,7 @@ TI_C_D_D_CommandList::~TI_C_D_D_CommandList() // FUNCTION: SHH 0x10224f60
 {
 
 }
-// True if a key or command was just pressed, or in AND mode all of them. bInputUsed uses up the input.
+// True if a key or command (AND mode: all) was just pressed. Uses up the input if bInputUsed or in AND mode.
 bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
 {
 	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
@@ -2446,7 +2446,7 @@ void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTI
 			m_dpElements[i]->SetColor(color);
 	}
 }
-// Sets the focus prefix of the group and of its direct elements.
+// Sets the focus prefix of the group and its elements. Groups with the standard looks pass it on to theirs.
 void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // FUNCTION: SHH 0x1022c670
 {
 	SetFocusPrefix(focusPrefix);
@@ -3057,8 +3057,8 @@ void TInteractiveConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x1022e6f0
 
 
 
-// Starts without a main group, which Show() creates. The display fits itself to the canvas, doesn't take the
-// controls away from the player and has no controller input.
+// Starts without a main group, which Show() creates. The display fits itself to the canvas and does not take
+// the controls away from the player.
 TInteractiveConsoleDebugDisplay::TInteractiveConsoleDebugDisplay() : m_pMainGroup(0), m_position(0.0f, 0.0f), m_maxNumberOfLines(54), 	  m_maxLineLength(INT_MAX), m_currentLine(0), m_align(DBGALIGN_LEFT), m_playerInputStream(INPUT_STREAM_COUNT), 	  m_bInited(false), m_bLockInput(false), m_bInputUsed(false), m_startScroll(0), 	  m_bGoToNextElement(false), m_bGoToPreviousElement(false), m_bDrawSameLine(false), 	  m_bIgnoreInput(false), m_bUseControllerInput(false), m_bDrawSecondaryTitle(true), 	  m_bDrawText(true), m_bDynamicResize(true) // FUNCTION: SHH 0x1022e740
 {
 	m_dErrorMessages.Clear();
@@ -3238,7 +3238,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle,
 	DrawDebugInfoErrorMessages(rectangle, textExtent);
 
 }
-// Deletes the main group and the lines, and restores the default position and size.
+// Deletes the main group and lines, and resets the position and size. The console window itself does not move.
 void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 {	if (m_pMainGroup)
 	{

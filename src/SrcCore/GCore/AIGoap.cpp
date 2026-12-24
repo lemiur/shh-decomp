@@ -654,7 +654,7 @@ void TAI::PostInitValidate(ICharacter* pCharacter) // FUNCTION: SHH 0x106011b0
 
 
 
-// Doubles the delay between sense updates for an AI without a target, to save time.
+// Doubles the wait between two sight checks on the same character for an AI without a target, to save time.
 void TAI::DetermineOptimizationDelayFactor() // FUNCTION: SHH 0x10601650
 {
 

@@ -611,7 +611,7 @@ void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 }
 
 static const char* CINE_STATES[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME", 0 };
-// Exposes the item tree, the start and end fades, what to trigger at the end and the trigger behaviour.
+// Exposes the item tree, fades, end triggers and trigger states. Nothing reads "Start Fade Out Time".
 void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 {
 	IStreamedCinematicManager::Prop_Serialize();

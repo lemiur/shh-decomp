@@ -24,7 +24,7 @@
 
 
 
-// Starts with room for one packed weapon, counting the one in hand, and with no weapon slot.
+// Starts with a limit of one packed weapon, the held one included, and no slot. Nothing checks these values.
 TWeaponComponentPack::TWeaponComponentPack() : m_MaxNumberPacked(1), m_MaxPackedIncludesHeld(true), m_WeaponSlot(-1), m_WeaponsPerSlot(-1) // FUNCTION: SHH 0x10466920
 {
 }
@@ -140,7 +140,7 @@ void TWeaponComponentPack::WeaponStateExiting() // FUNCTION: SHH 0x10466b70
 {
 }
 
-// Transfers how many can be packed, whether that counts the held one, and the slot to or from XML.
+// Transfers the packing limit, whether it counts the held weapon, and the slot to or from XML. None is used.
 void TWeaponComponentPack::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10466b80
 {
 	f.XML_Attr("MaxCanPack", m_MaxNumberPacked);

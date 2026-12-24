@@ -667,7 +667,7 @@ bool _UI::TUIMapScript::DecrementCurrentIndex() // FUNCTION: SHH 0x10d9c3f0
 
 	return true;
 }
-// Puts each note of the shown map at its place on the map mesh and animates it.
+// Puts each note of the shown map in place. Turns models the way their object faces, but not texts.
 void _UI::TUIMapScript::UpdateNotationList(float elapsed) // FUNCTION: SHH 0x10d9c530
 {
 	for (int i = 0; i < m_dNotationList.Length(); ++i)

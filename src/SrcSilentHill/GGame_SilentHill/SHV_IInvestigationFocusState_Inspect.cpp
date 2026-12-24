@@ -229,8 +229,8 @@ void IInvestigationFocusState_Inspect::NextState(TInvestigationInputEnum input) 
 }
 
 
-// Skips to the clean-up step, or straight to the end if the object is not on the screen yet. Always returns
-// true.
+// Skips to the clean-up step, or straight to the end if the object is not on the screen yet. While a book is
+// open, it only leaves the book, and the object is shown again. Always returns true.
 bool IInvestigationFocusState_Inspect::ProcessInterrupt() // FUNCTION: SHH 0x10e690b0
 {
 	switch (m_eState)

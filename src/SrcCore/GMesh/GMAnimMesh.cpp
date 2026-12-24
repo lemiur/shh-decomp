@@ -339,7 +339,7 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 	TAnimationAPI::Skel_UpdateBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), m_boneGroup, boneWeights);
 }
 
-// Limits the slot to one bone group and creates its facial masks. The group cannot be changed later.
+// Sets the slot's bone group for good. The masks made here limit no animation, as all their weights are 1.
 void TAnimSlot::SetPartialBoneGroup(int id, TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10bee630
 {
 	ASSERT(pMesh->m_pBoneGroups.Length() > 0);
@@ -1839,7 +1839,7 @@ void TGMAnimMesh::UpdateSkeletonStateAnimReps() // FUNCTION: SHH 0x10bf5480
 			GetSlotState(i).AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
 	}
 }
-// Turns the driver bones for pose space deformation so that the Y axis of each points at its target bone.
+// Points the Y axis of the first PSD driver bone at its target. Further pairs use wrong bones and positions.
 void TGMAnimMesh::UpdatePSDDrivers() // FUNCTION: SHH 0x10bf5560
 {
 	TVector NoScaleVec(1.0f, 1.0f, 1.0f);
@@ -2116,9 +2116,9 @@ bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows
 
 
 // Shows a facial animation in one of the slots 10 to 13 (eyeballs, eyebrows, eyes, mouth), blended with the
-// previous one. The first frame of the animation takes the rest of the weight. Unless bIsImportant is set, the
-// slot is silenced when the body or cutscene animation has its own facial data; slots 10 to 12 are silent in
-// any cutscene. A fProceduralTween above 0 sets the weight of the whole slot.
+// previous one. The first frame of the animation takes the rest of the weight. The slot is silenced when the
+// body or cutscene animation has its own facial data, and slots 10 to 12 in any cutscene, unless bIsImportant
+// or g_bHackForceProceduralFacial is set. A fProceduralTween above 0 sets the weight of the whole slot.
 void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf67b0
 {
 	if (m_slots.Length() == 0 || slot >= m_slots.Length() || slot < 10 || slot > 13)

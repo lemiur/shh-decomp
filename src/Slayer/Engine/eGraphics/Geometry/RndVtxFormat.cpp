@@ -79,8 +79,8 @@ void TRndVtxFormat::Init() // FUNCTION: SHH 0x1105bb90
 	s_numVtxAttributes = 0;
 }
 
-
-// Deletes every registered vertex format and empties the database.
+// Empties the format database, but deletes only about every other format: each destructor also takes its format
+// out of the list, and the loop then clears the entry that moved into its place.
 void TRndVtxFormat::ShutDown() // FUNCTION: SHH 0x1105bbc0
 {
 	for (unsigned int i = 0; i < s_vtxFormatCnt; ++i)

@@ -222,8 +222,8 @@ void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: 
 
 
 
-// Untriggers the sound once it has stopped. If the sound is triggered by bounds, starts it when the listener
-// enters one of them and stops it when he has left them all.
+// Untriggers the sound once it has stopped. If the sound is triggered by bounds, starts it when the player
+// enters one of them and stops it when he has left them all, or when a cinematic turns the bounds off.
 void IAudio::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b39f0
 {
 	if (m_bIsTriggered && mSound.IsStopped())

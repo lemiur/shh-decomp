@@ -505,8 +505,8 @@ void TAIMgr::UpdateAICharacterStimuli() // FUNCTION: SHH 0x10606010 // retail st
 
 
 
-// Updates the sensors of the AIs, each frame starting with the one after the AI that was served last. As soon
-// as one AI has run a sensor that takes turns, the AIs after it update no sensors at all in this frame.
+// Updates the sensors of the AIs, starting after the AI that last ran an expensive sensor update. As soon as
+// one AI reports such an update, the AIs after it update no sensors at all in this frame.
 void TAIMgr::UpdateAISensors() // FUNCTION: SHH 0x10606200
 {
 

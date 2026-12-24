@@ -130,8 +130,8 @@ void TInterpolator::ElapseToTarget() // FUNCTION: SHH 0x1007c9e0
 
 
 
-
-// Returns the current transform, the start and target position, and the time elapsed since the last Reset().
+// Returns the current transform, the start and target position, and the time spent moving since the last
+// Reset().
 void TInterpolator::GetDebugInfo(TMatrix4& curmat, TVector& from, TVector& to, float& t) // FUNCTION: SHH 0x1007c050
 {
 	curmat = m_matrix;

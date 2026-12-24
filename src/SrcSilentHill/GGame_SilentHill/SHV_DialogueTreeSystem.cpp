@@ -304,7 +304,7 @@ void TDialogueTreeConversation::End() // FUNCTION: SHH 0x10d40620
 	}
 }
 
-// Cuts the line off without firing its triggers. Does nothing if it is not playing.
+// Stops the line without firing its triggers, but lets its sound play on. Does nothing if it is not playing.
 void TDialogueTreeConversation::Abort() // FUNCTION: SHH 0x10d406a0
 {
 	if (!IsPlaying())
@@ -697,9 +697,9 @@ bool TDialogueTreeData::Open() // FUNCTION: SHH 0x10d41900
 
 
 
-
-// Ends the dialogue: hides the HUD elements, gives control over camera and character back to the player and
-// stops the directed head movement. The jump command has to be released once before it counts again.
+// Ends the dialogue: gives control over camera and character back to the player and stops the directed head
+// movement. Hides nothing on the HUD; the answers go when one is chosen. The jump command has to be released
+// once before it counts again.
 void TDialogueTreeData::Close() // FUNCTION: SHH 0x10d41b30
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_Deactivate();
@@ -1090,7 +1090,7 @@ IDialogueTreePoint::~IDialogueTreePoint() // FUNCTION: SHH 0x10d43620
 {
 }
 
-// Exposes the linked dialogue tree and the distance from which the player can start it.
+// Exposes the linked dialogue tree and the distance, up to 80 units, from which the player can start it.
 void IDialogueTreePoint::Prop_Serialize() // FUNCTION: SHH 0x10d43640
 {
 	Parent::Prop_Serialize();

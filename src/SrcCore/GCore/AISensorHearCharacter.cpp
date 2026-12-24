@@ -183,7 +183,7 @@ float TAISensorHearCharacter::IncreaseStimulation(float fCurrentStim, float fRat
 
 
 
-// Collects the disturbances that were not heard again in the current pass over the stimuli.
+// Collects the disturbances that made no new noise since the current pass over the stimuli began.
 void TAISensorHearCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x1068fef0
 {
 	if (!pFactList)

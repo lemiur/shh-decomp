@@ -1156,7 +1156,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Charge1)
 
 
 // Quick bite. The head can hit from frame 26 to 40, and the target gets its chance for a perfect dodge to the
-// left before that. The Feral is marked as vulnerable while it bites.
+// left before that. Sets bVulnerable during the bite, but nothing reads that flag.
 short sq_idx_Feral_QuickBite;
 SCRIPT_SEQUENCE(seq_Feral_QuickBite, char_script_Feral, "Feral_QuickBite", sq_idx_Feral_QuickBite) // FUNCTION: SHH 0x10968ff0
 

@@ -347,7 +347,7 @@ bool TCinematics::IsLooping() // FUNCTION: SHH 0x107b2150
 {
 	return GetCurrentCinematic()->IsLooping();
 }
-// Returns whether the current cinematic can move, turn or scale the object, or the object has a parent.
+// True if the object has a parent or its cinematic moves, turns or scales it. Ignores local rotations.
 bool TCinematics::IsTransformationApplicable() // FUNCTION: SHH 0x107b2180
 {
 	return GetCurrentCinematic()->IsTransformationApplicable();

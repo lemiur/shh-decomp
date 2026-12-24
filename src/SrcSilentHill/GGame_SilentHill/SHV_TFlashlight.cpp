@@ -163,7 +163,7 @@ void TFlashlightOmniProperties::RemoveFromRenderLists() // FUNCTION: SHH 0x10e4b
 {
 	SynchronizeOmniRenderState(false);
 }
-// Starts without lights, which Init creates. A smooth move of the beam's target takes 0.2 seconds.
+// Starts without lights, which Init creates. A smooth move of the beam's target takes 12 frames.
 TFlashlight::TFlashlight() // FUNCTION: SHH 0x10e4bf80
 	: m_IterpMtx(0.2f), m_partFogHighlightingInterpTime(0.5f), m_partFogHighlighting(true), m_partFogHighlightFactor(1.0f),
 	m_pLight(0), m_pSpotLight(0), m_bInterpTarget(false), m_bExcluded(false), m_TargetingBeamRadius(8.0f),
@@ -930,7 +930,7 @@ void TFlashlight::TickOmniFlicker() // FUNCTION: SHH 0x10e4f320
 	}
 	m_pSpotLight->SetColor(color);
 }
-// Turns smooth moves of the beam's target on or off. A move takes 0.2 seconds.
+// Turns smooth moves of the beam's target on or off. A move takes 12 frames, 0.2 seconds at 60 a second.
 void TFlashlight::SetInterpTargetMode(bool val) // FUNCTION: SHH 0x10e4f4e0
 {
 	m_bInterpTarget = val;

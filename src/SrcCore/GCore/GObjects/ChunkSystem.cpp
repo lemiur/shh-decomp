@@ -182,7 +182,7 @@ void IChunkSystemManager::CleanupSingleton() // FUNCTION: SHH 0x10509ed0 // The 
 		m_chunkPool.Free(pChunk);
 	}
 }
-// Sets up physics for the chunks and lets them collide with each other.
+// Sets up physics for the chunks. It also allows them to collide with each other, but nothing reads that.
 bool IChunkSystemManager::Init() // FUNCTION: SHH 0x10509f50
 {
 	if (!IEntity::Init())

@@ -136,7 +136,7 @@ void TCamComGrapple::AddRotateBehavior(const TVector& rotation, float tweenTime,
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_Rotate, 0, TIDString(""), rotation));
 }
 
-// Queues a turn of the view towards a character's bone, with a roll in radians.
+// Queues a turn of the view to a character's bone. The roll is passed in radians but used as degrees.
 void TCamComGrapple::AddFocusToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float roll, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d256d0
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_FocusTo, objectId, boneName, boneOffset, roll));

@@ -236,7 +236,7 @@ struct TRule_Magnet
 	float hOffset;
 	float vOffset;
 };
-// A sequence for using an item, chosen by class name or hand, with ranges for the angle and distance.
+// A sequence for using an item, chosen by the item's class or hand. No list of these is ever filled.
 struct TGCharInteraction
 {
 	scripting::TSequence* pSeq;
@@ -252,7 +252,7 @@ struct TGCharInteraction
 	int special;
 	TBitField<96> categoryRequirement;
 };
-// Groups of materials, bones and body parts of a character that can be hidden or broken off.
+// Groups of materials, bones and body parts of a character, to break off as chunks. Hiding has no effect.
 struct TCharScript_Render
 {
 	struct TGroup
@@ -585,7 +585,7 @@ protected:
 	TCharScriptData* pNext;
 	static TCharScriptData* pScriptDataList;
 };
-// Defines the animation for hitting a wall: its direction, speed and category limits, and a script.
+// Stores a rule for hitting a wall: sequence, direction, speed and category limits. No code plays it.
 inline TCharScript_Navigation::TRule_WallSplat::TRule_WallSplat(scripting::TSequence* pSequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, unsigned int fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8fb0
 {
 	m_pSequence = pSequence;

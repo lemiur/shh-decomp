@@ -203,7 +203,7 @@ void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // FUNC
 	}
 
 }
-// Makes the animations follow the timing of the slot's first one, or not. Centers and aim poses never do.
+// Syncs the animations to the slot's first one, or not. Aim poses never sync, centers only in additive styles.
 void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) // FUNCTION: SHH 0x111adf90
 {
 	if (m_animIndex >= 0)
@@ -872,8 +872,8 @@ void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float twe
 
 }
 
-
-// Adds both sets of five animations in full. The directions of the second set follow the timing of the first.
+// Adds both sets of five animations in full. The directions of the second set follow the timing of the first;
+// its center does so only in the additive style.
 void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1040
 {
 	ASSERT(m_animRef.Length() == 10);

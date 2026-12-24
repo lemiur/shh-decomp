@@ -353,9 +353,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Out)
 
 
 
-
-// Elle takes hold of the crank valve, her held item fading out of view, then the mesh goes on to "Turn".
-// Despite the name, this set for Elle needs no button mashing. Attacks cannot harm her during it.
+// Elle takes hold of the crank valve, then the mesh goes on to "Turn". Her held item disappears at once at the
+// start, without a fade. Despite the name, this set for Elle needs no button mashing. Attacks cannot harm her
+// during it.
 short sq_idx_ValveTurnMash_In_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_In_Female, char_script_Human, "ValveTurnMash_In_Female", sq_idx_ValveTurnMash_In_Female) // FUNCTION: SHH 0x10b81520
 
@@ -516,8 +516,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open_Female, char_script_Human) // F
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Hold_Open_Female)
 
-
-// Elle lets go of the crank and returns to normal behavior. Her held item fades back into view.
+// Elle lets go of the crank and returns to normal behavior. Her held item is visible again at once when the
+// sequence ends, without a fade.
 short sq_idx_ValveTurnMash_Out_Early_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Out_Early_Female, char_script_Human, "ValveTurnMash_Out_Early_Female", sq_idx_ValveTurnMash_Out_Early_Female) // FUNCTION: SHH 0x10b82a50
 

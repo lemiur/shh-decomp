@@ -214,10 +214,10 @@ bool TAIFaceValidator_NotDisabled::Validate(TAI* pAI, const TNMFaceLocater& face
 
 
 
-
 // Returns false, with a cost multiplier of 100, if the path from vFrom to vTo passes within 120 units of the
-// enemy. A path that leads away from the enemy is safe but costs double. With the enemy already within 120
-// units, everything is safe.
+// enemy. For a path that leads away from the enemy it returns true and sets the multiplier to 2, but the
+// callers only use the multiplier when the result is false. With the enemy already within 120 units, everything
+// is safe.
 bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVector& vTo, float& fPenaltyCostMultiplier) // FUNCTION: SHH 0x105e43e0
 {
 
@@ -334,9 +334,9 @@ bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceL
 
 
 
-
 // Returns false if the face is disabled, closed to navigation or closed to the AI's character class. The last
-// two are waived if the AI already stands on such a face. bIgnoreDisabled is not used.
+// two are waived if the AI already stands on such a face, and the first only for the very face it stands on.
+// bIgnoreDisabled is not used.
 bool TAIFaceValidator_ValidForPathing::Validate(TAI* pAI, const TNMFaceLocater& face, bool bIgnoreDisabled) // FUNCTION: SHH 0x105e48e0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();

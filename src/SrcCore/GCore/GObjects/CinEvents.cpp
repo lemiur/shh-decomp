@@ -434,8 +434,8 @@ void TCinEvent_HideMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("Hide", m_hide);
 }
 
-
-// Loads the sound and links it to the cinematic; warns if the sound cannot be found.
+// Prepares the sound and links it to the cinematic. The warning never appears, as preparing succeeds even for a
+// cue that does not exist.
 void TCinEvent_PlaySound::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b610
 {
 	if (!m_soundFile.IsEmpty())
@@ -968,9 +968,9 @@ void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("ObjectName", m_ObjectName);
 }
 
-
-
 // Turns frustum culling for the mesh of a level object on or off; warns if the object or its mesh is missing.
+// Turning it off normally has no effect on a mesh that plays a cinematic animation, because its update turns
+// culling on again.
 void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074d5f0
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -1015,8 +1015,8 @@ void TCinEvent_TriggerFacialSequence::XML_Serialize(TXMLPropertyFormatter& f) //
 	f.XML_Attr("Speed", m_iSpeed);
 }
 
-
 // Plays a facial animation on the named character, or on the player if the name belongs to a cinematics player.
+// The face does not show it while a cinematic animates the character.
 void TCinEvent_TriggerFacialSequence::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074d8f0
 {
 	if (!m_strInstanceName.IsEmpty())
@@ -1057,7 +1057,7 @@ void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 }
 
 // Sets the facial expression of the named character, or of the player if the name belongs to a cinematics
-// player.
+// player. The face does not show it while a cinematic animates the character.
 void TCinEvent_SetFacialMood::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074db90
 {
 	if (!m_strInstanceName.IsEmpty())
@@ -1122,7 +1122,7 @@ void TCinEvent_PlayFootStep::Init(IStreamedCinematicManager* pCine) // FUNCTION:
 	ASSERTMSG(m_pFootstepManager, TErrorString("NULL footstep manager for cinematic character %s talk to Neal", *m_linkedMeshName));
 }
 
-// Plays the footstep for the surface below the bone; "WallSplat" and looping steps use the default surface.
+// Plays the footstep for the surface below the bone; "WallSplat" uses the default. A loop ID means no sound.
 void TCinEvent_PlayFootStep::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074e140
 {
 	if (m_boneName.IsEmpty())

@@ -301,7 +301,7 @@ private:
 	TUIControllerStreamGroup* m_pStreamGroup;
 	TIDString m_streamingGroupName;
 };
-// Shows a texture in its own size, centered on the item's position.
+// Shows a texture in its own size, with its top left corner at the position of the item.
 struct TUITextureScreenItem : public TUIStreamingScreenItem
 {
 	TUITextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);

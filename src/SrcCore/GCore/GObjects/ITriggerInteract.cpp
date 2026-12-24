@@ -137,7 +137,7 @@ void ITriggerInteract::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f3860
 
 
 }
-// Starts moving the mesh to pong in ping-pong mode. Does nothing unless a subclass names an animation.
+// Should start the mesh moving to pong, but does nothing, as no class overrides GetAnimationName().
 void ITriggerInteract::StartAnimation() // FUNCTION: SHH 0x104f39a0
 {
 

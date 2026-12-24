@@ -405,8 +405,8 @@ void char_script_Feral::Action_UpdateAttackAIInput(int iStalkMode, TVector& vRet
 
 
 
-// Turns the Feral's collision bounds sideways when it starts to stalk to the left or right, and back again when
-// it stops. The change is made at once: the 10-tick timer is reset whenever one is needed.
+// Turns the Feral's combat bound sideways when it starts to stalk to the left or right, and back again when it
+// stops. The change is made at once: the 10-tick timer is reset whenever one is needed.
 void char_script_Feral::Bounds_Update() // FUNCTION: SHH 0x1095ed10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -441,8 +441,8 @@ void char_script_Feral::Bounds_Update() // FUNCTION: SHH 0x1095ed10
 }
 
 
-// Lays the character bound across the Feral's body (bPerpendicular) or along it, and puts the matching combat
-// bound into the world. The combat bound gets the same end points, although its own height was looked up.
+// Exchanges the Feral's lengthwise combat bound for the one across its body (bPerpendicular), or back. Setting
+// the end points has no effect, because InitScript() took the original character bound out of the world.
 void char_script_Feral::Bounds_SetEndPoints(bool bPerpendicular) // FUNCTION: SHH 0x1095ee50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);

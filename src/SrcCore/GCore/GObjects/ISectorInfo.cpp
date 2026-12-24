@@ -147,7 +147,7 @@ void TWaterProcess::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037ec40
 
 INSTANCE_IMPLEMENT(ISectorInfo, IEntity) // FUNCTION: SHH 0x1037ee00 // FUNCTION: SHH 0x1037ee10 // FUNCTION: SHH 0x1037ee20 // FUNCTION: SHH 0x1037ee30 // FUNCTION: SHH 0x1037ee40
 
-// Starts with automatic sector assignment, the main skybox, fog on and no room sound effect.
+// Starts with automatic sector assignment. The skybox, fog and room sound values set here are never used.
 ISectorInfo::ISectorInfo() // FUNCTION: SHH 0x1037ee80
 {
 	m_bUseAutomaticSectorAssignment = true;
@@ -198,8 +198,8 @@ bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // FUNCTIO
 
 
 
-// Exposes the sector assignment, skybox and its scrolling, environmental attack, triggers for the player's
-// arrival, room sound and bloom.
+// Exposes the sector assignment, the environmental attack and the triggers for the player's arrival. The
+// skybox, its scrolling, the room sound and the bloom are exposed too, but nothing in the game reads them.
 void ISectorInfo::Prop_Serialize() // FUNCTION: SHH 0x1037f350
 {
 	Parent::Prop_Serialize();

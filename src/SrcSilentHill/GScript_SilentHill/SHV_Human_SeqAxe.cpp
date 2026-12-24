@@ -589,8 +589,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Heavy_3)
 
 
 
-// Ducks under an attack with the axe in hand, and counts as blocking up to frame 16 for Alex. From tick 15 to
-// 45 an attack command can start a counter. Outside the stalk state it ends at frame 40.
+// Ducks under an attack with the axe in hand, and counts as blocking up to frame 16. From tick 15 to 45 an
+// attack command can start a counter. Outside the stalk state it ends at frame 40.
 short sq_idx_Axe_Dodge_Duck;
 SCRIPT_SEQUENCE(seq_Axe_Dodge_Duck, char_script_Human, "Axe_Dodge_Duck", sq_idx_Axe_Dodge_Duck) // FUNCTION: SHH 0x10b01d70
 
@@ -719,8 +719,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Dodge_Omni)
 
 
 
-// Dodges to the left with the axe in hand while turning toward the stalk target. For Alex it counts as blocking
-// up to frame 16, unless Axe_Dodge_Omni chose it. From tick 15 to 45 an attack command can start a counter.
+// Dodges to the left with the axe in hand while turning toward the stalk target. Counts as blocking up to frame
+// 16, unless Axe_Dodge_Omni chose it. From tick 15 to 45 an attack command can start a counter.
 short sq_idx_Axe_Dodge_Left;
 SCRIPT_SEQUENCE(seq_Axe_Dodge_Left, char_script_Human, "Axe_Dodge_Left", sq_idx_Axe_Dodge_Left) SCRIPT_SEQUENCE_INIT(seq_Axe_Dodge_Left) m_defaultCategory.Set(_sqcat_dodge); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_leftAttack); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_DodgeL"; SCRIPT_SEQUENCE_EVENTS(seq_Axe_Dodge_Left) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.CharEventManager_OverrideSequence("Dodge_Left", 0); c.rDodgeNavAngle = -90.0f; if (c.bAllowBlockingDuckTest && !c.bUsingAutoDodge) { c.CurSequence_SetCategory(_sqcat_block, true, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.bUsingAutoDodge = false; c.Melee_DefenseHandleExit();) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(17, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Axe_Dodge_Left, char_script_Human) c.Melee_DefenseOfferAttacks(15, 45, 4); c.Melee_DefenseOfferEarlyExit(-1); c.Melee_DefenseRotateScaled(false); SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Dodge_Left) // FUNCTION: SHH 0x10b02840 // FUNCTION: SHH 0x10b02890 // FUNCTION: SHH 0x10b02970 // FUNCTION: SHH 0x10b02af0 // FUNCTION: SHH 0x10b02b10 // FUNCTION: SHH 0x10b02b80 // FUNCTION: SHH 0x10b02bc0 // FUNCTION: SHH 0x10b02bf0 // FUNCTION: SHH 0x10b02cd0 // FUNCTION: SHH 0x10b02d00 // FUNCTION: SHH 0x10b02d20
 short sq_idx_Axe_Dodge_Right;

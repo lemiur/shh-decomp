@@ -250,7 +250,7 @@ void* TResourcePack::TRPEGroup::Lock(const char* pName) // FUNCTION: SHH 0x10ca0
 	ASSERTMSG(pData, TString("Serialize of file in RPE mode failed!"));
 	return pData;
 }
-// Drops one lock and frees the resource with the last one. Returns false if it is not from this pack.
+// Drops a lock of a resource; false if not found. Never frees it, as Lock() does not count the first lock.
 bool TResourcePack::TRPEGroup::Unlock(void* pData) // FUNCTION: SHH 0x10c9fb70
 {
 

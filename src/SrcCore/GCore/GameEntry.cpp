@@ -20,8 +20,8 @@
 
 
 
-// Makes engine warnings, network log lines and aborts go through TGame, which keeps the engine's own warning
-// and abort functions to call them in turn. Always returns true.
+// Makes engine warnings, network log lines and aborts go to TGame, which passes warnings and aborts on to the
+// engine's own functions but drops the log lines. Always returns true.
 bool TGCoreInterface::CoreInterfaceCreate(TIF_Standard* pIStandard) // FUNCTION: SHH 0x101bd790
 {
 	TIF_BaseGlobal setInterface = pIStandard->base;

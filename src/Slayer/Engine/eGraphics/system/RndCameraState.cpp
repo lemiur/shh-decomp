@@ -731,7 +731,7 @@ unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudge
 
 }
 
-// Sends a changed viewport or render target to the device, and updates the projection to match.
+// Clips the viewport to the render target after either changed, sends it if needed and fits the projection.
 void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 {
 	if (s_hwDirty & 0x23)

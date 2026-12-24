@@ -601,8 +601,8 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 
 
 
-// Finds the function and module of each address in the map file and stores them in pDestEntries. Addresses that
-// are not found leave their entry unchanged.
+// Finds the function and module of each address in the map file and stores them in pDestEntries. An address
+// past the last symbol leaves its entry unchanged; one below the first symbol gets an empty name.
 void TStdMem_MapFileInterface::GetCallstackInfoForAddresses(const char* szMapFile, unsigned int* pAddresses, unsigned int nNumAddresses, TStackEntry* pDestEntries) // FUNCTION: SHH 0x10104570
 {
 	ProcessMapFile(szMapFile, pAddresses, nNumAddresses, pDestEntries);

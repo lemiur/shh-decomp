@@ -30,7 +30,7 @@ void ITriggerCinematicLoad::Prop_Serialize() // FUNCTION: SHH 0x10ee2130
 	TProperty* pProp = GetClassScriptDef()->Prop_AddInstPtr("Cinematic", m_pTriggerCinematic, 0);
 	pProp->SetHelpText("Attach to a streamed IStreamedCinematicManager (w/ 'CinematicOrder' != 0).  When this ITriggerCinematicLoad is triggered, the attached cinematic will be loaded asynchronously and made ready to play.");
 }
-// Starts loading the linked cinematic in the background, so that it is ready to play.
+// Loads the linked cinematic ahead of time, in the background if possible. Ignores the first in the order.
 void ITriggerCinematicLoad::Trigger() // FUNCTION: SHH 0x10ee2180
 {
 	Parent::Trigger();

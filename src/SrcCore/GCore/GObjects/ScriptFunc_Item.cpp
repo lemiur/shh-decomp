@@ -83,7 +83,7 @@ bool scripting::TScriptCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x105c16c0
 		return m_owner->Inventory()->HeldItem()->Weapon_HasAmmo();
 	return false;
 }
-// Returns true if the item in hand is a weapon that is ready to fire in its first group and mode.
+// Returns true if the item in hand is a weapon that is ready to fire now, in any of its groups and modes.
 bool scripting::TScriptCharacter::Weapon_FireReady() // FUNCTION: SHH 0x105c1740
 {
 
@@ -292,7 +292,7 @@ void scripting::TScriptCharacter::Inventory_EnableOffensive(bool enabled, bool b
 	}
 
 }
-// Uses the item in hand. Returns false if there is none or it cannot be used.
+// Should use the item in hand, but only returns false: no item implements Inventory_Use().
 bool scripting::TScriptCharacter::Inventory_UseItem() // FUNCTION: SHH 0x105c1ef0
 {
 
@@ -302,7 +302,7 @@ bool scripting::TScriptCharacter::Inventory_UseItem() // FUNCTION: SHH 0x105c1ef
 
 	return false;
 }
-// Uses an item from the inventory, in hand or not. Returns false if it is not there or cannot be used.
+// Should use an item from the inventory, but only returns false, like Inventory_UseItem().
 bool scripting::TScriptCharacter::Inventory_UsePackedItem(int iPickupID) // FUNCTION: SHH 0x105c1f40
 {
 
@@ -312,7 +312,7 @@ bool scripting::TScriptCharacter::Inventory_UsePackedItem(int iPickupID) // FUNC
 
 	return false;
 }
-// Returns true if the character holds an item that is visible and not faded out.
+// Returns true if the character holds an item that is visible and is not faded out or fading out.
 bool scripting::TScriptCharacter::Inventory_Visible() // FUNCTION: SHH 0x105c1f90
 {
 	if (!m_owner->Inventory()->HeldItem())
@@ -326,7 +326,7 @@ bool scripting::TScriptCharacter::Inventory_Visible() // FUNCTION: SHH 0x105c1f9
 
 	return true;
 }
-// Puts an inventory item in the hand, at once or by taking it out. Returns false if it is not carried.
+// Puts a carried item in the hand. Only works with bInstantEquip. Returns false if it is not carried.
 bool scripting::TScriptCharacter::Inventory_EquipID(const int PickupId, bool bInstantEquip, const char* meshName, bool secondary) // FUNCTION: SHH 0x105c2060
 {
 
@@ -422,7 +422,7 @@ void scripting::TScriptCharacter::Inventory_Drop(bool dropAll, int pickupID, boo
 			m_owner->Inventory()->Drop(pSpecificPickup);
 	}
 }
-// Plays an animation on the item in hand, or on a carried item of the given type. Needs an item in hand.
+// Plays an animation on the weapon in hand, or on a carried one of the given type. Needs an item in hand.
 void scripting::TScriptCharacter::Inventory_PlayAnimation(const char* anim, int pickupID, float fTweenTime, int skipTicks, bool loop, float speed) // FUNCTION: SHH 0x105c24d0
 {
 	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
@@ -1010,7 +1010,7 @@ bool scripting::TScriptCharacter::Condition(int type) // FUNCTION: SHH 0x105c3b9
 		return false;
 
 }
-// Fires the item in hand at the target's aiming bone, or 1000 units straight ahead without a target.
+// Only plays the firing effect of the item in hand. It fires no shot, and the aim point is not used.
 bool scripting::TScriptCharacter::Fire(int style) // FUNCTION: SHH 0x105c3bf0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -1047,9 +1047,9 @@ bool scripting::TScriptCharacter::Fire(int style) // FUNCTION: SHH 0x105c3bf0
 }
 
 
-
-// Fires the item in hand in the given group and mode, at the target's aiming bone or 1000 units straight ahead
-// without a target. Returns false with empty hands.
+// Fires the weapon in hand in the given group and mode, where 0 leaves the choice to the weapon. It also works
+// out a point at the target's aiming bone or 1000 units straight ahead, but nothing uses that point. Returns
+// false with empty hands.
 bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // FUNCTION: SHH 0x105c3ea0
 {
 	if (ScriptFunc_GetStreamMode())

@@ -72,9 +72,9 @@ static unsigned int gNumCachedTextures = 0;
 
 
 
-// Creates the Direct3D device for the window and starts the resource, shader and driver systems. In fullscreen
-// it uses the requested size if the display supports it, otherwise the desktop size. The scene is drawn into a
-// 16:9 render target of the same width as the back buffer. Aborts when no device can be created.
+// Creates the Direct3D device for the window and starts the shader and driver systems. In fullscreen it uses
+// the requested size if the display supports it, otherwise the desktop size. The scene is drawn into a 16:9
+// render target of the same width as the back buffer. Aborts when no device can be created.
 void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd) // FUNCTION: SHH 0x1116c6c0
 { ASSERTMSG(gpD3D==NULL, TString("Error while trying to initialize Direct3D more than once!"));
 	ASSERTMSG(gpD3DDevice==NULL, TString("Error while trying to initialize Direct3D more than once!"));
@@ -308,7 +308,7 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 }
 
-// Frees the back buffers, the depth buffer and the shader and driver systems, then releases the Direct3D
+// Frees the back buffers, the depth buffer and the shaders that are no longer used, then releases the Direct3D
 // device.
 void TRndDisplayManager::ShutDown() // FUNCTION: SHH 0x1116d2b0
 {

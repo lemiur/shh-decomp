@@ -65,9 +65,9 @@ bool IsQuatNotIdentity(const TQuat& q) // FUNCTION: SHH 0x1057eed0
 
 
 
-
-// Gets the movement and rotation that the playing animation makes in dt seconds. The movement is in world axes.
-// Script flags can suppress its x, y or z part, measured in the character's own axes. Always returns true.
+// Takes the movement and rotation of the animations since the last call. While a reference object (AHO) guides
+// the character, takes the step to the right place instead; only then dt counts. The movement is in world axes.
+// Script flags can suppress its x, y or z part in the character's own axes. Always returns true.
 bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // FUNCTION: SHH 0x1057ef30
 {
 	TQuat Q(false);
@@ -281,8 +281,8 @@ void ICharacter::TickScript(const TGTickParams& params) // FUNCTION: SHH 0x1057f
 
 }
 
-
-// Keeps the mesh at the character's position while the character is in the cinematic run mode.
+// Moves the mesh to the character's position. Unused: nothing calls it, and no character ever enters the
+// cinematic run mode.
 void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x1057f760
 {
 	ASSERT(pState->m_runMode == CHARRUNMODE_CINEMATIC);

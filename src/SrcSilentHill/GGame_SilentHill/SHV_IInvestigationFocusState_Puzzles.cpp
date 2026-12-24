@@ -206,7 +206,7 @@ void TInvestigationFocusState_PuzzleDigitLock::ProcessState(TInvestigationInputE
 	else
 		UpdateLockMechanism(elapsed);
 }
-// Exposes the dial object, number of digits, solution, rotation time and axis, triggers and sound.
+// Exposes the dial object, prompt, digit count, solution, turn time, stick axis, triggers and sound.
 void TInvestigationFocusState_PuzzleDigitLock::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e6f420
 {
 	TProperty* pProp = 0;
@@ -723,7 +723,7 @@ bool TInvestigationFocusState_PuzzleKeyPad::IsDone() // FUNCTION: SHH 0x10e71010
 {
 	return m_bMoveDone;
 }
-// Ends the key press, or makes the puzzle controller test for the solution, when the controller says so.
+// Ends the key press when the puzzle controller says so. A request to test for the solution has no effect.
 void TInvestigationFocusState_PuzzleKeyPad::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71030
 {
 	IInvestigationFocusState::PuzzleControllerMessage(pMessage);

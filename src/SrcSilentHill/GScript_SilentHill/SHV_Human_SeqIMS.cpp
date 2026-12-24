@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_TICK(seq_Electric_Lever_Pull, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Electric_Lever_Pull)
 
-// Takes hold of a valve while the held weapon fades out, then asks the valve for its "Turn" state.
+// Takes hold of a valve and hides the held weapon at once, then asks the valve for its "Turn" state.
 short sq_idx_ValveTurn_In;
 SCRIPT_SEQUENCE(seq_ValveTurn_In, char_script_Human, "ValveTurn_In", sq_idx_ValveTurn_In) // FUNCTION: SHH 0x10b136c0
 
@@ -514,8 +514,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_In, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_In)
 
-// Waits with the hands on the crank and shows the button prompt. Once the presses add up to two, the turning
-// starts. The dodge command, or 15 seconds of waiting, lets go through ValveTurnMash_Out.
+// Waits at the crank with the button prompt. Two presses start the turn, but the counter is not cleared on
+// entry, so presses from earlier use count too. Dodge or 15 seconds of waiting leads to ValveTurnMash_Out.
 short sq_idx_ValveTurnMash_Idle;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Idle, char_script_Human, "ValveTurnMash_Idle", sq_idx_ValveTurnMash_Idle) // FUNCTION: SHH 0x10b15b90
 
@@ -3582,8 +3582,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_HoldRight_Out)
 
 
 
-// Opens the door to a boss fight, with its own camera path. The flashlight is suspended and the player is
-// immune to hits until the sequence ends.
+// Opens the door to a boss fight, with its own camera path. The player is immune to hits until the sequence
+// ends. The flashlight is only marked as suspended, which has no effect.
 short sq_idx_BossDoor_Open;
 SCRIPT_SEQUENCE(seq_BossDoor_Open, char_script_Human, "BossDoor_Open", sq_idx_BossDoor_Open) // FUNCTION: SHH 0x10b27470
 

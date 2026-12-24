@@ -34,7 +34,7 @@ const char* pickupActions[] =
 
 
 
-// Starts as a weapon that is equipped when it is picked up, with a pickup power of 0.
+// Starts with equip as the action on pickup and a pickup power of 0, though nothing uses either value.
 TWeaponComponentPickup::TWeaponComponentPickup() : m_WeaponPickupPowerLevel(0), m_ePickupAction(PICKUP_ACTION_EQUIP), pickupAction(0) // FUNCTION: SHH 0x10466df0
 {
 	SetType(WEAPON_COMPONENT_PICKUP);
@@ -178,7 +178,7 @@ void TWeaponComponentPickup::WeaponStateExiting() // FUNCTION: SHH 0x10466fd0
 
 }
 
-// Transfers the pickup power and the action on pickup (equip, pack or both) to or from XML.
+// Transfers the pickup power and the action on pickup (equip, pack or both) to or from XML. Neither is used.
 void TWeaponComponentPickup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10467000
 {
 	f.XML_Attr("PickupPower", m_WeaponPickupPowerLevel);

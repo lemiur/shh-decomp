@@ -654,8 +654,8 @@ void AToI(const char* pInputBuffer, T& result) // FUNCTION: SHH 0x1025ce20
 
 
 // Appends all global variables to a string as "id:value," pairs, which the saved game then stores. Object
-// pointers and character variables are left out. A string value must not contain a comma, or the rest of it is
-// lost on loading.
+// pointers and character variables are left out. A string value must not contain a comma: loading cuts it off
+// there and overruns a buffer at the next entry.
 void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // FUNCTION: SHH 0x10258c40
 {
 	char szId[256];

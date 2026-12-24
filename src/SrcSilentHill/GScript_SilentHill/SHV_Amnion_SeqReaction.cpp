@@ -413,7 +413,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHit) // FUNCTION: SHH 0x10abac10
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHit, char_script_Amnion) // FUNCTION: SHH 0x10abad90
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHit)
-// Flinch from a hit to the left side of the stomach. Does not count toward the projectile immunity.
+// Flinch from a stomach hit from the left. Does not count toward the projectile immunity.
 short sq_idx_Amnion_BF_R1_StomachHitL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHitL, char_script_Amnion, "Amnion_BF_R1_StomachHitL", sq_idx_Amnion_BF_R1_StomachHitL) // FUNCTION: SHH 0x10abadc0
 
@@ -432,7 +432,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHitL) // FUNCTION: SHH 0x10abae50
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHitL, char_script_Amnion) // FUNCTION: SHH 0x10abaf60
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHitL)
-// Flinch from a hit to the right side of the stomach. Does not count toward the projectile immunity.
+// Flinch from a stomach hit from the right. Does not count toward the projectile immunity.
 short sq_idx_Amnion_BF_R1_StomachHitR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHitR, char_script_Amnion, "Amnion_BF_R1_StomachHitR", sq_idx_Amnion_BF_R1_StomachHitR) // FUNCTION: SHH 0x10abaf90
 

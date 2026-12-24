@@ -65,8 +65,8 @@ void TAISensorSeeCharacter::Load() // FUNCTION: SHH 0x106929c0
 
 
 
-// Returns the squared distance at which the AI sees a character: its sight range plus the character's own
-// radius.
+// Returns the squared distance at which the AI sees a character: its sight range plus the radius that the AI
+// database gives this kind of stimulus.
 float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x106929d0
 {
 	float fSenseDist = m_pAI->GetSightRange() + fStimRadius;
@@ -196,10 +196,10 @@ void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact 
 
 
 
-// Returns true if the AI can see the character: not itself, alive, within the field of view and not hidden. The
-// line-of-sight result is cached for about 1 to 6 seconds, but only about 0.2 for a hostile target that is out
-// of sight. Characters within 600 units reach full confidence at once, and an enemy that is clearly closer than
-// the current target makes the AI choose again.
+// Returns true if the AI can see the character: not itself, alive, within the field of view and not hidden. If
+// the AI controls its own character, the line-of-sight result is cached for about 1 to 7 seconds (0.2 for a
+// hostile target out of sight), characters seen within 600 units reach full confidence at once, and an enemy
+// clearly closer than the target makes it choose again.
 bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10692cf0
 {
 

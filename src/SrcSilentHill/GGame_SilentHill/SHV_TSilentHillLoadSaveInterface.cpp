@@ -240,7 +240,7 @@ void TSilentHillLoadSaveInterface::Create() // FUNCTION: SHH 0x10ee4900
 {
 	m_spInstance = new TSilentHillLoadSaveInterface;
 }
-// Deletes the single load/save object and clears the pointer to it.
+// Meant to delete the single load/save object, but its destructor calls Destroy again, so it never returns.
 void TSilentHillLoadSaveInterface::Destroy() // FUNCTION: SHH 0x10ee4980
 {
 	delete m_spInstance;
@@ -281,7 +281,7 @@ TSilentHillLoadSaveInterface::TSilentHillLoadSaveInterface() // FUNCTION: SHH 0x
 	MemSet(m_dUnlockedCostumes, 0, sizeof(m_dUnlockedCostumes));
 	CreateCurrentGame("Dummy", reinterpret_cast<const unsigned short*>(L"Dummy"));
 }
-// Frees the save file data, then calls Destroy. For the shared instance, that deletes the same object again.
+// Frees the save file data, then calls Destroy, which for the shared instance calls this again without end.
 TSilentHillLoadSaveInterface::~TSilentHillLoadSaveInterface() // FUNCTION: SHH 0x10ee4b50
 {
 	delete m_pGameData;
@@ -374,13 +374,13 @@ void TSilentHillLoadSaveInterface::DestroyCurrentGame() // FUNCTION: SHH 0x10ee4
 	}
 	CreateCurrentGame("shv_save", reinterpret_cast<const unsigned short*>(L"Silent Hill: Homecoming"));
 }
-// Starts writing the save file and returns at once. Success or failure is reported later by a callback.
+// Writes the save file, then returns SRC_Pending. Callbacks report success on a later tick, failure at once.
 TSessionReturnCode TSilentHillLoadSaveInterface::SaveCurrentGame() // FUNCTION: SHH 0x10ee4f50
 {
 	m_pSessionStorageManager->SaveGame(m_pGameData, m_scurrentUserId, m_scurrentDeviceId);
 	return SRC_Pending;
 }
-// Starts reading the save file. Asks for a sign-in or a storage device first if either one is missing.
+// Starts reading the save file. Asks for a missing sign-in or device first, but on PC neither is missing.
 TSessionReturnCode TSilentHillLoadSaveInterface::LoadCurrentGame(bool bLoading) // FUNCTION: SHH 0x10ee4f90
 {
 	if (!IsUserSignedIn(m_scurrentUserId))

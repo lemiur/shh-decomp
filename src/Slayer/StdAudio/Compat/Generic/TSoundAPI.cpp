@@ -1544,8 +1544,8 @@ void TSoundAPI::SetCategoryVolume(const char* szCatName, const float fVolume) //
 {
 }
 
-
-// Returns the listener's matrix as stored by the speaker, or the identity matrix if there is no speaker.
+// Returns the inverse of the matrix last given to SetListenerMatrix(), which turns world into listener
+// coordinates, or the identity matrix if there is no speaker.
 const TMatrix4& TSoundAPI::GetListenerMatrix() const // FUNCTION: SHH 0x10c83340
 {
 	if (!m_pSpeaker)

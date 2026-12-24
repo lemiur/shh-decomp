@@ -135,7 +135,7 @@ void _UI::TUIObjectiveScript::Deactivate() // FUNCTION: SHH 0x10d919e0
 	if (pController)
 		pController->Trigger(0);
 }
-// Adds the text items directly under the "ObjectiveList" screen item to the array, one per objective line.
+// Adds the text items below the "ObjectiveList" item, at any depth, to the array: one per objective line.
 void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScreenItem *>& dObjectiveScreenItemList) const // FUNCTION: SHH 0x10d91ab0
 {
 	TUIScreenItem* pObjectiveList = GetObjectiveListScreenItem();
@@ -506,7 +506,7 @@ void _UI::TUIJournalScript::Tick(float elapsed) // FUNCTION: SHH 0x10d93090
 		}
 	}
 }
-// Collects the children of the journal text container, which are the text blocks that entries are put in.
+// Collects all items below the journal text container, which are the text blocks that entries are put in.
 void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // FUNCTION: SHH 0x10d93390
 {
 	TUIScreenItem* pContainer = GetJournalTextContainer();

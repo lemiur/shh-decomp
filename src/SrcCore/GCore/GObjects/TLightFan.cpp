@@ -21,7 +21,7 @@ TLightFanProjector::~TLightFanProjector() // FUNCTION: SHH 0x107c9c30
 {
 	Clear();
 }
-// Creates the projector light and loads its texture, if the engine runs and a texture is set.
+// Loads the texture and creates a light, if the engine runs and a texture is set. The light never shines.
 void TLightFanProjector::Init() // FUNCTION: SHH 0x107c9c80
 {
 	if (!m_strSpotLightTexture.IsEmpty() && TGO::RunningEngine())
@@ -96,7 +96,7 @@ void TLightFanProjector::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107
 
 
 
-// Sets up a white fan, 60 units long and widening from 0 to 30, with the projector light off.
+// Sets up a white fan, 60 units long and opening to 30 on each side of its axis. The projector is off.
 TLightFan::TLightFan() : m_rgbColor(1.0f, 1.0f, 1.0f), m_fAlpha(0.8f), m_fStartWidth(0.0f), m_fEndWidth(30.0f), m_fLength(60.0f), m_nWidthSegments(9), m_nLengthSegments(15), m_bEnableProjector(false), m_bDisableLightFan(false) // FUNCTION: SHH 0x107ca1e0
 {
 	m_rgbColor.Set(1.0f, 1.0f, 1.0f);

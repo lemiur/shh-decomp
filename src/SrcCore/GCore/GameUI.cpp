@@ -81,8 +81,8 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 
 
 
-// Copies the text, cut off after 255 characters. The caller sets the color, the time and the link to the next
-// message.
+// Copies the first 255 characters of the text. A text that long is left without a terminating zero, so keep it
+// shorter. The caller sets the color, the time and the link to the next message.
 TMessage::TMessage(const char* pMessage) // FUNCTION: SHH 0x1020aa70
 {
 	StrNCpy(message, pMessage, sizeof(message) - 1);

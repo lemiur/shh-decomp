@@ -337,8 +337,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Stalk, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Stalk)
 
-// Forward run at a stalked target. An attack command can turn it into a claw swipe or a quick bite. The state
-// can only change in frames 17 to 20 of the clip, the one time it is not fully committed.
+// Forward run at a stalked target. Offers the AI a claw swipe and a quick bite; a player needs the attack
+// command. The state can only change in frames 17 to 20 of the clip, the one time it is not fully committed.
 short sq_idx_Feral_RunF;
 SCRIPT_SEQUENCE(seq_Feral_RunF, char_script_Feral, "Feral_RunF", sq_idx_Feral_RunF) // FUNCTION: SHH 0x10975af0
 

@@ -315,7 +315,7 @@ inline TAnimBind::TAnimBind()
 {
 	m_refCount = 0;
 }
-// Excludes sequences that the level does not need, and disables the animations that only they use.
+// Excludes each sequence with an animation that only unneeded sequences use, and disables those animations.
 void TScriptBindSystem::ExcludeSequences(TArray<unsigned int>* pCategoryArray) // FUNCTION: SHH 0x1118fb70
 {
 	TArray<TAnimBind> dAnimBind;

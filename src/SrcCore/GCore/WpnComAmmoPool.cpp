@@ -248,9 +248,9 @@ bool TWeaponComponentAmmoPool::EndAction(const int actionToFinish) // FUNCTION: 
 
 
 
-// Gives the player ammo for walking into a weapon that nobody owns. The rounds in its clip go to the player's
-// pool, up to the maximum; an empty clip counts as a fifth of a full one. This works once per weapon and only
-// if the pool is for the player only. The weapon is removed if the player already has one with the same name.
+// Meant to give the player ammo for walking into a weapon that nobody owns: its rounds, or a fifth of a clip if
+// it is empty, once per weapon and only if the pool is for the player only. The clip is emptied, but the pool
+// is a stand-in, so nothing is gained. The weapon is removed if the player already has one with the same name.
 void TWeaponComponentAmmoPool::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045a000
 {
 	if (!params.m_pTouched || GetOwner()->GetOwnerID() != 0)

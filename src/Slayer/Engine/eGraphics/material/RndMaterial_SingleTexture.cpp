@@ -66,8 +66,8 @@ void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreT
 }
 
 
-// Binds the texture and tint for the color pass, or sets up a depth or shadow map pass. A plain white texture
-// stands in when the material has none.
+// Binds the texture and tint for the color pass, or sets up a depth or shadow map pass. A material without a
+// texture gets a plain white one here, but Render() puts a hint's texture or none at all in its place.
 void TRndMaterial_SingleTexture::Enable() // FUNCTION: SHH 0x110cf610
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();

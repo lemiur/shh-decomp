@@ -433,8 +433,8 @@ void TRndShaderLib::ReleasePShader(TRndPShader* pPShader) // FUNCTION: SHH 0x111
 	--pPShader->m_numRefs;
 }
 
-// Frees unused shaders and loads the shaders in use again from disk or the pack, so that changed files take
-// effect. The old Direct3D objects of the reloaded shaders are not released.
+// Frees unused shaders and loads the shaders in use again from disk, so that changed files take effect. Aborts
+// in pack mode, because the pack is closed by then. The replaced Direct3D objects are not released.
 void TRndShaderLib::Reload() // FUNCTION: SHH 0x111717a0
 {
 	CleanupUnusedVShaders();

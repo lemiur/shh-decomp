@@ -32,7 +32,7 @@
 
 
 
-// Sets no upper limit for the stimulation, and a threshold of 0 so that any shot sets the alarm level.
+// Sets no confidence limit (1 is the cap anyway) and lets any shot set the alarm level, which nothing reads.
 TAISensorSuppressed::TAISensorSuppressed() // FUNCTION: SHH 0x10694270
 {
 	m_fStimulationThreshold = 0.0f;

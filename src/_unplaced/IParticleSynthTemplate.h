@@ -19,7 +19,7 @@ struct TInstRenderDataParticleSynth : public TInstRenderData
 	TFXParticleInstance* m_pParticleInstance;
 	TString m_strLoad;
 };
-// Entity that holds one particle template and plays it, in the game and, while enabled, in the editor.
+// Entity with its own particle effect. The game ticks it but draws nothing; the editor can draw it if enabled.
 struct IParticleSynthTemplate : public IGroupEntity
 {
 	INSTANCE_DECLARE(IParticleSynthTemplate, IGroupEntity, false) // FUNCTION: SHH 0x10741830 // FUNCTION: SHH 0x10741860 // FUNCTION: SHH 0x10741900 // FUNCTION: SHH 0x10741930 // FUNCTION: SHH 0x10741950

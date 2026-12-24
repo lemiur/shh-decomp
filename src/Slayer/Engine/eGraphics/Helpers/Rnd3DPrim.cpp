@@ -37,7 +37,7 @@ void TRnd3DPrim::SetIgnoreZBuffer(bool bIgnoreZBuffer) // FUNCTION: SHH 0x10fd51
 {
 	s_bIgnoreZBuffer = bIgnoreZBuffer;
 }
-// Returns true if all 3D shapes currently ignore the depth buffer.
+// Returns the SetIgnoreZBuffer() switch: if true, all 3D shapes but textured ones ignore the depth buffer.
 bool TRnd3DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd5130
 {
 	return s_bIgnoreZBuffer;

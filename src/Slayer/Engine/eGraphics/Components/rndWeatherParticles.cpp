@@ -29,8 +29,8 @@ TWthrVolume::TWthrVolume() // FUNCTION: SHH 0x111827f0
 	m_vPosHi.Zero();
 }
 
-
-// Starts with 128 particles that are stopped by geometry, such as roofs.
+// Starts with particles that are stopped by geometry, such as roofs. The particle count of 128 is never used:
+// rain and snow have fixed limits of their own.
 TRndWeatherParticleSys::TRndWeatherParticleSys() : m_numParticles(128) // FUNCTION: SHH 0x111828b0
 {
 	m_pOcclusionHint = 0;
@@ -48,7 +48,7 @@ void TRndWeatherParticleSys::InitVolume() // FUNCTION: SHH 0x11182910
 	m_weatherVolume.m_height = m_weatherVolume.m_ceiling + m_weatherVolume.m_floor;
 }
 
-// Moves the weather volume to the camera. Returns false, without moving it, while time stands still.
+// Moves the weather volume to the camera, but nothing reads it. Returns false while time stands still.
 bool TRndWeatherParticleSys::UpdateVolume(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11182940
 {
 	if (elapsedTime <= 0.0)

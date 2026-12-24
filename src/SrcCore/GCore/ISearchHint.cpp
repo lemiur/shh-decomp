@@ -102,9 +102,9 @@ void ISearchHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106d2cd0
 
 
 // Returns true if this is a good place to search for a target that has been out of sight long enough. The hint
-// must lie in the target's direction, not too close to the AI, not too far from the target and, if a field of
-// view is set, face the place where the target was last seen. "Min. Distance From Target" is not used; the
-// travel distance takes its place.
+// must lie less than 90 degrees off the target's direction, not too close to the AI, not too far from the
+// target and, if a field of view is set, face the place where the target was last seen. "Min. Distance From
+// Target" is not used; the travel distance takes its place.
 bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106d2cf0
 {
 

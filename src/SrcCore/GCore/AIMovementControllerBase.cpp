@@ -25,8 +25,8 @@
 
 
 
-// Starts unattached, as a controller that runs after the normal movement, and registers for AI database
-// refreshes.
+// Starts unattached and registers for AI database refreshes. Its settings decide when it runs; the behavior set
+// here is never read.
 TAIMovementControllerBase::TAIMovementControllerBase() : m_eControllerBehavior(CONTROLLERBEHAVIOR_Post), m_pAI(0), m_pMovement(0), m_eController(MOVEMENTCONTROLLER_INVALID) // FUNCTION: SHH 0x1069e770
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);

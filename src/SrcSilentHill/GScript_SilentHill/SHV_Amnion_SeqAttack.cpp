@@ -11,8 +11,8 @@
 
 
 // First form: a swipe with the front left arm, which can hit between frames 36 and 51. The player can dodge to
-// the right just before. The arm's collision is off during the swipe. At frame 75 a heavy attack input leads on
-// to the left stomp that ends the combo.
+// the right just before. The arm's collision is off during the swipe. At frame 75 the AI may go on to the left
+// stomp that ends the combo.
 short sq_idx_Amnion_HF_LArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_HF_LArmSwipe, char_script_Amnion, "Amnion_HF_LArmSwipe", sq_idx_Amnion_HF_LArmSwipe) // FUNCTION: SHH 0x10a8e470
 
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmSwipe, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 34, 34, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_LArmSwipe)
-// First form: a swipe with the front right arm. A heavy attack input at frame 80 adds the right-arm slam.
+// First form: a swipe with the front right arm. At frame 80 the AI may go on to the right-arm slam.
 short sq_idx_Amnion_HF_RArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmSwipe, char_script_Amnion, "Amnion_HF_RArmSwipe", sq_idx_Amnion_HF_RArmSwipe) // FUNCTION: SHH 0x10a8ed10
 
@@ -1029,7 +1029,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // FUNCTIO
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RBackHandTurn)
-// Second form: a snap with the bottom left arm. Another light attack input leads on to the right arm.
+// Second form: a snap with the bottom left arm. At frame 42 the AI may add a snap with the right arm.
 short sq_idx_Amnion_BF_LArmSnap;
 SCRIPT_SEQUENCE(seq_Amnion_BF_LArmSnap, char_script_Amnion, "Amnion_BF_LArmSnap", sq_idx_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99c20
 
@@ -1072,7 +1072,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSnap, char_script_Amnion) // FUNCTION: SH
 	c.Melee_OfferPerfectDefense("Dodge_LR_Amn", 15, 15, 14);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LArmSnap)
-// Second form: a snap with the bottom right arm. Another light attack input leads on to the left arm.
+// Second form: a snap with the bottom right arm. At frame 42 the AI may add a snap with the left arm.
 short sq_idx_Amnion_BF_RArmSnap;
 SCRIPT_SEQUENCE(seq_Amnion_BF_RArmSnap, char_script_Amnion, "Amnion_BF_RArmSnap", sq_idx_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a4b0
 

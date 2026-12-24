@@ -266,8 +266,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit2_GR)
 
-// Third knife strike at the Feral on the arm, which always ends in knocking it off. Lets go of the grapple at
-// the end and costs no more health.
+// Third knife strike at the Feral on the arm. Ends in knocking it off, unless the victim is Alex with 1 health
+// or less: then the finisher follows. Lets go of the grapple at the end and costs no more health.
 short sq_idx_Feral_ArmMaul_Knife_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit3_GR", sq_idx_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e0d0
 
@@ -357,8 +357,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit2_GR)
 
-// Third strike with the pipe, axe or sword, which always ends in knocking the Feral off. Lets go of the grapple
-// at the end.
+// Third strike with the pipe, axe or sword. Ends in knocking the Feral off, unless the victim is Alex with 1
+// health or less: then the finisher follows. Lets go of the grapple at the end.
 short sq_idx_Feral_ArmMaul_Pipe_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit3_GR", sq_idx_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e8d0
 
@@ -450,8 +450,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit2_GR)
 
-// Third strike with the shotgun or rifle, which always ends in knocking the Feral off. Lets go of the grapple
-// at the end.
+// Third strike with the shotgun or rifle. Ends in knocking the Feral off, unless the victim is Alex with 1
+// health or less: then the finisher follows. Lets go of the grapple at the end.
 short sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit3_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f0d0
 
@@ -1082,8 +1082,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_BackMaul_Death_Idle_GR)
 
 
 
-// The AxeHead grabs the character and lifts him up by the throat; his held item fades out of view. Leads to the
-// choke loop.
+// The AxeHead grabs the character and lifts him up by the throat. His held item disappears at once, without a
+// fade. Leads to the choke loop.
 short sq_idx_AxeHead_Suspend_Grab_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GR, char_script_Human, "AxeHead_Suspend_Grab_GR", sq_idx_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938a0
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938f0
@@ -1141,8 +1141,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GR, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Loop_GR)
 
-// The AxeHead lets the character go. His held item fades back into view, the grapple ends and he returns to
-// normal behavior.
+// The AxeHead lets the character go. The grapple ends and he returns to normal behavior. His held item is
+// visible again at once when the sequence ends, without a fade.
 short sq_idx_AxeHead_Suspend_Release_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Release_GR, char_script_Human, "AxeHead_Suspend_Release_GR", sq_idx_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93e80
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93ed0

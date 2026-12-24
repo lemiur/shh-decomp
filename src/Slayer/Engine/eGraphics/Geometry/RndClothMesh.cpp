@@ -866,8 +866,8 @@ void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) /
 	TTrivialMemoryPool::Disable();
 }
 
-// Loads a cloth template: simulation settings, wind, vertices, pinned points, distance constraints and the
-// spheres and capsules it collides with.
+// Loads a cloth template: simulation settings, wind, vertices, pinned points, distance constraints and
+// collision shapes. Only the tapered capsules stop the cloth; spheres and plain capsules have no effect.
 void TRndClothMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x11033480
 {
 
@@ -1919,8 +1919,8 @@ void TRndClothMesh::CopyCurrentPositionsToPrevious() // FUNCTION: SHH 0x11037de0
 
 
 
-
-// Draws the cloth's own tapered capsules as blue wireframes on the 3D debug list, if that debug option is on.
+// Would draw the cloth's own tapered capsules as blue wireframes on the 3D debug list, but the debug option it
+// tests is never switched on, so it does nothing.
 void TRndClothMesh::RenderDebugCollisionPrimitives() // FUNCTION: SHH 0x11037e20
 {
 	if (!m_bEnableRenderCollisionPrimitives)
@@ -2193,9 +2193,9 @@ void TRndClothMesh::HandleDeferredReset() // FUNCTION: SHH 0x11039050
 
 
 
-// Simulates every queued cloth for one frame and refreshes the vertices it is drawn with. A cloth that was
-// teleported first gets 16 iterations to settle, then loses the speed it gained and is simulated as usual.
-// Disabled cloth is skipped, but its vertices are still filled in once.
+// Simulates every queued cloth for one frame and then rebuilds its normals and tangents. A cloth that was
+// teleported first gets 16 iterations to settle, then loses the speed it gained and is simulated as usual. A
+// cloth that is switched off is skipped, except that its normals and tangents are rebuilt the first time.
 void TRndClothMesh::UpdateAllSimulations(TRndClothDeferredJob* pJob) // FUNCTION: SHH 0x11039120
 {
 	while (pJob != NULL)

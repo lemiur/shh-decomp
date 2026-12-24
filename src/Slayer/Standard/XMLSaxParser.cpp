@@ -182,7 +182,7 @@ bool xml::ParseAttr(xml::TNameValue& attr, xml::TInputReader& reader) // FUNCTIO
 	attr.m_value = ReadAttrValue(reader);
 	return true;
 }
-// Skips to the next tag and reads it. lookAhead restores the position. Returns false at the end of the text.
+// Reads the next tag; with lookAhead it then goes back. If none is left, returns false and stays at the end.
 bool xml::ParseTag(xml::TTag& tag, xml::TInputReader& reader, bool lookAhead) // FUNCTION: SHH 0x10caf250
 {
 

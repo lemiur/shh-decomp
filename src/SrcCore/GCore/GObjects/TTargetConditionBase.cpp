@@ -318,7 +318,7 @@ void TTC_DialogTalkerListener::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x10
 		TRndFont::DrawASCIIString(fPosX + 15.0, fY + 15.0, pszChar, TColor(color), 1.0f, 1.0f, -1, -1);
 	}
 }
-// Returns true if the character takes part in the talk and sees the other one. The 2 second hold never applies.
+// True if the character talks, listens or watches the talker, and sees the other. The 2 s hold never applies.
 bool TTC_DialogTalkerListener::IsConditionGood() // FUNCTION: SHH 0x106f13b0
 {
 	bool bUseLast = m_DelayReleaseTarget > 0.0f && m_lastState.m_bInvolvedInConversation;

@@ -161,8 +161,8 @@ bool TFXStripTemplate::PreCache() // FUNCTION: SHH 0x1101cc10
 
 
 
-// Finds a binding (a named attachment point of the strip) by name, ignoring case. Returns false and leaves
-// index unchanged if there is none.
+// Finds a binding (a named attachment point of the strip) by name, ignoring case. No strip type defines
+// bindings, so this always returns false and leaves index unchanged.
 bool TFXStripTemplate::GetBindingIndex(int& index, const char* bindName) const // FUNCTION: SHH 0x1101d0c0
 {
 	int i = 0;

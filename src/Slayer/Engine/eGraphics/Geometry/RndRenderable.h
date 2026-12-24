@@ -441,14 +441,14 @@ inline void TRndRenderable::AddVisualHintToMaterial(const TResource<TRndMaterial
 	m_visualHints[0].Add(pHint);
 	m_stateFlags += HAS_VISUAL_HINTS;
 }
-// Removes all hints of the given type from the renderable. The base class ignores pMaterial.
+// Drops all hints of the renderable, not only those of hintType. The base class ignores pMaterial.
 inline void TRndRenderable::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x10fe8df0
 {
 	m_visualHints[0].Remove(hintType);
 }
 // Returns null: a plain renderable has no blend shapes.
 inline const TRndBlendShapeMapper* TRndRenderable::GetBlendShapeMapper() const { return 0; } // FUNCTION: SHH 0x10fe8f10
-// Does nothing here; renderables with per-thread data override it.
+// Does nothing here, and the overrides of the derived classes are empty too.
 inline void TRndRenderable::SynchronizeForMultiThreading() {} // FUNCTION: SHH 0x10fe93a0
 // Sets the reflection plane whose reflection this renderable shows.
 inline void TRndRenderable::SetReflectionPlane(TRndReflectionPlane* plane) { m_pReflectionPlane = plane; } // FUNCTION: SHH 0x10fe8f20

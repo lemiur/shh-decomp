@@ -46,7 +46,7 @@ INSTANCE_IMPLEMENT(IWaterRipplePoint, IPoint) // FUNCTION: SHH 0x10e3bc30 // FUN
 
 
 
-// Defaults to one drop per second, 10 units wide, rippling 3 times per second.
+// Defaults to one drop per second, each making a ripple that is 10 units wide and lasts a third of a second.
 IWaterRipplePoint::IWaterRipplePoint() // FUNCTION: SHH 0x10e3bcb0
 {
 	m_width = 10.0f;
@@ -221,8 +221,8 @@ void IWaterRippleTrigger::PreCache() // FUNCTION: SHH 0x10e3c5d0
 
 
 
-// Creates the splash effects and the water's collision: a solid box that stops projectiles, and a sensor box
-// that notices characters. Also loads and locks the splat texture.
+// Creates the splash effects and the water's collision: a fixed box that notices shots but lets them fly on,
+// and a sensor box that notices characters. Also loads and locks the splat texture.
 bool IWaterRippleTrigger::Init() // FUNCTION: SHH 0x10e3c730
 {
 	if (!ITrigger::Init())

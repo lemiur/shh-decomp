@@ -49,7 +49,7 @@ TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TIDString& name) // FUNCT
 	if (m_pCapsule)
 		m_index = m_pCapsule->index;
 }
-// Finds the capsule of pCharacter that has the same name as the one in the copied reference.
+// Finds pCharacter's capsule by the copied index, so both characters need the same list of capsules.
 TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy) // FUNCTION: SHH 0x10588970
 {
 	m_pCapsule = Find(pCharacter, pCharacter->pCapsules->m_dList[copy.m_index].pCreatedFrom->m_name);
@@ -380,7 +380,7 @@ bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) /
 	}
 	return false;
 }
-// Ends the protection; a group without hit points is then destroyed. False if unknown or destroyed.
+// Ends the protection. With an event handler, a group at 0 points is destroyed. False if unknown or destroyed.
 bool TCharScript_LocalHealth::UnblockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589c10
 {
 	HPGroup* pGroup = FindGroup(groupName);
@@ -442,7 +442,7 @@ bool TCharScript_LocalHealth::RemoveGroup(const TIDString& pGroupName) // FUNCTI
 
 
 
-// Starts without a bone, effect or mesh, and with a gravity of 1.5 for the chunk.
+// Starts without a bone, effect or mesh. The default chunk gravity of 1.5 is never used.
 TCharScript_Render::TBoneCreator::TBoneCreator() : m_bUseGinFile(false), m_boneId(-1), m_effectID(0), m_randomScale(0.0f), m_meshHandle(-1), m_chunkGravity(1.5f) // FUNCTION: SHH 0x10589df0
 {
 }
@@ -589,7 +589,7 @@ bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a6
 	m_pCurrent->m_dBodyParts.Add(index);
 	return true;
 }
-// Hides a material group and throws its body parts off as chunks, with a partly random direction.
+// Throws a material group's body parts off as chunks, in a partly random direction. Its materials stay visible.
 bool TCharScript_Render::HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID) // FUNCTION: SHH 0x1058a6a0
 {
 	TCharScript_Render::TGroup* pGroup = FindGroup(pGroupName);
@@ -628,12 +628,12 @@ bool TCharScript_Render::EnableMaterialGroup(const TIDString& pGroupName, IChara
 {
 	return SetMaterialGroupState(pGroupName, pCharacter, true);
 }
-// Hides the group's materials and turns off its collision capsules, without throwing off chunks.
+// Meant to hide the group's materials and turn off its capsules, but has no effect. False for an unknown group.
 bool TCharScript_Render::DisableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter) // FUNCTION: SHH 0x1058ad60
 {
 	return SetMaterialGroupState(pGroupName, pCharacter, false);
 }
-// Shows or hides a group's materials and switches its capsules with them; false for an unknown group.
+// Meant to switch a group's materials and capsules on or off, but has no effect. False for an unknown group.
 bool TCharScript_Render::SetMaterialGroupState(const TIDString& pGroupName, ICharacter* pCharacter, bool bActive) // FUNCTION: SHH 0x1058ad80
 {
 	TGroup* pGroup = FindGroup(pGroupName);

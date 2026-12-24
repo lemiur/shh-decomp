@@ -268,7 +268,7 @@ _UI::TUIScreenItem* _UI::ISilentHillUIManager::ConstructCustomScreenItems(TXMLPr
 	if (StrICmp(name, TUITipScreenItem::XML_GetName()) == 0) { TUITipScreenItem* p = new TUITipScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
 	return IUIManager::ConstructCustomScreenItems(f, name, pParent, pScreen, bSerialize);
 }
-// Shows a tip as white text for time seconds, or until it is removed if time is 0 or less.
+// Shows a tip as on-screen text for time seconds, or until it is removed if time is 0 or less.
 void _UI::ISilentHillUIManager::TriggerTip(TIDString tidTip, float time, bool, unsigned char) // FUNCTION: SHH 0x10d54260
 {
 	GetSilentHillUIScript()->TextMessage_Queue(tidTip, TIDStringLiteral("White"), time, 1, 3, false);
@@ -282,7 +282,7 @@ bool _UI::ISilentHillUIManager::UntriggerTip(TIDString tidTip) // FUNCTION: SHH 
 	GetSilentHillUIScript()->TextMessage_Remove(tidTip);
 	return false;
 }
-// Shows a white text message that stays until UntriggerText removes it.
+// Shows a text message that stays until UntriggerText removes it.
 void _UI::ISilentHillUIManager::TriggerText(TIDString tidText) // FUNCTION: SHH 0x10d543d0
 {
 	GetSilentHillUIScript()->TextMessage_Queue(tidText, TIDStringLiteral("White"), -1.0f, 1, 3, false);
@@ -347,7 +347,7 @@ void _UI::ISilentHillUIManager::UntriggerInspectionMesh() // FUNCTION: SHH 0x10d
 		pMesh->Release();
 	}
 }
-// Shows a weapon for close inspection, with the named glow.
+// Shows a weapon for close inspection and hides the part of its model that has the name glowName.
 void _UI::ISilentHillUIManager::TriggerInspectionWeapon(const IWeapon* pWeapon, TIDString& glowName) // FUNCTION: SHH 0x10d54770
 {
 	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
@@ -496,7 +496,7 @@ void _UI::ISilentHillShellManager::RenderSetup(const TGTickParams& params) // FU
 	IUIManager::RenderSetup(params);
 }
 
-// In the main menu: loads the fonts at map start and locks all input streams until the map unloads.
+// In the main menu: loads the fonts at map start and locks the input of characters until the map unloads.
 void _UI::ISilentHillShellManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10d54f70
 {
 	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)

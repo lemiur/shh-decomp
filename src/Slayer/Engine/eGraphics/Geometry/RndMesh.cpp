@@ -24,8 +24,8 @@ TRndMeshStatic::~TRndMeshStatic() // FUNCTION: SHH 0x11049630
 {
 }
 
-// Returns whether this mesh passed the visibility test for the current camera. A mesh without its own
-// visibility data uses the result of its model.
+// Returns whether any view or reflection camera has seen this mesh this frame, not only the current one. A mesh
+// without its own visibility data uses the result of its model.
 bool TRndMeshStatic::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x110496c0
 {
 	if (m_flags & MESH_SEPARATE_VISIBILITY)
@@ -161,7 +161,7 @@ TRndMeshRef::~TRndMeshRef() // FUNCTION: SHH 0x1104a180
 }
 
 
-// Returns whether this reference passed the visibility test for the current camera.
+// Returns whether any view or reflection camera has seen this reference this frame, not only the current one.
 bool TRndMeshRef::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x1104a230
 {
 	TRndSMData mask(0);
@@ -910,8 +910,8 @@ void TRndMeshRef::CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTIO
 
 
 
-
-// Drops the visual hints of this mesh and of all its geometries when the map is unloaded.
+// Deletes the persistent visual hints of this mesh and of all its geometries when the map is unloaded, except
+// those in the global heap.
 void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 {
 	unsigned short iGeom;
@@ -1092,9 +1092,9 @@ void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMat
 
 
 
-
-// Removes the hints of one type from the geometry that uses the given material, or from all geometries if no
-// material is given. The hints of the mesh itself are removed in both cases.
+// Drops all visual hints, whatever their type, from the first geometry that uses the given material, or from
+// all geometries if no material is given, and in both cases from the mesh itself. The type only selects which
+// persistent hints are also deleted; the others are just unlinked.
 void TRndMeshStatic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104d670
 {
 	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
@@ -1283,8 +1283,8 @@ void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMa
 
 
 
-// Removes the hints of one type from the geometry with the given material (or from all geometries), and always
-// from the mesh itself.
+// Drops all visual hints, whatever their type, from the first geometry with the given material (or from all
+// geometries), and always from the mesh itself. The type only selects which persistent hints are also deleted.
 void TRndMeshDynamic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104dbe0
 {
 	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
@@ -1432,8 +1432,8 @@ void TRndMeshRef::MarkForDeletion() // FUNCTION: SHH 0x1104e080
 	TRndDeviceManager::AddDeadRenderable(this);
 }
 
-// Removes the hints of one type from the geometry reference with the given material (or from all of them), and
-// always from the mesh reference itself.
+// Drops all visual hints, whatever their type, from the first geometry reference with the given material (or
+// from all of them), and always from the mesh reference itself.
 void TRndMeshRef::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104e0a0
 {
 	const unsigned int threadIdx = 0;

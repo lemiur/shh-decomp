@@ -211,8 +211,8 @@ TRndImmVtxFormat* TRndImmGeometry::GetVertexFormat(const unsigned int vtxCompone
 }
 
 // Allocates the vertex buffer and, for indexed streams, the index buffer. One-shot streams take a slice of the
-// shared banks, the others get buffers of their own; editable ones also keep a copy in main memory. Returns
-// false when a buffer could not be allocated.
+// shared banks; it returns false when these are full. The others get buffers of their own, and by default a
+// failure to create one aborts instead; editable ones also keep a copy in main memory.
 bool TRndImmStream::Create() // FUNCTION: SHH 0x11166150
 {
 	ASSERTMSG(m_format.m_stride, "Stream has no vertex format!!!");

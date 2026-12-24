@@ -622,7 +622,7 @@ void IFXGroup::UpdateGroupPosition_Chunks() // FUNCTION: SHH 0x107b6900
 		SendEvent(TFXEvent(PEM_FINISH));
 	}
 }
-// Moves the effect along with the object, bone, attachment point or chunks it is attached to.
+// Moves the effect with the object, bone or attachment point it follows. Chunks do not move the effect.
 void IFXGroup::UpdateGroupPosition() // FUNCTION: SHH 0x107b6950 // Attachment dispatch awaits verification with the cached mesh reset on a valid parent.
 {
 	IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
@@ -719,7 +719,7 @@ void IFXGroup::UpdateOffsets() // FUNCTION: SHH 0x107b6a90
 {
 	m_GroupInstance.UpdateOffsets();
 }
-// Returns one part of the effect by its index, or null if the index is out of range.
+// Returns one part of the effect by its index, or null for a bad index or a part that does not exist now.
 TFXInstance* IFXGroup::GetInstance(int nIdx) // FUNCTION: SHH 0x107b6ab0
 {
 	return m_GroupInstance.GetInstance(nIdx);
@@ -739,7 +739,7 @@ void IFXGroup::Scale(float fScale) // FUNCTION: SHH 0x107b6b30
 {
 	m_GroupInstance.Scale(fScale);
 }
-// Makes all particle parts emit from a mesh. The mesh passed in is not used.
+// Gives the particle parts a mesh emitter that has no mesh and sets no positions. pMeshInstance is not used.
 void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0x107b6b60
 {
 	for (int i = 0, iMax = m_GroupInstance.GetInstanceCount(); i < iMax; ++i)
@@ -751,7 +751,7 @@ void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0
 		}
 	}
 }
-// Makes the particles emit from an object's mesh. Not possible if the group has its own emitter meshes.
+// Meant to emit from an object's mesh, but no emitter gets it. The effect can still follow the object.
 void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pMesh, bool bSetAttachmentType) // FUNCTION: SHH 0x107b6be0
 {
 	if (m_nObjectID == GetID())
@@ -840,7 +840,7 @@ void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentNa
 		}
 	}
 }
-// Makes the particles emit from an object's chunks. Returns false if the group has its own emitter meshes.
+// Meant to emit from an object's chunks, but their matrices stay null. Returns false if attached to itself.
 bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // FUNCTION: SHH 0x107b70a0
 {
 	if (m_nObjectID == GetID())

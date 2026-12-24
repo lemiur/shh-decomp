@@ -262,7 +262,7 @@ struct TProfileTexture
 	int nContextSwitch[4];
 	int nPaletteSwitch;
 };
-// Render statistics, kept separately for each kind of object, such as characters, particles or water.
+// Render statistics for each kind of object, such as particles or water. Nothing fills them in; all stay 0.
 struct TProfileSystem
 {
 	int nScenePoly;

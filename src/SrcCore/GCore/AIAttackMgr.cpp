@@ -145,7 +145,7 @@ ICharacter* TAIAttackMgr::GetPreviousEnemy() // FUNCTION: SHH 0x105e64b0
 	return pEnemy;
 }
 
-// Turns a planned block into a real one, and ends it if the enemy is out of block range. True while blocking.
+// Starts a planned block, and ends it when the enemy is too far. True while blocking, unless fully committed.
 bool TAIAttackMgr::UpdateBlock(float fElapsed) // FUNCTION: SHH 0x105e64f0
 {
 	if (m_bPlanningBlock)
@@ -182,7 +182,7 @@ bool TAIAttackMgr::UpdateBlock(float fElapsed) // FUNCTION: SHH 0x105e64f0
 
 	return false;
 }
-// Stops the AI from blocking the move that the enemy is making now.
+// Keeps the AI from blocking this enemy move and normally all later ones. Only ClearBlock() lifts this.
 void TAIAttackMgr::FailBlock() // FUNCTION: SHH 0x105e66b0
 {
 	m_bFailBlock = true;
@@ -1951,7 +1951,7 @@ void TAIAttackMgr::UpdateBranchSequence(float fElapsed) // FUNCTION: SHH 0x105eb
 		}
 	}
 }
-// Returns true while the enemy makes the move that FailBlock() told the AI not to block.
+// Returns true if FailBlock() forbids blocking the enemy's move, normally any move until ClearBlock().
 bool TAIAttackMgr::ShouldFailNextBlock() // FUNCTION: SHH 0x105eb690
 {
 	ICharacter* pEnemy = GetCurrentEnemy();

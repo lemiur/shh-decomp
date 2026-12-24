@@ -18,7 +18,7 @@ INSTANCE_IMPLEMENT(ITriggerLookAt, IBound) // FUNCTION: SHH 0x10e39550 // FUNCTI
 ITriggerLookAt::ITriggerLookAt() : m_fFOV(115.0f), m_fDelayBeforeLook(0.0f), m_fLookDuration(-1.0f), m_bTrackGhosted(false), m_bMustHaveLineOfSight(true), m_nPriority(0), m_pLookAtObject(0), m_pBlurObject(0) // FUNCTION: SHH 0x10e395d0
 {
 }
-// Exposes the view angle, timing, line of sight and target options. "Zone Priority" has no effect.
+// Exposes the view angle, delay, line of sight and targets. The duration and "Zone Priority" have no effect.
 void ITriggerLookAt::Prop_Serialize() // FUNCTION: SHH 0x10e39680
 {
 	Parent::Prop_Serialize();
@@ -157,7 +157,7 @@ INSTANCE_IMPLEMENT(ICharHeadTracker, IEntity) // FUNCTION: SHH 0x10e3a070 // FUN
 ICharHeadTracker::ICharHeadTracker() : m_fFOV(115.0f), m_fLookDuration(-1.0f), m_bMustHaveLineOfSight(true), m_nPriority(0), m_fTrackingDistance(400.0f), m_pTracker(0), m_pTracked(0) // FUNCTION: SHH 0x10e3a0f0
 {
 }
-// Exposes who looks at whom, the view angle, duration and distance. "Zone Priority" has no effect.
+// Exposes who looks at whom, the view angle and distance. The duration and "Zone Priority" have no effect.
 void ICharHeadTracker::Prop_Serialize() // FUNCTION: SHH 0x10e3a190
 {
 	Parent::Prop_Serialize();

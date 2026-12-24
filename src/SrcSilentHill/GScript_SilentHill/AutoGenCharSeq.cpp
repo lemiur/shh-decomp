@@ -1874,9 +1874,9 @@ static scripting::TScriptCharacterSequenceInfo s_AutoGenCharSeqInfo[] =
 
 
 
-
-// Returns the table that lists, for each character script, the names of its animation sequences. ICharacter
-// builds its lists of character names and of sequence names from it. An entry without a name ends the table.
+// Returns the table that lists, for each character script with animation sequences of its own, the names of
+// these sequences. ICharacter builds its lists of character names and of sequence names from it. An entry
+// without a name ends the table.
 scripting::TScriptCharacterSequenceInfo* GetScriptCharacterSequenceInfo() // FUNCTION: SHH 0x10ed9b40
 {
 	return s_AutoGenCharSeqInfo;

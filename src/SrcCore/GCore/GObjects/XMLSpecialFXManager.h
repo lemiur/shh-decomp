@@ -44,7 +44,7 @@ struct TXMLEffectsGroup
 	TArray<TXMLSpecialFX *> m_effects; /* +0x008 */
 	virtual bool IsGlobal() = 0; // vtbl slot 1
 }; // sizeof 0x28
-// The effects that are always on, at most one of each type.
+// The default effects, at most one per type, each overridden while a triggerable effect of its type runs.
 struct TGlobalEffectsList : public TXMLEffectsGroup
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10362220

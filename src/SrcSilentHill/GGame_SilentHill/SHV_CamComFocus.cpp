@@ -58,7 +58,7 @@ void TCamComFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d
 
 
 
-// Reads or writes the focus object and the follow speeds of the three axes.
+// Reads or writes the focus and its follow speeds. A focus object other than the player is not stored.
 void TCamComFocus::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d23e90
 {
 	f.XML_Element("Focus", m_Focus);

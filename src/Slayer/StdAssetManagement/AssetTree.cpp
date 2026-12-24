@@ -268,7 +268,7 @@ bool TAssetTree::QueryTypeExt(const char* pszExt, unsigned int& outResType) cons
 	return false;
 }
 
-// Builds the path of a directory, ending in '/', with strLength spare characters. The caller deletes it.
+// Builds a directory's path, ending in '/' (empty for the root), with strLength spare chars. Caller frees it.
 char* TAssetTree::BuildSubPath(const short index, const unsigned int strLength) const // FUNCTION: SHH 0x10bcfdc0
 {
 

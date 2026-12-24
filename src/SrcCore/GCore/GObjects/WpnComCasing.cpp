@@ -23,7 +23,7 @@
 TWeaponComponentCasing::TWeaponComponentCasing() : m_ejectInstantly(false), m_speedMin(1.0f), m_speedMax(10.0f), m_cylRadius(0.25f), m_cylHeight(1.0f), m_spinMin(0.0f), m_spinMax(2.0f), m_stopTime(25.0f), m_deathTime(60.0f), m_mass(6.5f), m_friction(0.6f), m_angularDamping(0.75f), m_linearDamping(0.75f), m_minVelForSfx(70.0f), m_restitution(0.4f) // FUNCTION: SHH 0x1045b520
 {
 }
-// Precaches the model in the "modelName" attribute; XML_Serialize() reads "ModelName" instead.
+// Precaches the casing model named by the "ModelName" attribute; case does not matter in attribute names.
 void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b690
 {
 	TString modelName;

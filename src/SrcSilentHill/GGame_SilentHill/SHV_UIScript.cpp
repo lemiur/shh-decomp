@@ -486,12 +486,12 @@ void _UI::TUISilentHillScriptInterface::PopupMessage_ForceRender() // FUNCTION: 
 {
 	CALL_UI_SCRIPT(_UI::TUIPopupMessageScript, "PopupMessageScript", ForceRender())
 }
-// Marks the dialogue choice display as in use. The answers appear with DialogueTree_ActivateResponseList.
+// Marks the dialogue choices as in use; nothing reads this. DialogueTree_ActivateResponseList shows them.
 void _UI::TUISilentHillScriptInterface::DialogueTree_Activate() // FUNCTION: SHH 0x10dd1a10
 {
 	CALL_UI_SCRIPT(_UI::TUIDialogueTreeScript, "DialogueTreeScript", Activate())
 }
-// Marks the dialogue choice display as no longer in use.
+// Marks the dialogue choices as no longer in use, but nothing reads the mark.
 void _UI::TUISilentHillScriptInterface::DialogueTree_Deactivate() // FUNCTION: SHH 0x10dd1ab0
 {
 	CALL_UI_SCRIPT(_UI::TUIDialogueTreeScript, "DialogueTreeScript", Deactivate())
@@ -613,7 +613,7 @@ void _UI::TUISilentHillScriptInterface::Subtitle_ForceRender() // FUNCTION: SHH 
 {
 	CALL_UI_SCRIPT(_UI::TUISubtitleScript, "SubtitleScript", ForceRender())
 }
-// Returns true while a subtitle is on screen.
+// Returns true while a subtitle is current, even if an open weapon or inventory wheel hides it for now.
 bool _UI::TUISilentHillScriptInterface::Subtitle_IsActive() // FUNCTION: SHH 0x10dd27d0
 {
 	_UI::TUISubtitleScript* pScript = rtti_cast<_UI::TUISubtitleScript>(GetScript(TIDStringLiteral("SubtitleScript")));

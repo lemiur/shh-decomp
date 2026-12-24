@@ -275,8 +275,8 @@ public:
 
 
 
-
-// Makes the texture colour target 0, together with its bound depth buffer when bUseBoundDepth is set.
+// Makes the texture colour target 0, with its depth buffer if bUseBoundDepth is set. A depth texture is only
+// used as depth.
 inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // FUNCTION: SHH 0x11076410
 {
 	Clear();

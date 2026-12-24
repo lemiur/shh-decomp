@@ -680,7 +680,7 @@ void TRndDecalAgent::OnMapUnload() // FUNCTION: SHH 0x11103370
 {
 	ClearDecals();
 }
-// Interpolates the clipped vertices over the triangle and fades those whose normal is near the angle limit.
+// Interpolates the clipped vertices; fades those whose normal is near the limit angle to the decal origin.
 void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFace& face, WorkFace::Vertex* vertices, const int vertexCount) // FUNCTION: SHH 0x11103380
 {
 

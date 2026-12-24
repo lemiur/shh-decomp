@@ -3,8 +3,8 @@
 
 
 
-// Alex's pose while he investigates a workbench, held in a loop. The player picks focus points with the right
-// stick.
+// Alex's pose while he investigates a workbench, held in a loop. Sets the right stick to pick the focus points,
+// but the stick only does that in a puzzle that reads it.
 short sq_idx_Alex_Investigation_Enter_WorkBench;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, "Alex_Investigation_Enter_WorkBench", sq_idx_Alex_Investigation_Enter_WorkBench) // FUNCTION: SHH 0x108f66e0
 
@@ -223,8 +223,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_CoffinPuzzle)
 
 
 
-
-// Alex's pose in front of a bookshelf, held in a loop. The right stick picks the focus points.
+// Alex's pose in front of a bookshelf, held in a loop. Sets the right stick to pick the focus points, but the
+// stick only does that in a puzzle that reads it.
 short sq_idx_Alex_Investigation_Enter_Bookshelf;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, "Alex_Investigation_Enter_Bookshelf", sq_idx_Alex_Investigation_Enter_Bookshelf) // FUNCTION: SHH 0x108f7590
 

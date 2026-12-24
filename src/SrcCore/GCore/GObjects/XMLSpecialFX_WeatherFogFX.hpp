@@ -34,7 +34,7 @@ inline TXMLSpecialFX* TWeatherFogFX::CreateCopy() // FUNCTION: SHH 0x103680c0
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-// Transfers all fog settings: movement, wind, density by distance and height, texture scale and color.
+// Transfers the fog settings: movement, wind, density by distance and height, texture scale, blur and color.
 template <class T>
 inline void TWeatherFogFX::Serialize(T& f)
 {

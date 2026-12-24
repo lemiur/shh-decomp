@@ -609,8 +609,8 @@ void _UI::TUIControllerMovementTimer::InterpolateValue(float percentage) // FUNC
 
 
 
-
-// Scales a text or texture item over time, with separate values for width and height.
+// Scales a text or heavy texture item over time, with separate values for width and height. Plain texture items
+// cannot be scaled.
 _UI::TUIControllerScaleTimer::TUIControllerScaleTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eb2a0
 	: TUIControllerInterpolationTimer(pParent, pScreen), globalStartScale(0.0f), globalEndScale(0.0f), m_startScaleX(1.0f), m_startScaleY(1.0f), m_endScaleX(1.0f), m_endScaleY(1.0f), m_bSetStartScaleWhenStarted(false), m_bSetEndScaleWhenFinished(false)
 {
@@ -735,8 +735,8 @@ void _UI::TUIControllerScaleTimer::OnTimerFinished() // FUNCTION: SHH 0x107eb810
 
 
 
-
-// Turns a screen item over time. Makes one full turn, from 0 to 360 degrees, unless set otherwise.
+// Turns a heavy texture item over time. It has no effect on other items. Makes one full turn, from 0 to 360
+// degrees, unless set otherwise.
 _UI::TUIControllerRotationTimer::TUIControllerRotationTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eb8f0
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_startRotation(0), m_endRotation(360)
 {
@@ -824,8 +824,8 @@ void _UI::TUIControllerLerpTimer::InterpolateValue(float percentage) // FUNCTION
 
 
 
-
-// Changes the color of a texture item over time. The item gets its own color back at the end by default.
+// Changes the color of a heavy texture item over time. The item gets its own color back at the end by default.
+// Plain texture items have no color.
 _UI::TUIControllerColorTimer::TUIControllerColorTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ebd60
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_bSetColorWhenFinished(false)
 {
@@ -956,7 +956,7 @@ void _UI::TUIControllerAlphaChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 
 
-// Sets the width and height scale of a text or texture item at once when triggered.
+// Sets the width and height scale of a text or heavy texture item at once when triggered.
 _UI::TUIControllerScaleChanger::TUIControllerScaleChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ec270
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_heightScale(1.0f), m_widthScale(1.0f)
 {
@@ -1559,7 +1559,7 @@ void _UI::TUIControllerStartingLineChanger::GetOptions(TOptionsList& aOptionsLis
 	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddInteger("ChangeAmount", m_startingLineDiff, -2147483646, 2147483647, 0);
 }
-// Scrolls the text. Going past the end jumps to the last line, so only that line is left in view.
+// Scrolls the text. Jumps to the last line if less than a full view would remain, even when scrolling up.
 void _UI::TUIControllerStartingLineChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107edf90
 {
 	TUIController::Trigger(pCaller);
@@ -1729,7 +1729,7 @@ void _UI::TUIControllerMeshSwitcher::Init() // FUNCTION: SHH 0x107ee800
 
 
 }
-// Triggers the children, then shows the new model if the target is a mesh item.
+// Triggers the children, then shows the new model in a mesh item, unless the old one outlives the level.
 void _UI::TUIControllerMeshSwitcher::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ee870
 {
 	TUIController::Trigger(pCaller);
@@ -1742,12 +1742,12 @@ void _UI::TUIControllerMeshSwitcher::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 
 
-// Gives a texture item another color when triggered.
+// Gives a heavy texture item another color when triggered. Plain texture items have no color.
 _UI::TUIControllerTextureColorSwitcher::TUIControllerTextureColorSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee8c0
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
 }
-// Reads or writes the red, green, blue and alpha of the new color.
+// Reads or writes the new color. Its alpha has no effect, because the item is drawn with its own alpha.
 void _UI::TUIControllerTextureColorSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee8f0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
@@ -1882,7 +1882,7 @@ _UI::TUIControllerMapLaunchTrigger::TUIControllerMapLaunchTrigger(_UI::TUIContro
 	: TUIController(pParent, pScreen), m_bClearCheckPoint(false), m_bRelaunchCurrentMap(false)
 {
 }
-// Reads or writes the map name, and whether to restart the current map and forget the checkpoint.
+// Reads or writes the map name, and whether to restart the current map and to clear the spawn index.
 void _UI::TUIControllerMapLaunchTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eeea0
 {
 	TUIController::XML_Serialize(f);

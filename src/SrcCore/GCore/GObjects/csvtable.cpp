@@ -13,7 +13,7 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-// Sets up a text reader for lines of values separated by commas, in which empty values count as well.
+// Sets up a text reader for lines of comma-separated values. An empty value counts, but not at a line's end.
 void TCSVTable::GetReaderParams(TTextReaderParams& output) // FUNCTION: SHH 0x10700430
 {
 	output.strSeparators = ",";

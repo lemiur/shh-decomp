@@ -215,8 +215,8 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleSucceed_GR, char_script_Alex) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleSucceed_GR)
 
-// First half of the struggle in Asphyxia's grip. Counts presses of the prompted button and goes on to the
-// second half.
+// First half of the struggle in Asphyxia's grip; the second half follows. It counts presses of the prompted
+// button, but the count is cleared when Asphyxia goes on to its own second half.
 short sq_idx_GR_Asph_Grapple;
 SCRIPT_SEQUENCE(seq_GR_Asph_Grapple, char_script_Alex, "GR_Asph_Grapple", sq_idx_GR_Asph_Grapple) // FUNCTION: SHH 0x108f3950
 
@@ -243,8 +243,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Grapple, char_script_Alex) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_Grapple)
 
-// Second half of the Asphyxia struggle, without gravity. More than 7 presses over both halves win; fewer mean
-// death.
+// Second half of the Asphyxia struggle, without gravity. More than 7 presses in this half win; fewer mean
+// death. The presses of the first half do not count, as Asphyxia's sequence has cleared the shared counter.
 short sq_idx_GR_Asph_GrappleP2;
 SCRIPT_SEQUENCE(seq_GR_Asph_GrappleP2, char_script_Alex, "GR_Asph_GrappleP2", sq_idx_GR_Asph_GrappleP2) // FUNCTION: SHH 0x108f3c30
 

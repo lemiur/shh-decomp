@@ -128,7 +128,7 @@ void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 	}
 	s_pFileOut = &fileHandle;
 }
-// Writes the level's memory use per category as one row of a CSV file. Works only once per run.
+// Writes memory use by category to the start of a CSV file, without line breaks. Once per run.
 void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
 {
 	static bool alreadyLogged = false;
@@ -335,9 +335,9 @@ TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 }
 
 
-// Adds a frame time in seconds. About every 0.2 seconds it records a sample with the average frame rate, the
-// number of characters, the timer averages, and the polygon, geometry and light counts. The camera matrix goes
-// to the camera log at the same time.
+// Adds a frame time in seconds. About every 0.2 seconds it records the average frame rate, the number of active
+// characters, the timer averages, and the polygon, geometry and shadow map counts. The camera matrix goes to
+// the camera log at the same time.
 void TPerformanceTracker::Frame(float elapsed) // FUNCTION: SHH 0x101ee7f0
 {
 
@@ -890,8 +890,8 @@ void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // 
 
 
 // Initializes the level properties, the dialogue database and then every object of the loaded level, with the
-// characters last. An object that fails to initialize is disabled and deleted. Also builds the table that finds
-// a sector by its index.
+// characters last. An object that fails to initialize is disabled, and only deleted if its m_canDeleteIfStatic
+// is set. Also builds the table that finds a sector by its index.
 void TGameMapManager::ManageMap_Initialize(const TFileName& mapName) // FUNCTION: SHH 0x101f0ed0
 {
 	m_dSectorInfo.Clear();
@@ -1156,8 +1156,8 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
-// Turns physics off and deletes the level properties when a map is unloaded. Also clears the map name, unless a
-// relaunch is pending. Does nothing without a valid map.
+// Turns physics off and deletes the level properties when the game shuts down. Also clears the map name, unless
+// a relaunch is pending. Does nothing without a valid map. m_isValid stays true.
 void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
 {
 	if (!m_isValid)
@@ -1259,7 +1259,7 @@ bool TGameMapManager::Queue_MainMenu() // FUNCTION: SHH 0x101f2030 // Verify the
 	return true;
 }
 
-// Carries out a queued map change or return to the main menu, after writing the enabled debug logs.
+// Carries out a queued map change or return to the main menu. The latter needs rebootBetweenLevels.
 void TGameMapManager::Frame_Finalize(TGame* pGame) // FUNCTION: SHH 0x101f2060
 {
 	static bool firstRun = true;
@@ -1748,9 +1748,9 @@ void TGameMapManager::PreCacheLevelSpecialCases(TString mapName) // FUNCTION: SH
 
 
 
-// Preloads what every level needs: global sounds, the player character and his camera, footsteps, weather, and
-// the effects named in the surface, projectile and decal files. Does nothing in pack mode or with preloading
-// turned off.
+// Preloads what every level needs: global sounds, the player character and his camera, footsteps, and the
+// effects named in the surface, projectile and decal files. Does nothing in pack mode or with preloading turned
+// off.
 void TGameMapManager::PreCacheGlobalSpecialCases() // FUNCTION: SHH 0x101f3150
 {
 	if (IStandard->base.pIF->pRes->IsPackMode())

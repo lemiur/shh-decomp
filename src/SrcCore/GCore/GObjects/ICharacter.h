@@ -1298,8 +1298,8 @@ public:
 
 
 
-
-	// Returns the animation preview that cinematic events use to play animations on this character.
+	// Returns the character's animation preview, which only the editor plays. In the game, cinematic events
+	// merely rewind it and play their animations as sequences of the character's script.
 	virtual TAnimPreview* GetAnimPreview() { return &m_animPreview; } // FUNCTION: SHH 0x1053a4d0
 	void Event_ScriptFrame(int frame); // icharacter.cpp:3759
 

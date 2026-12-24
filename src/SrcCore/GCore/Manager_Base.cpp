@@ -93,7 +93,7 @@ void TStandardPersistent::AddAndInit() // FUNCTION: SHH 0x1023cc90
 		pCharacter->m_bIsPlayer = true;
 	}
 }
-// Precaches what the camera manager and the player's script need for the level.
+// Precaches what the player's script needs for the level. The camera manager is asked, too, but needs nothing.
 void TStandardPersistent::PreCacheLevelSpecific() // FUNCTION: SHH 0x1023cd90
 {
 	if (m_pCameraManager)

@@ -22,7 +22,7 @@ IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
 	m_timerGroup = TIMERCAT_RENDERING;
 	managerFlags |= MANAGERFLAG_UNK80;
 }
-// Exposes the colour, intensity and falloff, and the object, attachment point and offset to follow.
+// Exposes the colour, intensity and falloff (omni lights ignore it), and the object and place to follow.
 void IDynamicLight::Prop_Serialize() // FUNCTION: SHH 0x10295340
 {
 	IObject::Prop_Serialize();

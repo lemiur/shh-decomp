@@ -300,7 +300,7 @@ TRndPlaybackInterface* TRndPlaybackInterface::LoadMovie(const char* pMovieFilena
 }
 
 // Creates a movie from a file that is already in memory. The movie doesn't copy the memory, so it must stay
-// valid until the movie is freed.
+// valid until the synchronisation after Free, which is when the movie is really closed.
 TRndPlaybackInterface* TRndPlaybackInterface::LoadMovieFromMemoryFile(const void* pMemoryFile, bool bLoadFullScreenMovie, bool bPlayBehindUI) // FUNCTION: SHH 0x1117aeb0
 {
 	TRndMoviePlayer* pMoviePlayer = CreateMovieInterfacePrivate(bLoadFullScreenMovie, bPlayBehindUI);

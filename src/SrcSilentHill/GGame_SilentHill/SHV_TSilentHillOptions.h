@@ -2,7 +2,7 @@
 #define SHV_TSILENTHILLOPTIONS_H
 
 #include "StdString.h"
-// Silent Hill settings that can be changed from the console, mostly debug drawing and aiming speeds.
+// Silent Hill debug settings for the console. Only the spline and vermin drawing settings are ever read.
 struct TSilentHillOptions
 {
 	bool m_RenderAHO;

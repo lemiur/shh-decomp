@@ -109,8 +109,8 @@ void IFleeToRegion::Prop_Serialize() // FUNCTION: SHH 0x106c4700
 
 
 
-
-// Checks the region like any other hint, but always with standard strictness.
+// Checks the region like any other hint. The strictness makes no difference, because the check of the base
+// class ignores it.
 bool IFleeToRegion::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106c4720
 {
 	if (!Parent::IsTacticallyValid(pAI, pRequest, pResponse, TACTICS_Standard))

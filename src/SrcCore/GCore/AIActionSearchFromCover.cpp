@@ -178,7 +178,7 @@ void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-// Stops the head tracking and lets the sight sensor use cached visibility results again.
+// Lets the sight sensor use cached visibility again, and clears the head tracking flag that nothing reads.
 void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680020
 {
 	Parent::DeactivateAction(pAI);

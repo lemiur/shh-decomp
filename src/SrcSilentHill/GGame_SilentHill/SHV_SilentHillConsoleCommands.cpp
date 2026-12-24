@@ -58,7 +58,7 @@ bool TConsoleCommandEmo::Execute(const TArray<TString>& args) // FUNCTION: SHH 0
 	return true;
 
 }
-// Puts every dialogue tree in the level back to its first topic, with all of its answers available.
+// Makes all answers in every dialogue tree available again. Selects the first topic if it was not used up.
 bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6650
 {
 	TArray<IObject*> dList;

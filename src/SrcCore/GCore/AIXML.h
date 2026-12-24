@@ -327,8 +327,8 @@ struct TAIXMLStimulusType : public TXMLCustomFieldContainer
 
 
 
-
-// XML list of every stimulus type.
+// The stimulus types in one XML file. The AI database reads all files of its stimuli folder; the first entry of
+// a type wins.
 struct TAIXMLStimulusList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -522,8 +522,8 @@ struct TAIXMLActionSet
 
 
 
-
-// XML list of every action set.
+// The action sets in one XML file. The AI database reads all files of its actionsets folder; the first set of a
+// name wins.
 struct TAIXMLActionSetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -624,8 +624,8 @@ struct TAIXMLGoalSet
 
 
 
-
-// XML list of every goal set.
+// The goal sets in one XML file. The AI database reads all files of its goalsets folder; the first set of a
+// name wins.
 struct TAIXMLGoalSetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -663,7 +663,7 @@ struct TAIXMLAction : public TXMLCustomFieldContainer
 		  fActionProbability(1.0f), fUpdateRate(0.0f), bHeadTrackTarget(false), bFaceTarget(false), bRequired(false)
 	{
 	}
-	// Reads or writes the action: type, class, cost, probability, and awareness and aggression limits.
+	// Reads or writes type, class, cost, probability, aggression limits, and the awareness the action brings.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10663fd0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
@@ -708,8 +708,8 @@ struct TAIXMLAction : public TXMLCustomFieldContainer
 
 
 
-
-// XML list of every AI action.
+// The AI actions in one XML file. The AI database reads all files of its actions folder; the first entry of a
+// type wins.
 struct TAIXMLActionList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -841,8 +841,8 @@ struct TAIXMLGoal : public TXMLCustomFieldContainer
 
 
 
-
-// XML list of every AI goal.
+// The AI goals in one XML file. The AI database reads all files of its goals folder; the first entry of a type
+// wins.
 struct TAIXMLGoalList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -944,8 +944,8 @@ struct TAIXMLSensor : public TXMLCustomFieldContainer
 
 
 
-
-// XML list of every AI sensor.
+// The AI sensors in one XML file. The AI database reads all files of its sensors folder; the first entry of a
+// type wins.
 struct TAIXMLSensorList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -1047,8 +1047,8 @@ struct TAIXMLActivitySet
 
 
 
-
-// XML list of every activity set.
+// The activity sets in one XML file. The AI database reads all files of its activitysets folder; the first set
+// of a name wins.
 struct TAIXMLActivitySetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -1116,8 +1116,8 @@ struct TAIXMLActivity : public TXMLCustomFieldContainer
 
 
 
-
-// XML list of every AI activity.
+// The AI activities in one XML file. The AI database reads all files of its activities folder; the first entry
+// of a type wins.
 struct TAIXMLActivityList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)

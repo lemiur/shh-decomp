@@ -413,7 +413,7 @@ TProperty* TPropertySystem::Prop_AddBool(const char* pFieldName, bool& field, un
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-// Adds a list of true/false values, limited to nMaxItems entries.
+// Adds a list of true/false values. nMaxItems must not be 0; a longer list is neither cut nor refused.
 TProperty* TPropertySystem::Prop_AddBoolList(const char* pFieldName, TArray<bool>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e0bd0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -423,7 +423,7 @@ TProperty* TPropertySystem::Prop_AddBoolList(const char* pFieldName, TArray<bool
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-// Adds an integer property. Values outside min and max are clamped with a warning.
+// Adds an integer property. SetString() clamps to the range from min to max; loading a file does not.
 TProperty* TPropertySystem::Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max) // FUNCTION: SHH 0x100e0d50
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -434,7 +434,7 @@ TProperty* TPropertySystem::Prop_AddInt(const char* pFieldName, int& field, unsi
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-// Adds a list of integers, each of them limited to the range from min to max.
+// Adds a list of integers. SetString() clamps an item to the range from min to max; loading does not.
 TProperty* TPropertySystem::Prop_AddIntList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags, int min, int max) // FUNCTION: SHH 0x100e0ed0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -456,7 +456,7 @@ TProperty* TPropertySystem::Prop_AddShrtInt(const char* pFieldName, short& field
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-// Adds a list of 16-bit integers, each of them limited to the range from min to max.
+// Adds a list of 16-bit integers. SetString() clamps an item to the range; loading a file does not.
 TProperty* TPropertySystem::Prop_AddShrtIntList(const char* pFieldName, TArray<short>& field, short nMaxItems, unsigned short flags, short min, short max) // FUNCTION: SHH 0x100e11e0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -478,7 +478,7 @@ TProperty* TPropertySystem::Prop_AddFlt(const char* pFieldName, float& field, un
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-// Adds a list of floating point values, each of them limited to the range from min to max.
+// Adds a list of floating point values. SetString() clamps an item to the range; loading does not.
 TProperty* TPropertySystem::Prop_AddFltList(const char* pFieldName, TArray<float>& field, short nMaxItems, unsigned short flags, float min, float max) // FUNCTION: SHH 0x100e1500
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -660,7 +660,7 @@ TProperty* TPropertySystem::Prop_AddDrpStr(const char* pFieldName, TString& fiel
 
 }
 
-// Adds a drop list for a string field. A string that is not in the list is replaced by the first entry.
+// Adds a drop list for a string. Loading keeps an unknown string, but SetString() crashes on one.
 TProperty* TPropertySystem::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList) // FUNCTION: SHH 0x100e2f60 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));

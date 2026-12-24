@@ -305,7 +305,7 @@ void* TNavMesh::Resource_Load(TArchive& archive, int archiveLength, const TFileN
 
 
 
-// Does nothing; Resource_Load() leaves the nav mesh ready.
+// Does nothing. After Resource_Load(), the caller still has to run CacheBounds() and LinkNavAreas().
 void TNavMesh::Resource_Init(void* pData) // FUNCTION: SHH 0x108a7560
 {
 	TNavMesh* pNavMesh = GetInstance(); // NOTE: Resource initialization only reads the singleton in retail.

@@ -655,31 +655,31 @@ void scripting::TScriptCharacter::IMS_StopAllFX() // FUNCTION: SHH 0x105c6b50
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllFX();
 }
 
-// Removes the chunks that belong to the current state of the interactive mesh in use.
+// Has no effect: it should remove the chunks of the current state, but the mesh never records its chunks.
 void scripting::TScriptCharacter::IMS_StopStateChunks() // FUNCTION: SHH 0x105c6b90
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateChunks();
 }
 
-// Removes the chunks that belong to the attachment of the interactive mesh in use.
+// Has no effect: it should remove the chunks of the attachment, but the mesh never records its chunks.
 void scripting::TScriptCharacter::IMS_StopAttachmentChunks() // FUNCTION: SHH 0x105c6bd0
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentChunks();
 }
 
-// Removes the chunks that belong to the linked meshes of the interactive mesh in use.
+// Has no effect: it should remove the chunks of the linked meshes, but the mesh never records its chunks.
 void scripting::TScriptCharacter::IMS_StopLinkedMeshChunks() // FUNCTION: SHH 0x105c6c10
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshChunks();
 }
 
-// Removes the chunks that the interactive mesh in use made for a change of state.
+// Has no effect: it should remove the chunks of a change of state, but the mesh never records its chunks.
 void scripting::TScriptCharacter::IMS_StopChangeStateChunks() // FUNCTION: SHH 0x105c6c50
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateChunks();
 }
 
-// Removes all chunks of the interactive mesh in use.
+// Has no effect: it should remove all chunks of the mesh in use, but the mesh never records its chunks.
 void scripting::TScriptCharacter::IMS_StopAllChunks() // FUNCTION: SHH 0x105c6c90
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllChunks();

@@ -78,8 +78,8 @@ void TRndMaterial_NormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextu
 
 
 // Binds the diffuse, specular and normal maps and their settings for the color pass, or sets up a depth or
-// shadow map pass. A specular power below 1 is raised to 1. Unless the specular map is a plain color, its blue
-// channel is used as self-illumination.
+// shadow map pass. A specular power below 1 is raised to 1. Unless the specular map is flagged as color only,
+// its red channel is the specular strength and its blue one self-illumination.
 void TRndMaterial_NormalMap::Enable() // FUNCTION: SHH 0x110bb0a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -154,7 +154,7 @@ inline void TRndMaterial_NormalMap::ProcessVisualHints(TRndRenderable* pRenderab
 }
 
 // Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
-// Draws nothing in depth-only passes while the wireframe debug mode is on.
+// The wireframe debug mode leaves it out of the depth pre-pass, but not out of the shadow maps.
 void TRndMaterial_NormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110bb480
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

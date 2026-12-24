@@ -48,7 +48,7 @@ void TCinEventTree::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 
 }
 
 
-// Lets each event finish its setup once the level is loaded.
+// Meant to let each event finish its setup in the level. Has no effect, as no event type has such a step.
 void TCinEventTree::InitInLevel(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x107429a0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -191,7 +191,7 @@ void TCinEventManager::Init() // FUNCTION: SHH 0x10742e10
 
 
 
-// Finishes the setup of the events once the level is loaded.
+// Meant to finish the setup of the events in the level. Has no effect, as no event type has such a step.
 void TCinEventManager::InitInLevel() // FUNCTION: SHH 0x10742e30
 { m_pEventTree->InitInLevel(m_pParent); }
 

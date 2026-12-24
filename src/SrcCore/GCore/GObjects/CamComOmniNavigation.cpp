@@ -740,7 +740,7 @@ void TCamComOmniNavigation::CalcHeadFocusOffset(bool bForceUseCylinder) // FUNCT
 
 
 
-// Returns the point on the player that the camera should look at, without any smoothing.
+// Returns the point on the player to look at: the drawn position, raised by the smoothed focus height.
 TVector TCamComOmniNavigation::GetAbsolutePlayerFocus() // FUNCTION: SHH 0x1082b100
 {
 	TVector position = playerMat.rl;
@@ -749,7 +749,7 @@ TVector TCamComOmniNavigation::GetAbsolutePlayerFocus() // FUNCTION: SHH 0x1082b
 }
 
 
-// Changes the field of view at once instead of blending to it.
+// Sets the "fov" console variable at once, not blended. The renderer's field of view is separate.
 void TCamComOmniNavigation::SetFOV(float rFOV) // FUNCTION: SHH 0x1082b1a0 // Verify the dynamic FOV and desired FOV stores.
 {
 	IStandard->base.pIF->pDynamicParams->fov = rFOV;
@@ -758,7 +758,7 @@ void TCamComOmniNavigation::SetFOV(float rFOV) // FUNCTION: SHH 0x1082b1a0 // Ve
 
 
 
-// Blends the field of view toward the wanted one.
+// Blends the "fov" console variable toward desiredFOV. The renderer's field of view is separate.
 void TCamComOmniNavigation::AdjustFOV() // FUNCTION: SHH 0x1082b1e0
 {
 
@@ -781,8 +781,8 @@ void TCamComOmniNavigation::DumpDebug(unsigned int stage, float v) // FUNCTION: 
 
 
 
-// Updates the enemies that the camera tracks, and takes the focus shift, the distance and the field of view
-// from them. The more spread out they are, the wider the view gets, by up to 30 degrees.
+// Updates the enemies that the camera tracks, and takes the focus shift and the distance from them. The wanted
+// field of view also grows with their spread, by up to 30 degrees, but the renderer doesn't use it.
 void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 {
 	ICharacter* pPlayer = GetCharTarget();
@@ -2048,8 +2048,8 @@ void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBo
 
 
 
-// Returns how far to shift the focus sideways so that the player and all tracked characters are centered in the
-// view.
+// Returns the shift from focus to a point that centers the player and all tracked characters from left to
+// right. The point is as far away and as high as the sphere around them, so the shift is not only sideways.
 TVector TEnemyArray::GetFocusOffset(const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10832750
 {
 	float minAngle = 0.0f;

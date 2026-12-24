@@ -43,7 +43,7 @@ StdAudio::SA_ERROR StdAudioPoolCheck() // FUNCTION: SHH 0x10c35470
 	}
 	return SA_ERROR_OK;
 }
-// Allocates memory from the selected pool. Returns null if size is 0, no pool is selected or the pool is full.
+// Allocates from the selected pool. Returns null if size is 0 or none is selected; a full pool aborts the game.
 void* StdAudioPoolMalloc(unsigned int size) // FUNCTION: SHH 0x10c354d0
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)
@@ -78,9 +78,9 @@ void StdAudioPoolFree(void* ptr) // FUNCTION: SHH 0x10c35520
 	s_pCurrentPool->FreeFromPool(static_cast<StdAudioPoolBlock*>(ptr) - 1);
 }
 
-
-// Copies a block into a new one of another size in the selected pool. Returns null, and keeps the old block, if
-// that fails. By mistake the old block is not freed: the address passed on for that is wrong.
+// Copies a block into a new one of another size in the selected pool. Returns null if ptr or size is 0 or no
+// pool is selected. After a copy the old block stays allocated: the decoders' pools can't free single blocks,
+// and the address passed on for that is wrong too.
 void* StdAudioPoolRealloc(void* ptr, unsigned int size) // FUNCTION: SHH 0x10c35550
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)

@@ -270,7 +270,7 @@ bool TAITrigger_HintList::Execute(TAI* pAI) // FUNCTION: SHH 0x106298c0
 
 	return true;
 }
-// Exposes the name of the script function to call.
+// Exposes a script function name. Nothing reads the name, so the function is never called.
 void TAITrigger_Script::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1062a250
 {
 	pScriptDef->Prop_AddStr("Function Name", m_functionName, 0)->SetHelpText("The script function to be called when event is fired.");

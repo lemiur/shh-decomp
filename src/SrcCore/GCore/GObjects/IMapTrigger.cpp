@@ -32,7 +32,7 @@ bool IMapTrigger::s_mapWasFailed;
 
 
 INSTANCE_IMPLEMENT(IMapTrigger, IEntity) // FUNCTION: SHH 0x104d9820 // FUNCTION: SHH 0x104d9830 // FUNCTION: SHH 0x104d9840 // FUNCTION: SHH 0x104d9850 // FUNCTION: SHH 0x104d9860
-// Starts with a one second fade, no target spawn point and the inventory not saved.
+// Starts with a one second fade, no target spawn point and the unused inventory option off.
 IMapTrigger::IMapTrigger() // FUNCTION: SHH 0x104d98a0
 {
 	m_fFadeTime = 1.0f;
@@ -47,7 +47,7 @@ IMapTrigger::IMapTrigger() // FUNCTION: SHH 0x104d98a0
 
 
 }
-// Creates a map change with the given fade time, target map and spawn index. The inventory is not saved.
+// Starts with the given fade time, target map and spawn index. With mustComplete set, Trigger() does nothing.
 IMapTrigger::IMapTrigger(float fadeTime, bool mustComplete, int spawnIndex, TString mapName) // FUNCTION: SHH 0x104d9960
 {
 	m_fFadeTime = fadeTime;
@@ -88,7 +88,7 @@ bool IMapTrigger::Init() // FUNCTION: SHH 0x104d9ad0
 
 	return true;
 }
-// Exposes the trigger's fade time, target map, spawn index, objectives requirement and inventory option.
+// Exposes the fade time, target map, spawn index, objectives requirement and an unused inventory option.
 void IMapTrigger::Prop_Serialize() // FUNCTION: SHH 0x104d9b00
 {
 	Parent::Prop_Serialize();

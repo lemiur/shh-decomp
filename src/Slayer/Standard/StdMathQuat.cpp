@@ -1358,7 +1358,7 @@ void MMatrixFromRotTransMultiply(TMatrix4& out, const TQuat& q, const TVector& r
 	Matrix4Mul(&out, &tmp, &in);
 }
 
-// Meant to scale the angle of q, but unless scale is 1 the result is wrong: x, y, z use 1 - cos, not sin.
+// Meant to scale the angle of q, but only a scale of 0 or 1 works: x, y and z use 1 - cos instead of sin.
 void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x10086b90
 {
 	if (scale == 1.0f)

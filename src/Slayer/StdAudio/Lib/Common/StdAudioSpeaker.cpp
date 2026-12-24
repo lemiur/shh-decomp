@@ -319,7 +319,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Attach() // FUNCTION: SHH 0x10c5df
 	m_bIsAttached = true;
 	return SA_ERROR_OK;
 }
-// Stops the speaker, runs one last heartbeat and marks it as detached.
+// Queues a stop event for later, runs one last heartbeat and marks the speaker as detached.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Detach() // FUNCTION: SHH 0x10c5dfa0
 {
 	if (!m_bIsAttached)

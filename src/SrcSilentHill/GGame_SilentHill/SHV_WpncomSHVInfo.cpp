@@ -140,7 +140,7 @@ bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actio
 	}
 	return Parent::BeginAction(actionToFulfill, actionData);
 }
-// Makes the player look at a dropped item, or undoes a head-tracking or inspection request.
+// Undoes a head-tracking or inspection request. Would also track a dropped item, but no drop is sent.
 bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10ee7210
 {
 	switch (actionToFinish)
@@ -239,7 +239,7 @@ void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	Parent::XML_Serialize(f);
 	f.XML_ChildValueList("ReloadWeaponName", m_dReloadWeaponNames);
 }
-// When a character touches the ammo, fills the clip and the reserve of every matching gun they carry.
+// When a character touches the ammo, reloads every matching gun they carry once and fills its reserve.
 void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10ee76b0
 {
 	Parent::Event_Bump(params, output);

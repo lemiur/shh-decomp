@@ -403,7 +403,7 @@ inline void TRndDriver::SetViewport(const int x, const int y, const int width, c
 	TRndPlatformDriver::m_currentViewport.Height = height;
 	gpD3DDevice->SetViewport(&TRndPlatformDriver::m_currentViewport);
 }
-// Sets the rectangle outside which pixels are cut off, given as a position and a size.
+// Sets the scissor rectangle by position and size. The scissor test is never switched on, so nothing is cut.
 inline void TRndDriver::SetScissor(const int x, const int y, const int width, const int height)
 {
 	TRndPlatformDriver::m_currentScissor.left = x;
@@ -450,7 +450,7 @@ inline void TRndDriver::DrawIndexedPrimitive(unsigned int primType, int baseVert
 }
 
 #include "../../../../Standard/StdColor.h"
-// Clears the bound buffers named in clearFlags: bits 0 to 3 colour targets, 0x10 depth, 0x20 stencil.
+// Clears the bound buffers in clearFlags: 0x10 depth, 0x20 stencil, bits 0 to 3 colour (one bit clears all).
 inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil)
 {
 	unsigned int d3dFlags = 0;

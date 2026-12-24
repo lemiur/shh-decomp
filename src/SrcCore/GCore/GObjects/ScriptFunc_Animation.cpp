@@ -773,7 +773,7 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 	return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(m_frameManagers[slot].GetTime());
 }
 
-// Targets the nearest other character within 600 units. If an ID is passed, that character targets itself.
+// Targets the nearest other character within 600 units, or none. Given an ID, that character targets itself.
 bool scripting::TScriptCharacter::Target_ForceUpdate(int id) // FUNCTION: SHH 0x105a4d20
 {
 	TTargetFinder* pFinder;
@@ -1118,7 +1118,7 @@ bool scripting::TScriptCharacter::Target_CurSequence_Named(const char* name, int
 
 	return false;
 }
-// Adds categories to, or removes them from, the sequence a character is playing in the given slot.
+// Adds or removes categories on a character's slot 0 sequence. The given slot only has to be in use.
 void scripting::TScriptCharacter::SetOrUnsetCatOverride(bool shouldSet, int targetID, const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a5b90
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
@@ -1153,13 +1153,13 @@ void scripting::TScriptCharacter::Target_CurSequence_SetCategories(const TBitFie
 
 	SetOrUnsetCatOverride(bAdd, optionalID ? optionalID : L_Target()->GetID(), categories, slot);
 }
-// Adds or removes one category on the sequence this character is playing in the slot.
+// Adds or removes one category on this character's slot 0 sequence. The given slot only has to be in use.
 void scripting::TScriptCharacter::CurSequence_SetCategory(unsigned int category, bool bAdd, int slot) // FUNCTION: SHH 0x105a5d60
 {
 	SetOrUnsetCatOverride(bAdd, m_owner->GetID(), TBitField<96>(category), slot);
 
 }
-// Adds or removes several categories on the sequence this character is playing in the slot.
+// Adds or removes categories on this character's slot 0 sequence. The given slot only has to be in use.
 void scripting::TScriptCharacter::CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int slot) // FUNCTION: SHH 0x105a5db0
 {
 	SetOrUnsetCatOverride(bAdd, m_owner->GetID(), categories, slot);
@@ -1998,7 +1998,7 @@ bool scripting::TScriptCharacter::StopHoming() // FUNCTION: SHH 0x105a8070 // Ve
 
 	return true;
 }
-// Weakens other characters' homing on this one, from 0 (no effect) to 1 (no homing at all).
+// Stops other characters from homing in on this one when level is 1. Any lower level has no effect.
 bool scripting::TScriptCharacter::AntiHoming(float level) // FUNCTION: SHH 0x105a80c0
 {
 
@@ -2074,7 +2074,7 @@ void scripting::TScriptCharacter::Grapple_Grab(bool bKeepAtSameHeight, bool bDon
 
 	m_scriptData->m_grappleManager->GrabTarget(bKeepAtSameHeight, bDontAllowAttakerMovement, bSetMinimumY, false);
 }
-// Starts a grapple with the given character.
+// Starts a grapple with the given character, or with the last attacker or victim if there is no such character.
 void scripting::TScriptCharacter::Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY) // FUNCTION: SHH 0x105a84f0 ?Grapple_GrabTarget@TScriptCharacter@scripting@@QAEXH_N00@Z
 {
 
@@ -3092,8 +3092,8 @@ float scripting::TScriptCharacter::Setup5AnimBlend(const TVector& targetLoc, flo
 	return targetAimX;
 }
 
-// Aims a five-animation blend (centre, left, right, up, down) along a look direction. The aim moves by a
-// limited amount per frame, xRange and yRange are the angles that give the full pose, and weight scales the
+// Aims a blend of a base animation and four corner poses along a look direction. The aim moves by at most
+// maxChange per 1/30 second, xRange and yRange are the angles that give the full pose, and weight scales the
 // result. Returns the new horizontal aim.
 float scripting::TScriptCharacter::Setup5AnimBlendLookDir(const TVector& lookDir, float& lastAimX, float& lastAimY, float maxChange, float xRange, float yRange, float elapsed, float xBias, float weight) // FUNCTION: SHH 0x105ac380
 {
@@ -3725,7 +3725,7 @@ int scripting::TScriptCharacter::AnimCam_WhichPathWouldYouPlayNow(TAnimatedCamer
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Choose(pathSet);
 }
-// Plays one given path of an animated camera, relative to this character.
+// Plays one path of an animated camera relative to this character, or returns -1 if its view is blocked.
 int scripting::TScriptCharacter::AnimCam_PlayPath(int animCamHandle, int path, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae8a0
 {
 
@@ -3739,7 +3739,7 @@ int scripting::TScriptCharacter::AnimCam_PlayPath(int animCamHandle, int path, f
 	pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, path, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType));
 	return AnimCam_Play(pathSet);
 }
-// Plays the animated camera path that suits the camera's current quadrant around the player.
+// Plays the animated camera path for the camera's quadrant around the player, or the next with a clear view.
 int scripting::TScriptCharacter::AnimCam_PlayBestPathBasedOnQuadrant(int animCamHandle, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae9e0
 {
 
@@ -3753,7 +3753,7 @@ int scripting::TScriptCharacter::AnimCam_PlayBestPathBasedOnQuadrant(int animCam
 	AnimCam_FillInPathSetBasedOnQuadrant(pathSet, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType);
 	return AnimCam_Play(pathSet);
 }
-// Returns whether animated cameras follow the time scale of the character's animation.
+// Returns the setting that ties animated cameras to the character's animation speed. No camera code uses it.
 bool scripting::TScriptCharacter::AnimCam_IsLockedToCharAnimTimeScale() // FUNCTION: SHH 0x105aead0
 {
 	return IAnimCamManager::IsCamLockedToCharAnimTimeScale();
@@ -3768,7 +3768,7 @@ void scripting::TScriptCharacter::SetAnimTranslationOnlyScalingFactor(float fact
 
 	m_owner->SetAnimTranslationOnlyScalingFactor(factor);
 }
-// Sets whether animated cameras loop.
+// Sets whether the animated camera that is playing loops. Playing or stopping a camera turns looping off.
 void scripting::TScriptCharacter::AnimCam_SetLooping(bool bLooping) // FUNCTION: SHH 0x105aeb30
 {
 	static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->SetLooping(bLooping);

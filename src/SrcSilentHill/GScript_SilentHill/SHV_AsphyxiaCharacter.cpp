@@ -3,7 +3,7 @@
 #include "SHV_AsphyxiaState_Nav.h"
 #include "SHV_NightmareState_Death.h"
 #include "StdDynArray.hpp"
-// Registers the Asphyxia with its attack, reaction and body tables and bone groups. Uses AxeHead's sounds.
+// Registers the Asphyxia's attack, reaction and body tables and bone groups. Its sound table is never read.
 static scripting::TScriptCharacterDefImpl<char_script_Asphyxia> tmp_cs_Asphyxia_("Asphyxia"); bool char_script_Asphyxia::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Asphyxia) // FUNCTION: SHH 0x10a7a100 // FUNCTION: SHH 0x10a7a180
 	m_classInfo->m_attackTable.Add("a_Asphyxia");
 	m_classInfo->m_reactionTable.Add("r_Asphyxia");
@@ -43,7 +43,7 @@ void char_script_Asphyxia::InitCollision() // FUNCTION: SHH 0x10a7a440
 	m_capsule_DtailSpine9 = DefineCollisionCapsule("DtailSpine9", 0x8000);
 	m_capsule_DtailSpine14 = DefineCollisionCapsule("DtailSpine14", 0x8000);
 }
-// Loads the cameras of the grab struggle, the Asphyxia's effects and its sounds in advance.
+// Loads the cameras of the grab struggle and the Asphyxia's effects in advance. The sound call does nothing.
 void char_script_Asphyxia::PreCache() // FUNCTION: SHH 0x10a7a5c0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);

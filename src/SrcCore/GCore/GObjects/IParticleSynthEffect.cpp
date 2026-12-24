@@ -250,7 +250,7 @@ void IParticleSynthEffect::InitInLevel() // FUNCTION: SHH 0x1073e4a0 // The pare
 
 	IObject::InitInLevel();
 }
-// Adds the trigger state to the debug text, but with the two labels swapped.
+// Adds a trigger label to the debug text, but the labels are swapped and only the editor sets the state.
 bool IParticleSynthEffect::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1073e6a0 // Watch labels and their temporary lifetimes await byte verification.
 {
 	IFXGroup::GetDebugWatchInfo(dList, mode, worldOrigin);

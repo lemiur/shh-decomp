@@ -162,7 +162,7 @@ void TUtilityMatrix::SetObjectAndCharacter(const IObject* pNewObj, const ICharac
 	}
 
 }
-// Changes character and joint. If the matrix was relative to the old ones, it becomes a world matrix.
+// Changes character and joint. A matrix relative to the old ones becomes a world one, except with cam pitch.
 void TUtilityMatrix::SetCharacterAndJoint(const ICharacter* pNewChar, const int nJointID) // FUNCTION: SHH 0x10895600
 {
 	if (m_pChar != 0 && (m_eMode == CHAR_REL_MTX || m_eMode == CHAR_JOINT_REL_MTX))

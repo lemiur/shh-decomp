@@ -207,8 +207,8 @@ void StdAudio::StdAudioMemory::Shutdown() // FUNCTION: SHH 0x10c7db50
 
 
 
-// Allocates a block from the audio memory pool and waits while another thread is using the pool. If the
-// allocation fails, writes a debug message and usage statistics and returns 0.
+// Allocates a block from the audio memory pool and waits while another thread is using the pool. The pool can't
+// grow: when it is full, the program stops at a breakpoint instead of getting 0 back.
 void* StdAudio::StdAudioMemory::Malloc(unsigned int size) // FUNCTION: SHH 0x10c7db70
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -283,7 +283,7 @@ bool StdAudio::StdAudioMemory::IsValid(void* p) // FUNCTION: SHH 0x10c7dd00
 	STDAUDIO_DEBUG("Invalid pointer discovered");
 	return false;
 }
-// Allocates an audio object from the audio memory pool; returns 0 if the allocation fails.
+// Allocates an audio object from the audio memory pool. If that is full, the program stops at a breakpoint.
 void* StdAudio::StdAudioObject::operator new(unsigned int size) // FUNCTION: SHH 0x10c7dd70
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)

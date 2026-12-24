@@ -56,7 +56,7 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x
 }
 
 // Loads the common material settings, then the tints and bump scales. Files of version 2 and up also say
-// whether moving objects reflect the nearest cube map of their sector.
+// whether moving objects reflect a cube map of their sector instead of this material's own.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110cc300
 {
 

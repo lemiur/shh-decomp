@@ -25,9 +25,9 @@
 	IStandard->base.pIF->p##kind##Params->member = (initial); \
 	m_constants.AddConstant((name), &IStandard->base.pIF->p##kind##Params->member, (low), (high))
 
-
-// Gives every startup parameter its default value and registers it under a name, so that the command line and
-// default_pc.cfg can set it. "relaunch" and the "reload..." values carry settings over a restart of the game.
+// Gives the startup parameters their default values and registers each under a name, so that the command line
+// and default_pc.cfg can set it. A few, such as streamingMemoryScale, are left out. "relaunch" and the
+// "reload..." values carry settings over a restart of the game.
 void TGameManager::AddConstants() // FUNCTION: SHH 0x10f62850
 {
 	SET_GAME_CONSTANT(Static, relaunch, "relaunch", false);

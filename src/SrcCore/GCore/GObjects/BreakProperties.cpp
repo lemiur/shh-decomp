@@ -302,7 +302,7 @@ bool TBreakController::Init(IObject* pParent) // FUNCTION: SHH 0x104fdc80 // Ver
 }
 
 
-// Breaks the object, but only once. Returns false if it is broken already or has no break type.
+// Breaks a "Chunks" object; a "MultiStage Mesh" only stops losing chunks. False if already broken or typeless.
 bool TBreakController::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fdcd0
 {
 	TBreakTrait* pTrait = GetData(); if (pTrait && !m_broken)

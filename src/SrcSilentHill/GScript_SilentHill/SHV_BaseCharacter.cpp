@@ -1913,9 +1913,9 @@ bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 }
 
 
-
 // Lets the current state move the character and choose its actions, after a check whether another state should
-// take over. During a committed sequence the state only gets its DuringCommitted() call.
+// take over. While no change is allowed (committed sequence, cutscene), the state only gets its
+// DuringCommitted() call.
 void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH 0x10aca190
 {
 	if (AllowStateSwitch())
@@ -1933,8 +1933,8 @@ void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH
 
 
 // Refreshes what the script knows about the world this tick: input, positions, the ground, walls and ledges,
-// and shallow or deep water. Also counts down the short freeze after a hit and then restores the animation
-// speed.
+// shallow or waist-high water, and shallow blood. Also counts down the short freeze after a hit and then
+// restores the animation speed.
 void char_script_BaseCharacter::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10aca2b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2675,8 +2675,8 @@ void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf9
 
 
 // Fits the speed of the walk animation to how far the stick is pushed, within the limits of the present way of
-// moving. Then updates the rotation, the direction blend and, while the player aims, the character under the
-// crosshair.
+// moving. Then updates the rotation and, unless the character aims, the direction blend. While the player aims,
+// it looks for the character under the crosshair.
 void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10acd0b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);

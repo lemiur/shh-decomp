@@ -207,7 +207,7 @@ inline TRectangle* TRndShadowMapCache::GetAtlasArea(eRndShadowMapID id)
 {
 	return m_pAtlasArea[id];
 }
-// Copies one shadow map from another cache into this one; does nothing if either map is missing.
+// Copies a shadow map from another cache into this one, unless one is missing or both usages are the same.
 inline void TRndShadowMapCache::CopyBuffer(eRndShadowMapID destID, eRndSurfaceUsage destUsage, TRndShadowMapCache& srcMap, eRndShadowMapID srcID, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea)
 {
 	if (m_pShadowMap[destID] && srcMap.m_pShadowMap[srcID])
@@ -607,7 +607,7 @@ TRndShadowMapAgent::TRndShadowMapAgent() // FUNCTION: SHH 0x11128790
 	++s_refCounter;
 }
 
-// Frees the sunlight grid and buffers; the last agent also deletes the shared projectors and atlas textures.
+// Frees the maps' shared depth buffer; the last agent also deletes the shared projectors and atlas textures.
 TRndShadowMapAgent::~TRndShadowMapAgent() // FUNCTION: SHH 0x11128a70
 {
 
@@ -969,13 +969,13 @@ void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 	}
 }
 
-// Turns high-resolution shadow mapping on or off.
+// Stores whether high-resolution shadow mapping is wanted, but nothing acts on the setting.
 void TRndShadowMapAgent::EnableHiResShadowMapping(const bool bIsActive) // FUNCTION: SHH 0x111294f0
 {
 	s_bDoHiResShadowMapping = bIsActive;
 }
 
-// Returns true if high-resolution shadow mapping is on; it is off by default.
+// Returns the setting of EnableHiResShadowMapping(), off by default. Nothing calls this or acts on it.
 bool TRndShadowMapAgent::HiResShadowMappingEnabled() // FUNCTION: SHH 0x11129500
 {
 	return s_bDoHiResShadowMapping;
@@ -1073,7 +1073,7 @@ void TRndSunlightGrid::Free() // FUNCTION: SHH 0x11129bb0
 
 }
 
-// Flags the grid shadow maps due for a redraw; moves the projectors with the sun when s_gridUpdate is 0.
+// Moves the cells' projectors and flags redraws; has no effect, as nothing calls Allocate() to make cells.
 void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, unsigned int& numLights, TRndProjectorLight** ppLight) // FUNCTION: SHH 0x11129c80
 {
 	unsigned int numSegments = m_numSegments;

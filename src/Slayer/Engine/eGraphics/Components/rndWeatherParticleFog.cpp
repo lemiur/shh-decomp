@@ -192,7 +192,7 @@ void TRndWeatherParticleFog::Release() // FUNCTION: SHH 0x1117e780
 
 }
 
-// Gives up the geometry, and also the shaders if the off-screen buffer belongs to the level.
+// Gives up the geometry. The shaders stay, because the off-screen buffer never belongs to the level's memory.
 void TRndWeatherParticleFog::OnMapUnload() // FUNCTION: SHH 0x1117e7d0
 {
 	if (m_pOffscreenBuffer && !Mem_DataIsInGlobalHeap(m_pOffscreenBuffer))
@@ -432,7 +432,7 @@ void TRndWeatherParticleFog::ApplyToBackBuffer() // FUNCTION: SHH 0x1117efb0
 void TRndWeatherParticleFog::Refresh(const float elapsedTime) // FUNCTION: SHH 0x1117f8c0
 {
 }
-// Copies the flashlight's place, shape and color for its light cone. On and off show one frame late.
+// Copies the flashlight's data, but its light cone only uses place and strength. On and off show a frame late.
 void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlashLight, bool isOn, float intensity0to1) // FUNCTION: SHH 0x1117f8d0
 {
 

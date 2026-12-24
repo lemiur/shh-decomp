@@ -146,7 +146,7 @@ inline TCameraPlaying TCamComAnimatedCamera::GetCurrentCameraPlaying() const
 {
 	return sm_sharedState.m_cameraPlaying;
 }
-// Turns looping on or off. A looping camera tweens in only once and never tweens out.
+// Turns looping on or off; Play() turns it off again. A looping camera ends its tween-in when it starts over.
 inline void TCamComAnimatedCamera::SetLooping(bool bLooping)
 {
 	sm_sharedState.m_bLooping = bLooping;
@@ -156,7 +156,7 @@ inline bool TCamComAnimatedCamera::IsPlaying() const
 {
 	return sm_sharedState.m_cameraPlaying.m_isRunning;
 }
-// Returns the last computed view of the animated camera, tweens included.
+// Returns the view of the animated camera, tweens included, or its blend into the navigation camera.
 inline const TMatrix4& TCamComAnimatedCamera::GetAnimatedCameraMatrix()
 {
 	return sm_sharedState.m_animatedCameraMatrix;

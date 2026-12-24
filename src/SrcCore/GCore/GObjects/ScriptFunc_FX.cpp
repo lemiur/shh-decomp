@@ -167,8 +167,8 @@ bool scripting::TScriptCharacter::FX_SpawnTransient(unsigned int& fx, const TIDS
 	return false;
 }
 
-// Starts an effect that belongs to the character and plays until it is released. The effect that fx refers to
-// is ended first. Returns false if the new one cannot start.
+// Starts an effect of the character. Its ID stays valid until it is released or the character is gone. The
+// effect that fx refers to is ended first. Returns false if the new one cannot start.
 bool scripting::TScriptCharacter::FX_SpawnOwned(unsigned int& fx, const TIDString& fxId) // FUNCTION: SHH 0x105b6380
 {
 	TFXHandle* pOldHandle = GetFXHandle(fx);
@@ -329,7 +329,7 @@ void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programInd
 		pHandle->SetProgrammableModulator(programIndex, value);
 }
 
-// Kills the character unless it is invincible or dead. The body disappears after the given number of ticks.
+// Kills the character unless invincible or dead. The body stays for delayTicks if it has no delay of its own.
 void scripting::TScriptCharacter::Death_Play(int delayTicks) // FUNCTION: SHH 0x105b6d40
 {
 	if (ScriptFunc_GetStreamMode())

@@ -961,7 +961,7 @@ void TKBRotSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ef10
 
 
 // Calculates the rotation at a time, which wraps around if the spline is looped and stops at the first or last
-// key otherwise. Unlike the position spline, it crashes if there are no keys.
+// key otherwise. It crashes if there are no keys.
 void TKBRotSpline::Interpolate(float t, TQuat& interpolation) // FUNCTION: SHH 0x1008e3c0
 {
 	if (userFrames.Length() == 1)

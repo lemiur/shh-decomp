@@ -24,9 +24,9 @@ INSTANCE_IMPLEMENT(IAudioSetVolume, IEntity) // FUNCTION: SHH 0x104b8610 // FUNC
 
 
 
-
-// Limits both volumes to 102 dB up or down, and both ramp times to between 0 and 10 seconds. Always returns
-// true.
+// Limits both volumes to between -102 and 102, and both ramp times to between 0 and 10 seconds. The editor
+// calls the volumes offsets in dB, but the sounds take them as a factor and cut them off at 0 and 1. Always
+// returns true.
 bool IAudioSetVolume::Init() // FUNCTION: SHH 0x104b8690
 {
 	mfTriggerVolume = (mfTriggerVolume < MIN_VOLUME) ? MIN_VOLUME : mfTriggerVolume;

@@ -175,7 +175,7 @@ struct TAIDB_ActivitySetRecord
 	TArray<EAIActivityType> dActivities;
 	virtual void InitFromXmlData(TAIXMLActivitySet& data);
 };
-// Names of the nav mesh face and edge flags, and the character classes that some faces keep out.
+// Nav mesh face and edge flag names and barred character classes, as loaded. Only the face flag names are used.
 struct TAIDB_NavMeshFlagsRecord : public TXMLCustomFieldContainer
 {
 	TAIDB_NavMeshFlagsRecord();
@@ -669,8 +669,8 @@ inline int TAIDatabaseMgr::GetNumActivities() { return m_nNumActivities; }
 
 
 // Reads or writes the face flags, the edge flags and the barred character classes. Reading adds the flag names
-// to the existing lists. Barring any class also bars class 0, because Set() takes its second argument as
-// another bit to set.
+// to the existing lists. The barred classes end up in a set of bits that nothing reads, so no class is really
+// kept out by it.
 inline void TAIDB_NavMeshFlagsRecord::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10667ea0
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);

@@ -270,8 +270,8 @@ void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 		LoadScriptBoundAnimations();
 }
 
-// Works out, for each sequence that asks for it, which blend of poses looks in which direction. Every such
-// sequence is played for a moment, and the default sequence follows at the end.
+// Starts the default sequence. Before that, it would work out which blend of poses looks in which direction for
+// each sequence that sets m_bGeneratePoseMap, but none does.
 void scripting::TScriptCharacter::InitSequencePoseBlendViewMappers() // FUNCTION: SHH 0x11199560
 {
 	TArray<scripting::TSequence *> mySequences;
@@ -479,9 +479,9 @@ const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(co
 
 
 
-
 // Adds lock-on settings to a collision capsule that is already defined: a sphere at an offset from it, and the
-// shortest and longest lock time and distance. Returns the index of the new entry.
+// shortest and longest lock time and distance. Returns the index of the new entry. The game stores these
+// settings with the capsule but never reads them, and no script class defines any.
 int scripting::TScriptCharacter::DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly) // FUNCTION: SHH 0x1119a900
 {
 	TStickyCapsule stickyToAdd;

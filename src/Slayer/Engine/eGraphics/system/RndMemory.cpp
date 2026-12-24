@@ -470,9 +470,9 @@ struct TRndHeapDebug
 
 static TRndHeapDebug s_threadCategories[16];
 
-
-// Counts this thread's heap allocations under the given name until PopCategory. The name is not copied. At most
-// seven categories can be open at once.
+// Names the category under which this thread's TRndHeap allocations are counted until PopCategory. The name is
+// not copied. At most seven categories can be open at once. No TRndHeap is created on PC, so nothing is
+// counted.
 void TRndHeap::PushCategory(const char* categoryName) // FUNCTION: SHH 0x11151540
 {
 	TRndHeapDebug& category = s_threadCategories[Threading_GetCurrentThreadIndex()];

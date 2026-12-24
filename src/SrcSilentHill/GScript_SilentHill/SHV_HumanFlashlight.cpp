@@ -114,10 +114,10 @@ bool AlexFlashlightVariables::IsInSuspendedState() // FUNCTION: SHH 0x10bc0570
 
 }
 
-
 // Changes what the flashlight aims at: 1 ahead of the camera, 2 precision aim, 3 the combat target, 4 a facing
-// bone. Returns true if the mode changed. State 0 aims at the default spot under the light at once, and is
-// stored as 2. In mode 3 small target movements (5 units or less) are ignored.
+// bone. Returns true if the mode changed. State 0 takes over the caller's point at once, without smoothing, and
+// is stored as 2, so a repeated call with 0 also returns true. In mode 3 small target movements (5 units or
+// less) are ignored.
 bool AlexFlashlightVariables::UpdateTarget(int iTargetState, TVector& vDefaultTargetLoc) // FUNCTION: SHH 0x10bc0590
 {
 	bool bModeChange = false;

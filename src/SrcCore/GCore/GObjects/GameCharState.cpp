@@ -281,7 +281,7 @@ void TCharState::PopRunMode() // FUNCTION: SHH 0x10585df0
 {
 	SetRunMode(m_oldRunMode);
 }
-// Moves the character back to its initial position and restarts the clock of the animation preview.
+// Puts the character at m_InitialMatrix, which nothing sets, and resets a preview clock that nothing reads.
 void TCharState::UpdatePreviewAnimState() // FUNCTION: SHH 0x10585e10
 {
 	m_pScriptData->pCharacter->Mtx_SetWorld(m_InitialMatrix, true);
@@ -293,7 +293,7 @@ void TCharState::UpdatePreviewAnimState() // FUNCTION: SHH 0x10585e10
 
 
 }
-// Chooses the animation for the preview, and restarts the preview if run mode 2 is active.
+// Stores the preview animation, which nothing reads. Never restarts the preview: the run mode is never 2.
 void TCharState::SetPreviewModeAnim(short anim) // FUNCTION: SHH 0x10585e60
 {
 	m_previewModeAnim.anim = anim;

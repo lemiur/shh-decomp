@@ -622,8 +622,8 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 // Works out how bright the flare is this frame and where its particles go. Distance, viewing angle and a line
 // test from the camera (repeated at intervals, with a timed fade) can dim or hide it. The reflections are laid
-// out on the line from the light through the screen centre; the glows sit at the light, or on the lens if set
-// so.
+// out on the line from the light through the screen centre; the glows sit at the light, or on the lens if that
+// option is set and the flare has reflections.
 void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // FUNCTION: SHH 0x10730400
 {
 
@@ -1266,7 +1266,7 @@ TMatrix4 ILensFlare::GetInterpolatedMatrix(int ii) // FUNCTION: SHH 0x10732400
 
 
 
-// Sets up the entity and its flare. Returns false if either one fails.
+// Sets up the entity and its flare. Always returns true, because neither of the two reports a failure.
 bool ILensFlare::Init() // FUNCTION: SHH 0x107325b0
 {
 	if (!IEntity::Init())
@@ -1353,7 +1353,7 @@ bool ILensFlare::Render_Init() // FUNCTION: SHH 0x107326a0
 
 
 // Exposes the flare settings, length, number of copies, world lock and washout colour. The washout alpha is
-// always reset to 1.
+// always reset to 1. The length, the world lock and the washout colour have no effect on what is drawn.
 void ILensFlare::Prop_Serialize() // FUNCTION: SHH 0x10732720
 {
 	IObject::Prop_Serialize(); GetScriptDef()->Prop_AddIGrp_("LensFlare", m_aLensFlare, 0, __FILE__, __LINE__);

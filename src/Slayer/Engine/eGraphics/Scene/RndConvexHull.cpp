@@ -21,9 +21,9 @@ enum { HULL_IS_SPHERE = 0x4 };
 
 
 
-// Tests a sphere against the hull's planes. coherencyTest names the plane that rejected the object last time
-// and is tried first; it receives the plane that rejects it now, or 15 if none does. A hull that is itself a
-// sphere returns full or invisible, never partial.
+// Tests a sphere against the hull's planes. coherencyTest names the plane to try first and receives the plane
+// that rejects it now, or 15 if none does. A hull that is itself a sphere never returns partial, and leaves
+// coherencyTest unchanged when it returns full.
 inline ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e7910
 {
 	ePlaneClipTest visibility = VISIBILITY_FULL;
@@ -426,9 +426,9 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 	return numOutPoints;
 }
 
-// Clips a portal polygon to the hull's first numTestPlanes planes, or to all of them if that is negative.
-// Returns the number of points left, or 0 if nothing is visible. For a spherical hull it also returns 0 when
-// the sphere lies completely behind the portal.
+// Clips a convex polygon to the hull's first numTestPlanes planes, or to all of them if that is negative.
+// Returns the number of points left. For a spherical hull it also returns 0 when the sphere is completely
+// behind pPortal, which is unused otherwise.
 int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // FUNCTION: SHH 0x110e6090
 {
 	TPlane* pPlane = m_pPlanes;
@@ -513,9 +513,9 @@ bool TRndConvexHull::TestCoplanarPolygonWithPlaneAndClip(const int planeNum, TVe
 	return false;
 }
 
-
-// Reads the hull's planes and, from newer files, its name and vertices. The bounding sphere is worked out from
-// the box around the vertices, so it stays unset if there are none.
+// Reads the hull's planes and, from newer files, its name and vertices. The bounding sphere comes from the
+// smallest and largest vertex coordinates; it can be wrong, because a vertex that raises a maximum is never
+// tried as the minimum. Without vertices it keeps radius 0.
 void TRndConvexHull::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e6820
 {
 	if (archive.version > 0xb0001)

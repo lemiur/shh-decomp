@@ -685,9 +685,9 @@ void TAIGoalMgr::SelectRelevantGoal() // FUNCTION: SHH 0x105ff280
 
 
 
-
 // Runs the plan of the current goal. If the plan cannot go on, it is dropped and a new goal is chosen at the
-// next selection. Also lets the goal update its task, if one is set.
+// next selection. Also lets the goal update its task, but only once the AI has set out for its first hint: that
+// sets the task status, and nothing ever clears it.
 void TAIGoalMgr::UpdateGoal() // FUNCTION: SHH 0x105ff5d0
 {
 	if (m_pCurrentGoal)

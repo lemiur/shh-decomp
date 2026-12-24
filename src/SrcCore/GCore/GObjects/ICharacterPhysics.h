@@ -49,7 +49,7 @@ struct TCommitCharacterPhysics : public TRTTI /* +0x0 */
 
 	TCommitCharacterPhysics(ICharacter* _pCharacter) : pCharacter(_pCharacter) { }
 	virtual ~TCommitCharacterPhysics() { }
-	// Returns true if bumping into others may still push the character. Not allowed by default.
+	// Meant to let bumps into others push the character, but that code never runs. Not allowed by default.
 	virtual bool AllowWallBumping() { return false; } // FUNCTION: SHH 0x106e9a10
 	virtual bool Tick(float) = 0;
 	virtual void ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) { } // FUNCTION: SHH 0x106e9a20
@@ -60,7 +60,7 @@ struct TCommitCharacterPhysics : public TRTTI /* +0x0 */
 
 	// Called when the character touches something. Returning true removes the controller.
 	virtual bool Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) { return false; } // FUNCTION: SHH 0x106e9a60
-	// Called before the character changes to another sequence. Returning false removes the controller.
+	// Called when the character has just switched to another sequence. Returning false removes the controller.
 	virtual bool ChangeSequence(const scripting::TSequence* pNewSequence) { return true; } // FUNCTION: SHH 0x106e9a80
 	// Called when the character lets go of the controller. Returning true lets the character delete it.
 	virtual bool Removed() { return true; } // FUNCTION: SHH 0x106e9aa0

@@ -125,7 +125,7 @@ bool char_script_Sheriff::CheckActionPreconditions(EAIActionType action, TAIBrai
 
 
 }
-// Idle: turns to his partner. Move orders: faster in the last 120 units. Follow: slower when that close.
+// Turns to his partner when idle. In the last 120 units, a move order speeds him up; following may slow him.
 void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109149f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);

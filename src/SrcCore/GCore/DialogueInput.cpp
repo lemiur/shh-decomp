@@ -566,8 +566,8 @@ bool TDialogueEngine::InitiateCinematicTTP(ICharacter* pTalker, bool testIfAvail
 	return Success;
 }
 
-
-// Returns true if at least one line for this type, speaker, listener, tag and ID could be played now.
+// Returns true if a line fits the arguments and passes its own tests. A line that is playing may still block
+// it.
 bool TDialogueEngine::IsDialogueLineValid(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x10146ad0
 {
 	TString LineSpec;
@@ -861,7 +861,7 @@ bool TDialogueEngine::EBH(ICharacter* p) // FUNCTION: SHH 0x10147250
 }
 
 
-// Returns true if nothing blocks the straight line between the character's eyes and the player's eyes.
+// Returns true if no scene or keyframed object is between the eyes of the character and of the player.
 bool TDialogueEngine::PawnSeesPlayer(ICharacter* p) // FUNCTION: SHH 0x101473d0
 {
 	TCollision first;

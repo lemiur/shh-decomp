@@ -343,8 +343,8 @@ SCRIPT_SEQUENCE(seq_NDL_IMS_DoorSqueezeR, char_script_Needler, "NDL_IMS_DoorSque
 
 
 // Leaps from the floor to the ceiling. At frame 61 gravity turns upside down and the Needler gets a push
-// upwards. Goes on to Ceil_Idle once it is upside down, or to Ceil_Loop if the clip ends less than 50 units
-// above the ground.
+// upwards. At the end Ceil_Loop follows, unless the last measured height (not updated here) is 50 units or
+// more. If the body is upside down already, Ceil_Idle follows at once.
 short sq_idx_Needler_Ceil_Leap;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Leap, char_script_Needler, "Needler_Ceil_Leap", sq_idx_Needler_Ceil_Leap) // FUNCTION: SHH 0x10a06a50
 

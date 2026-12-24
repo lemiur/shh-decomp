@@ -2380,8 +2380,8 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 // Ends the running wound instances whose names the group lists, then ends itself. "*" matches any name;
 // otherwise only the newest match goes, unless the group asks for all matches. The group can also cover all
-// bones or all characters, or pick entries at random. An empty group ends everything on the character. World
-// decals in the list are counted but never removed.
+// bones or all characters, or pick entries at random. An empty group ends everything on the character. Joint
+// cuts and decals can not be listed: those lists are never read from the XML, so they stay empty.
 void IWoundManager::TKillGroupInstance::KillGroup() // FUNCTION: SHH 0x102cbfb0
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
@@ -2628,7 +2628,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // FUNCTION: SHH 0x102cbfb0
 IWoundManager::TSoundInstance::TSoundInstance() : m_pSound(0), m_soundHandle(0), m_bPlayed(false), m_delayTime(0), m_updatePositionTimer(0.5f), m_checkTimer(10.0f) // FUNCTION: SHH 0x102ce390
 {}
 
-// Prepares the cue of the named wound sound; fails if the sound is unknown or its cue cannot be prepared.
+// Finds the named wound sound; returns false if it is unknown. Tick() creates and plays its cue.
 bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102ce410
 {
 	m_pSound = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSound(idsSound);

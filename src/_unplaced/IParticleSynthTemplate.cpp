@@ -47,7 +47,7 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	IGroupEntity::Tick(params);
 	DoTick(params.elapsed);
 }
-// Submits the effect's main particle list to the given render list.
+// Meant to submit the particles to the render list, but Render() for particle pages is empty: nothing is drawn.
 void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // FUNCTION: SHH 0x107411b0
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
@@ -84,11 +84,11 @@ void IParticleSynthTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLis
 	}
 	IGroupEntity::SlayEd_QueryDrawInfo(dList);
 }
-// Does nothing; the particles are submitted in RenderSetup.
+// Does nothing. RenderSetup() does not get the particles drawn either.
 void IParticleSynthTemplate::Render() // FUNCTION: SHH 0x107413d0
 {
 }
-// Advances the effect at the entity's current position, with its last movement. Always returns 0.
+// Advances the effect at the entity's position, but passes its last movement reversed. Always returns 0.
 int IParticleSynthTemplate::DoTick(float elapsed) // FUNCTION: SHH 0x107413e0
 {
 	int result = 0;

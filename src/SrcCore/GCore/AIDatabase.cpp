@@ -941,7 +941,7 @@ bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 
 
 	return bSuccess;
 }
-// Takes over the face and edge flags and the barred character classes. Barring any class also bars class 0.
+// Stores the face and edge flag names and the barred character classes. Only the face flag names are used.
 bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // FUNCTION: SHH 0x1062dcc0
 {
 	TXMLNavmeshFacePropGroup propGroupFaces;

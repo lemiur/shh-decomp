@@ -99,7 +99,7 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 
 	SendSuccessTriggers();
 }
-// Shows the puzzle grid and colored links to focus points and triggers. Rereads the XML if the file changed.
+// Shows the puzzle grid and colored links to focus points and triggers. Reads the XML if another file was set.
 void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e9fad0
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -179,7 +179,7 @@ int IInvestigationPuzzleController::SlayEd_Tick(float elapsed) // FUNCTION: SHH 
 	}
 	return IEntity::SlayEd_Tick(elapsed);
 }
-// Moves the controller and gives the puzzle the chance to move its focus points along with it.
+// Moves the controller and lets the puzzle move its parts along. Only the block slider does, with its pieces.
 void IInvestigationPuzzleController::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10ea0a10
 {
 
@@ -200,7 +200,7 @@ void IInvestigationPuzzleController::SelectFocusPoint(IInstancePtr<IInvestigatio
 		m_dSelectedFPList.Clear();
 	}
 }
-// Called once enough focus points are selected. Does nothing here.
+// Does nothing. Meant to act once SelectFocusPoint has collected enough points, but nothing calls that.
 void IInvestigationPuzzleController::PerformSelectionAction() // FUNCTION: SHH 0x10ea0b10
 {
 }
@@ -631,7 +631,7 @@ void TXMLPuzzleControllerData::Clear() // FUNCTION: SHH 0x10ea2580
 {
 	m_focusPointGrid.Clear();
 }
-// Returns true if the focus point grid is valid, for example with all locations inside the grid.
+// Returns true if the grid is valid. Single focus points must lie inside it, but a block may end outside it.
 bool TXMLPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10ea25a0
 {
 	return m_focusPointGrid.ValidateXMLData();
@@ -646,7 +646,7 @@ void TXMLPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10ea25d0
 	m_focusPointGrid.CreateXMLAssets();
 }
 
-// Draws debug information for the focus points of the grid.
+// Draws a green sphere at the selected focus point of the active investigation, if it belongs to this grid.
 void TXMLPuzzleControllerData::DebugRender() // FUNCTION: SHH 0x10ea25f0
 {
 	m_focusPointGrid.DebugRender();

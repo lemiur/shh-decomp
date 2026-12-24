@@ -274,7 +274,7 @@ void TFXGroupInstance::Instance_Restore() // FUNCTION: SHH 0x10feef80
 	ClearInstanceState();
 }
 
-// Sets a list of matrices; the group is then drawn once for each of them. The list is not copied.
+// Stores a list of matrices (not a copy) for SetupMatrixSeries(), which nothing calls; so it has no effect.
 void TFXGroupInstance::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x10fef0b0
 {
 	m_pMatrixSeries = pMatrixList;
@@ -614,8 +614,8 @@ bool TFXGroupInstance::PreCache(const char* pszFilename, const TIDString& pszKey
 
 
 
-
-// Tells all effects to finish without delay. Particles that are already alive are not removed.
+// Tells all effects to finish without delay. Living particles are not removed. A mesh effect loses its model at
+// once instead, and IsFinished() never becomes true for it.
 void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 {
 	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
@@ -867,7 +867,7 @@ bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // 
 
 
 }
-// Loads all effect templates of the group. Only strips are created now; the rest wait for their event.
+// Loads the effect templates of the group; strips always fail to load. Effects are created later by events.
 bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // FUNCTION: SHH 0x10ff1510
 {
 	if (!m_paGroup.IsPtrValid())
@@ -1145,9 +1145,9 @@ bool TFXGroupInstance::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMa
 
 
 
-
 // Sets the largest width, height and depth of the emitter for all running particle effects that emit from a
-// geometric shape.
+// geometric shape. That emitter is part of the shared template, so all other effects with the same template
+// change too.
 void TFXGroupInstance::SetGeoDims(float fWidth, float fHeight, float fDepth) // FUNCTION: SHH 0x10ff23f0
 {
 	for (int i = 0; i < m_dInstanceArray.Length(); ++i)

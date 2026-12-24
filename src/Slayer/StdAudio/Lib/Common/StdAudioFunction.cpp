@@ -148,7 +148,7 @@ float StdAudio::StdAudioFunction::GetPlugControlVariable(StdAudioString sPlugNam
 	return StdAudioProcess::GetPlugControlVariable(sPlugName);
 
 }
-// Sets the value that is used while no input arrives. Plug names other than "Input" go to the base class.
+// Sets the "Input" value, but it never reaches the output: only samples do. Other names go to the base class.
 void StdAudio::StdAudioFunction::SetPlugControlVariable(StdAudioString sPlugName, float fValue) // FUNCTION: SHH 0x10c3c760
 {
 	if (sPlugName == "Input")

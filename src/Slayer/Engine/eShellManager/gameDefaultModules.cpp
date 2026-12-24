@@ -104,7 +104,7 @@ void GAMEMODULES::GameUnInitNetwork(float& elapse, unsigned int& flags) // FUNCT
 }
 
 // Starts the loading screen from the XML file, if one is given; otherwise turns on the text load log, unless
-// "loadparams" names a picture. That picture is made of six tiles and is drawn once, in the center.
+// "loadparams" names a picture. That has six tiles and is drawn once, centered only if ScreenResWidth is 1280.
 void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66e30
 {
 	TRndVisualHintManager::BeginFrame();
@@ -225,8 +225,8 @@ void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // F
 
 
 
-// Creates the resource manager, registers how each type of asset is loaded and released, and starts loading the
-// global resources.
+// Creates the resource manager, registers how each type of asset is loaded and released, and, unless the game
+// runs from pak files, requests the global resources.
 void GAMEMODULES::GameInitResourceManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f676c0
 {
 	Mem_PushCategory("ResourceManagerAlloc", MEMORYGROUP_PROGRAMMING);

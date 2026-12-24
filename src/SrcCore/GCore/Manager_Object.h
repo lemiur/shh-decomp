@@ -43,7 +43,7 @@ struct TObjectLinkedList
 	IObject* pTail; /* +0x004 */
 	int length; /* +0x008 */
 }; // sizeof 0xC
-// The objects of one sector: the awake ones, and those that are asleep or disabled.
+// The objects of one sector: the awake ones and the sleeping ones. Disabled objects are in neither list.
 struct TSectorList
 {
 	TObjectLinkedList awake; /* +0x000 */

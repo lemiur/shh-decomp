@@ -216,8 +216,8 @@ public:
 
 
 
-// Turns the object around the axes it had when the cinematic started. This rotation is applied before that of
-// the TCine_Rotation events.
+// Turns the object around the axes of its start matrix, which is set when its cinematics are loaded, not when
+// one of them starts. This rotation is applied before that of the TCine_Rotation events.
 struct TCine_LocalRotation : public TPropertyDef<TCine_LocalRotation, TCine_Orientation>, public TCineEventPool<TCine_LocalRotation>
 {
 
@@ -355,8 +355,8 @@ public:
 
 
 
-// Starts a named cinematic sequence on another object. With m_bRelative, the sequence starts from where the
-// object is now, not from its original place.
+// Starts a named cinematic sequence on another object. With m_bRelative, the object is not moved to the start
+// of the path first, and the time is not rewound.
 struct TCine_SequenceTrigger : public TPropertyDef<TCine_SequenceTrigger, TCine_Instant>, public TCineEventPool<TCine_SequenceTrigger>
 {
 
@@ -400,7 +400,7 @@ struct TCine_AnimationTrigger : public TPropertyDef<TCine_AnimationTrigger, TCin
 	RTTI_DECLARE(TCine_AnimationTrigger, TCine_Phase) // FUNCTION: SHH 0x10784c00 // FUNCTION: SHH 0x10784c30 // FUNCTION: SHH 0x10784d60 // FUNCTION: SHH 0x10784d90
 
 
-	// Starts with no animation, no blend time and normal speed. -1 leaves the frames to skip unset.
+	// Starts with normal speed, no animation or blend time and -1 frames to skip, which fails an assert on use.
 	TCine_AnimationTrigger() { m_strAnimationName.Set(""); m_fTweenSecs = 0.0f; m_nSkipFrames = -1; m_fScriptSpeedScale = 1.0f; m_bDisableAutomaticPlaybackSpeedAdjustment = false; } // FUNCTION: SHH 0x10784af0
 	TCine_AnimationTrigger(const TCine_AnimationTrigger& aCineTrigger) : TPropertyDef<TCine_AnimationTrigger, TCine_Phase>(aCineTrigger) { m_strAnimationName = aCineTrigger.m_strAnimationName; m_fTweenSecs = aCineTrigger.m_fTweenSecs; m_nSkipFrames = aCineTrigger.m_nSkipFrames; m_fScriptSpeedScale = aCineTrigger.m_fScriptSpeedScale; m_bDisableAutomaticPlaybackSpeedAdjustment = aCineTrigger.m_bDisableAutomaticPlaybackSpeedAdjustment; } // FUNCTION: SHH 0x10784e70
 	// Returns a copy of the event with the same animation and playback settings.

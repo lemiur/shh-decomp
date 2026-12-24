@@ -791,7 +791,7 @@ void TCamComConstrainFOV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10474c
 
 
 
-// Clamps the field of view to the current limits, which glide towards new values after a change.
+// Clamps the field of view to the current limits. New limits apply at once, unless a smooth time is set.
 void TCamComConstrainFOV::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10474d40
 {
     modified.m_fov = MClamp(modified.m_fov, m_min.GetAndUpdate(modified.m_elapsed), m_max.GetAndUpdate(modified.m_elapsed));
@@ -1180,8 +1180,8 @@ void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
-
-// Takes the given camera data as the last frame, the point that smoothing starts from. Ignores the reset time.
+// Stores the data as the last frame, to no effect: the first frame after a reset replaces it without reading
+// it.
 void TCamComSmoothing::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10476c80
 {
     m_lastData = camData;
@@ -2144,14 +2144,14 @@ void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
 
 
 
-// Starts without a camera and at full weight.
+// Starts without a camera. The weight is set to 1, but nothing ever reads it.
 TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
 {
     m_weight = 1.0f;
     m_camera = 0;
 }
 
-// Wraps the given camera at full weight.
+// Wraps the given camera. The weight is set to 1, but nothing ever reads it.
 TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION: SHH 0x1047b080
 {
     m_weight = 1.0f;
@@ -2561,8 +2561,8 @@ void TCameraUtility::Set_FadeOpacity(IObject* pObject, float opacity, float elap
 
 
 
-// Fades an object that blocks the camera towards the given opacity, at a rate of 4 per second. Remembers it, so
-// that ManageFadingObjects can fade it back in.
+// Fades an object that blocks the camera towards the given opacity, at a rate of 4 per second. Remembers it for
+// ManageFadingObjects, but nothing calls that, so the object is not faded back in.
 void TCameraUtility::AddFadingObject(float elapsed, IObject* pObject, float opacity) // FUNCTION: SHH 0x1047c130
 {
     int objId = pObject->GetID();

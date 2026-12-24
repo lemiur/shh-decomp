@@ -44,7 +44,7 @@ bool TInstanceManagerLog::ScriptDefCallback(TScriptDef* pDef, int depth, void* p
 
 	return true;
 }
-// With logClassUsage set, logs the used classes to ClassUsage.log; preserveBackBuffer adds earlier loads.
+// With logClassUsage set, lists the classes in ClassUsage.log, each with 1 if it was spawned and 0 if not.
 void TInstanceManagerLog::Execute() // FUNCTION: SHH 0x10320d30
 {
 	if (!IStandard->base.pIF->pStaticParams->logClassUsage)

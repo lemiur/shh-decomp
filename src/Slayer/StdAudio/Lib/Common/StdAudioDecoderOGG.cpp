@@ -396,7 +396,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisOpen(unsigned 
 	}
 	return SA_ERROR_PATCH_EMPTY;
 }
-// Turns a Vorbis read result into an error code. Gives up on bad data, and at the end if it won't loop.
+// Turns a Vorbis read result into an error code. Gives up on bad data, and at a gap or the end if not looping.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisRead(unsigned int nBytesDecoded) // FUNCTION: SHH 0x10c333c0
 {
 	switch (nBytesDecoded)
@@ -445,7 +445,7 @@ namespace
 // Inferred name: retail and the X360 build both load this factor from the object's own constant data, not from a pooled literal.
 const float s_fInt16ToFloatVoltage = 1.0f / 32768.0f;
 }
-// Decodes Vorbis data and adds it to the output until that is full. Opens the source first; restarts loops.
+// Decodes a block of up to 512 frames and adds it to the output. Opens the source first; restarts loops.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c33520 // MATCH-PENDING: R17, one code-free statement (line 523) at X360 _d lines 541-546 (no code there; owner ruling 2026-12-11)
 {
 	unsigned int nLogicalBitstream;
@@ -975,7 +975,7 @@ bool StdAudio::StdAudioDecoderOGG::IsPrerolling() // FUNCTION: SHH 0x10c34570
 {
 	return IsPlaying() && m_nBytesProcessed == 0;
 }
-// Returns true if the decoder is paused.
+// Always returns false: a pause only takes a decoder to SA_PROCESS_PAUSING, never to SA_PROCESS_PAUSE.
 bool StdAudio::StdAudioDecoderOGG::IsPaused() // FUNCTION: SHH 0x10c345b0
 {
 	return m_State == SA_PROCESS_PAUSE;

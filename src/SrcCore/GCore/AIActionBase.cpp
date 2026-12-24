@@ -549,8 +549,8 @@ bool TAIActionBase::StateComplete(TAI* pAI, EAIState eState) // FUNCTION: SHH 0x
 
 
 // Starts the action: remembers the start time, raises the AI's awareness to the level in the action's record
-// and tells the character's script. Depending on the record, the AI also tracks the target with its head or
-// turns to face it.
+// and tells the character's script. Depending on the record, the AI also turns to face the target, and a flag
+// for tracking the target with the head is set, which nothing reads.
 void TAIActionBase::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10679410
 {
 	ASSERTMSG(pAI, "TAIActionBase::ActivateAction(): Invalid AI pointer.");
@@ -594,9 +594,9 @@ void TAIActionBase::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // F
 
 
 
-
 // Ends the action and tells the character's script, with an extra "interrupted" message if the animation
-// sequence was still running. Head tracking and facing are switched off if the action had switched them on.
+// sequence was still running. If the action had set them, the facing and the head tracking flag, which nothing
+// reads, are cleared.
 void TAIActionBase::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10679660
 {
 	bool bInterrupted = false;

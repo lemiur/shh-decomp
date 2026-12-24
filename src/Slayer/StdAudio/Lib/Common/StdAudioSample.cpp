@@ -31,8 +31,8 @@ StdAudio::StdAudioSample::StdAudioSample() // FUNCTION: SHH 0x10c5b060
 	m_Size = sizeof(StdAudioSample);
 }
 
-
-// Frees the sample data or, if it belongs to the resource manager, unlocks it.
+// Frees the sample data. With a resource manager it only unlocks the resource, so data that was loaded from a
+// file is leaked.
 StdAudio::StdAudioSample::~StdAudioSample() // FUNCTION: SHH 0x10c5b110
 {
 	FreeBuffer();

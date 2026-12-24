@@ -376,8 +376,8 @@ unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
 	return m_numMeshes;
 }
 
-// Returns whether the model as a whole passed the visibility test for the current camera. Single meshes can
-// still be hidden.
+// Returns whether any view or reflection camera has seen the model as a whole this frame, not only the current
+// one. Single meshes can still be hidden.
 bool TRndModel::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x11051650
 {
 	TRndSMData eyeMask(0);
@@ -2134,8 +2134,8 @@ void TRndModel::SetAsCharacter() // FUNCTION: SHH 0x11056d80
 
 }
 
-// Adds a render override, such as a tint, to the geometry in every mesh that uses the given material; the hint
-// is copied for each further mesh. Without a material it applies to the whole model.
+// Adds a render override, such as a texture, to the first geometry in each mesh that uses the given material,
+// or to the whole model without a material. Further meshes get a copy, but a tint is shared instead.
 void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x11056e10
 {
 	const unsigned int threadIdx = 0;
@@ -2183,10 +2183,10 @@ void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial
 
 
 
-
-
-// Removes the hints of one type from the geometries that use the given material, or from all geometries if no
-// material is given. The hints of the meshes and the model itself are removed in both cases.
+// Drops all visual hints, whatever their type, from the first geometry of each mesh that uses the given
+// material, or from all geometries if no material is given. The hints of the meshes and the model itself are
+// dropped in both cases. The type only selects which persistent hints are also deleted; the others are just
+// unlinked.
 void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x11056f90
 {
 	unsigned short numMeshes = m_numMeshes;
@@ -2227,8 +2227,8 @@ void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMat
 
 
 
-
-// Drops the visual hints of the model, its meshes and their geometries when the map is unloaded.
+// Deletes the persistent visual hints of the model, its meshes and their geometries when the map is unloaded,
+// except those in the global heap.
 void TRndModel::MapUnloadCleanup() // FUNCTION: SHH 0x11057120
 {
 	enum { NUM_VISUAL_HINT_MANAGERS = sizeof(m_visualHints) / sizeof(m_visualHints[0]) };

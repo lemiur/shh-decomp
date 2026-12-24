@@ -183,8 +183,8 @@ void TCamComBulletCamMode::Abort() // FUNCTION: SHH 0x10d01a80
 	}
 }
 
-// Starts the sequence with letterbox bars: follows the bullet to its target and then watches the victim die. A
-// short shot, or bForceWatch, skips the bullet's flight. Nothing calls this.
+// Starts the sequence: follows the bullet, unless the shot is short or bForceWatch is set, and then watches the
+// victim die. The letterbox bars it switches on are too thin to see. Nothing calls this.
 void TCamComBulletCamMode::Setup(const char* pGoBackToCamera, int dyingCharacterObjID, const TVector& attackerPos, const TVector& bulletImpactPos, bool bForceWatch) // FUNCTION: SHH 0x10d01b70
 {	m_playerMatrix = TGO::GetPlayer()->Mtx_GetWorld();
 	m_pGoBackToCamera = pGoBackToCamera;

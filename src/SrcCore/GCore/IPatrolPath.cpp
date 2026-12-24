@@ -86,7 +86,7 @@ void IPatrolPath::NotifyEndPatrol(ICharacter* pCharacter) // FUNCTION: SHH 0x106
 	ASSERTMSG(pCharacter, "IPatrolPath::NotifyEndPatrol() Requires a valid AI character.");
 	m_pCurrentPatroller = (ICharacter*)0;
 }
-// Triggers the objects listed for completion. On a looping path this can happen many times.
+// Triggers the objects listed for completion, every time the character reaches an end of the path.
 void IPatrolPath::NotifyPatrolComplete() // FUNCTION: SHH 0x106d1470
 {
 	for (int unk1 = 0; unk1 < m_dTriggerWhenDone.Length(); unk1++)

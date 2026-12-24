@@ -80,8 +80,8 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Alex) // FUNCTION: SHH 0x108c2e70 // FUN
 
 
 
-// Adds the states that only Alex has on top of the human ones: wading in water, looking around in first person,
-// stalking an enemy, precise aiming and investigating.
+// Adds Alex's states on top of the human ones: wading in water, looking around in first person, stalking an
+// enemy, precise aiming and investigating.
 void char_script_Alex::AddStates() // FUNCTION: SHH 0x108c30e0
 {
 
@@ -95,8 +95,8 @@ void char_script_Alex::AddStates() // FUNCTION: SHH 0x108c30e0
 
 }
 
-
-// Loads the sounds of the radio switch, the flashlight click and the drill of the torture chair ahead of time.
+// Loads ahead of time only what every human character needs. The calls for Alex's own sounds, of the radio
+// switch, the flashlight and the torture chair, do nothing.
 void char_script_Alex::PreCache() // FUNCTION: SHH 0x108c33e0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -894,9 +894,9 @@ bool char_script_Alex::SetNavigationTestsFromScriptRequests() // FUNCTION: SHH 0
 }
 
 
-
-// Updates the variables, then picks and runs the current state. The first-tick script runs once, after the
-// first state update, and the conditional scripts run on every tick.
+// Updates the variables, then picks and runs the current state. The first-tick script runs after the first
+// state update that follows the set-up of the script or a map unload. The conditional scripts run on every
+// tick.
 void char_script_Alex::TickStateManager(float elapsed) // FUNCTION: SHH 0x108c68e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1010,9 +1010,9 @@ void char_script_Alex::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108c696
 	}
 }
 
-
-// Gives Alex his first loadout with bare hands and a pistol, if he owns them, and clears every console override
-// of the unlockable melee moves, so that the real unlock state counts.
+// Gives Alex bare hands and a pistol as his loadout, if he owns them, and takes back every console override of
+// the unlockable melee moves; a move that an override has locked stays locked. Runs on his first tick and again
+// after each map unload.
 void char_script_Alex::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x108c6fd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1230,9 +1230,9 @@ void char_script_Alex::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 }
 
 
-
-// Applies a console override to one unlockable move: 1 unlocks it, any other value locks it, and -1 leaves it
-// as the game has set it.
+// Applies a console override to one unlockable move: 1 unlocks it, -1 leaves it as it is, and any other value
+// locks it. No other code changes these flags. All moves start unlocked, and the last override stays in force
+// when the value goes back to -1.
 void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDebugFlag) // FUNCTION: SHH 0x108c7770
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);

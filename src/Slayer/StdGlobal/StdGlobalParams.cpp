@@ -332,7 +332,7 @@ void TDebugDrawOptions::Defaults() // FUNCTION: SHH 0x10f0f330
 	drawNetworking = false;
 }
 
-// Resets all run-time settings to their defaults, for example a limit of 30 frames per second.
+// Resets all run-time settings to their defaults. Nothing enforces the frame rate limit, which is set to 30.
 void TDynamicParams::Defaults() // FUNCTION: SHH 0x10f0f3f0
 {
 	fpsLimit = 30;

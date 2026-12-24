@@ -144,7 +144,7 @@ void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCa
 	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
 	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
 }
-// Sets the default look: 1.5 units growing to 4 to 7, for about 0.2 seconds; 2% land near characters.
+// Sets the default look: 1.5 units growing to 4-7 in about 0.2 s. The 2% bias to characters has no effect.
 TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 {
 	m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
@@ -322,7 +322,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 
 }
 
-// Picks a point at a random attracting model, more often near its center. False if there are none.
+// Picks a point mostly near the center of a random attracting model, never the last of several. False if none.
 bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // FUNCTION: SHH 0x11185d60
 {
 	if (!m_rainSplashBiasModels.Length())

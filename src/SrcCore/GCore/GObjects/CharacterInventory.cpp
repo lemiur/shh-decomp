@@ -159,7 +159,7 @@ void TCharacterInventory::Ghost() // FUNCTION: SHH 0x1050e700
 	for (int i = 0; i < m_dItems.Length(); ++i)
 		m_dItems[i]->Inventory_Ghost();
 }
-// Brings every carried item back after Ghost.
+// Shows the items that Ghost hid; items that were hidden before, such as packed ones, stay hidden.
 void TCharacterInventory::UnGhost() // FUNCTION: SHH 0x1050e760
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
@@ -773,7 +773,7 @@ IPickup* TCharacterInventory::ItemMatchesWearAttachmentOfWornItem(IPickup* pPick
 
 	return NULL;
 }
-// Puts the held item away or drops it; postpones this when the current animation forbids it.
+// Drops the held item or only records its put-away; postpones this when the current animation forbids it.
 void TCharacterInventory::PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab) // FUNCTION: SHH 0x10510100
 {
 	if (HeldItem())
@@ -815,7 +815,7 @@ void TCharacterInventory::FinishPutAway(bool bInTransition) // FUNCTION: SHH 0x1
 	else if (m_bDoInteract)
 		ExecuteInteract();
 }
-// Starts using a trigger or pickup, after any change of the held item that this needs.
+// Starts using a trigger or pickup. If an item must first be taken out or put away, it only records that.
 void TCharacterInventory::InitiateInteract(const scripting::TSequence* pSequence, IObject* pTarget, IPickup* pPickup, ITriggerActivate* pTriggerActivate) // FUNCTION: SHH 0x10510330
 {
 	if (m_bActiveLayer)
@@ -1061,9 +1061,9 @@ void TCharacterInventory::InformLeavingSequence(const scripting::TSequence* pSeq
 
 
 
-
-// Completes an item change when its animation ends: puts the held item away (state 1), or takes out the pending
-// item (state 2). In state 2, an item that was hidden for an interaction comes back instead.
+// Finishes an item change: state 1 puts the held item away, state 2 takes out the pending item, or brings back
+// an item that was hidden for an interaction. Only the last happens in practice: changes that PlayAnim records
+// never get here, because they set m_bActiveLayer.
 void TCharacterInventory::ProcessAnimState() // FUNCTION: SHH 0x10510b70
 {
 	switch (m_animState)

@@ -26,7 +26,7 @@ void _UI::TUIHealthBarScript::Init() // FUNCTION: SHH 0x10d8e400
 {
 	InitHealthBarData();
 }
-// Starts the bar at the health carried over from the last map, or at the player's current health if none.
+// Starts the bar at the health of the last checkpoint save, or at the player's current health if none.
 void _UI::TUIHealthBarScript::InitInLevel() // FUNCTION: SHH 0x10d8e420
 {
 	int savedPlayerHealth = static_cast<int>(IEngine()->pStaticParams->playerHealth);

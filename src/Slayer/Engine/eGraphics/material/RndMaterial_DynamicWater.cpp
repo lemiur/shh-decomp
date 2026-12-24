@@ -365,7 +365,7 @@ void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
 		SetCommonDepthCoefficients(98);
 	}
 }
-// Sets the object's opaque flag and always keeps the water surface out of the depth pre-pass.
+// Marks the water as opaque only if the material does not blend; always keeps it out of the depth pre-pass.
 void TRndMaterial_DynamicWater::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098000
 {
 	AttachCommonToRenderable(pRenderable);

@@ -75,8 +75,8 @@ void TAIActionRushPosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-// Runs toward the target's current position, with the head turned to the target. The move counts as finished
-// within 120 units.
+// Runs toward the target's current position. The move counts as finished within 120 units. Also sets the flag
+// for turning the head to the target, but nothing reads that flag.
 void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02970
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -211,8 +211,8 @@ bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02c
 
 
 
-// Stops turning the head to the target. If the AI has a clear shot, also stops the move; otherwise the move
-// goes on.
+// Stops the move if the AI has a clear shot at the target; otherwise the move goes on. Also clears the flag for
+// turning the head to the target, which nothing reads.
 void TAIActionRushPosition::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e02c70
 {
 	Parent::DeactivateAction(pAI);

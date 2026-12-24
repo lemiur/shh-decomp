@@ -174,8 +174,8 @@ TCamComAim::~TCamComAim() // FUNCTION: SHH 0x10cef180
 
 
 
-// Reads the paths (one for each weapon), the waypoints that they run through, and the time the player takes to
-// turn.
+// Reads the paths (one for each weapon), the waypoints that they run through, and the time the player would
+// take for a full turn.
 void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cef200
 {
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
@@ -703,9 +703,9 @@ void TCamComAim::ResetVariables() // FUNCTION: SHH 0x10cefbf0
 
 
 
-
-// Adds the weapon name, the camera's offset, focus and angles, and the present and next path point to the debug
-// text. Also draws spheres at the camera's position on the path and at its focus.
+// Adds the weapon name, the world positions of the camera on its path and of its focus, its angles relative to
+// the player, and the present and next path point to the debug text. Also draws a blue sphere at the focus. The
+// one at the camera's position can't be seen: its color has an alpha of 0.
 void TCamComAim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cf07d0
 {
 	IObject* pPlayer = TGO::GetPlayer();

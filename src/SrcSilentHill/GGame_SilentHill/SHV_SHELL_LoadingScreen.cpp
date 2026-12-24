@@ -28,7 +28,7 @@ _UI::TUILoadingScreenScript::~TUILoadingScreenScript() // FUNCTION: SHH 0x10d961
 		m_pLoadingScreenPool = 0;
 	}
 }
-// Creates the 768 KB memory pool that holds the loading screen images, unless it exists already.
+// Creates the 768 KB pool for the loading screen's texture objects, if needed. Direct3D holds the pixels.
 void _UI::TUILoadingScreenScript::Init() // FUNCTION: SHH 0x10d96260
 {
 	if (!m_pLoadingScreenPool)
@@ -247,7 +247,7 @@ void _UI::TUILoadingScreenScript::CleanupMemoryPool() // FUNCTION: SHH 0x10d973e
 		m_pLoadingScreenPool->Reset();
 	}
 }
-// Loads the textures of the chosen tips into the loading screen's own pool, and locks each one three times.
+// Loads the textures of the chosen tips and locks each three times. Only the texture objects use the pool.
 void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // FUNCTION: SHH 0x10d97680
 {
 	for (int i = 0; i < m_dPossibleTipList.Length(); ++i)
@@ -276,7 +276,7 @@ void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // FUNCTION: SHH 0
 		}
 	}
 }
-// Loads the title screen images into the loading screen's own memory pool, then shows them.
+// Loads the title screen images, then shows them. Only their texture objects use the loading screen's pool.
 void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // FUNCTION: SHH 0x10d97950
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("LoadSplashScreenIntoMemoryPool"));
@@ -351,7 +351,7 @@ void _UI::TUILoadingScreenScript::InitializeTips() // FUNCTION: SHH 0x10d97dd0
 
 	LockAllTipsIntoMemoryPool();
 }
-// Runs a loading screen command: title screen or tip set-up. Any other message shows a new random tip.
+// Runs a loading screen command: title screen or tip set-up. Any other message shows the next tip.
 bool _UI::TUILoadingScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d97f00
 {
 	if (scriptMessage == TIDStringLiteral("ShouldUseTitleScreen"))

@@ -1235,7 +1235,7 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 }
 
 // Sets the camera's world matrix, and asserts that it holds valid numbers. The check for abnormal scale can
-// never succeed, because it wants a length both below 0.96 and above 1.04.
+// never succeed, because it wants a squared length both below 0.96 and above 1.04.
 void ICameraControlManager::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104933c0
 {
 	if (IStandard->base.pIF->pDynamicParams->debugTest)
@@ -1408,9 +1408,9 @@ void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScrip
 	}
 }
 
-// Blends from oldPrimary to the new primary camera, with a fullscreen effect, if the two differ. Both are asked
-// for the best matching blend settings, and an instant blend ends at once. Without a match no blend starts, and
-// the final blend events go to the two cameras of the previous blend.
+// Blends from oldPrimary to the new primary camera, if they differ. Both are asked for the best matching
+// settings; an instant blend ends at once. The fullscreen effect in the settings is not implemented. Without a
+// match no blend starts, and the final blend events go to the two cameras of the previous blend.
 void ICameraControlManager::SetBlending(ICameraControl* oldPrimary) // FUNCTION: SHH 0x10493db0
 {
 	ICameraControl* newPrimary = GetPrimaryCamera();
@@ -3241,7 +3241,7 @@ bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0
 	}
 	return false;
 }
-// Turns the linked camera on when the player enters, only once if so set, and grows the bound by 40 units.
+// Turns the linked camera on when the player enters, only once if so set. The touch area keeps its size.
 void ICameraControlTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1049ae90
 {
 	static bool bBlockReentry = false;
@@ -3254,7 +3254,7 @@ void ICameraControlTriggerBound::Event_Touch(const TEventParams_Touch& params) /
 		bBlockReentry = false;
 	}
 }
-// Releases the linked camera when the player leaves, even if entering did not count, and shrinks the bound.
+// Releases the camera when the player leaves, even if entering did not count. The touch area keeps its size.
 void ICameraControlTriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1049af50
 {
 	static bool bBlockReentry = false;
@@ -3288,7 +3288,7 @@ void ICameraControlTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& 
 		dList.Add(new TInstRenderDataLink(this, m_pCameraControl, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-// Grows the trigger bound by a number of units, or shrinks it if units is negative.
+// Changes only the stored size of the bound. The physics volume that detects touches keeps its size.
 void ICameraControlTriggerBound::Resize(float units) // FUNCTION: SHH 0x1049b300
 {
 	m_bound.Resize(units);

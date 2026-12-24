@@ -809,9 +809,9 @@ void TGMMesh::UpdatePlayStateEntry(TAnimPlayStateEntry& entry, float elapsed, bo
 
 
 
-// Moves the animation to a time given in ticks and collects the root motion on the way. A jump of more than
-// half the length goes the other way around, even if the animation does not loop. The other parameters are
-// ignored.
+// Moves the animation towards a time given in ticks and collects the root motion on the way. The step is
+// multiplied by the animation's speed, so it reaches that time only at speed 1. A jump of more than half the
+// length goes the other way around, even if the animation does not loop. The other parameters are ignored.
 void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed) // FUNCTION: SHH 0x10c08dd0
 {
 	float length = m_simplePlayState.m_entry.Length();

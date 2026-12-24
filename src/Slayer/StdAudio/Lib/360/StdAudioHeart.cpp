@@ -188,9 +188,9 @@ unsigned long StdAudio::StdAudioHeartbeat(void* pData) // FUNCTION: SHH 0x10c408
 
 
 
-
-// Creates the audio thread and a timer, and lets the thread run. Returns the system error code if one of them
-// can't be created. Errors when assigning the thread to its CPU or resuming it are never noticed.
+// Creates the audio thread and a timer, and lets the thread run. Returns the system error code if the timer
+// can't be created or started. A thread that can't be created only asserts. Errors when assigning the thread to
+// its CPU or resuming it are never noticed.
 StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // FUNCTION: SHH 0x10c40c20
 {
 	m_pDefaultOutput = LockTurn<StdAudioSpeaker>(SA_DEFAULT_OUTPUT_ID);

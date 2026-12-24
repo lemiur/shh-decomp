@@ -109,9 +109,9 @@ void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f6c
 
 
 
-// Reacts to an AI event: applies its confidence effects, triggers its object, runs its script, offers its
-// dialog line and runs the handlers from the editor. Threats, damage and a squad member's death can also end
-// the use of a hint.
+// Reacts to an AI event: applies its confidence effects, runs its script, offers its dialog line and runs the
+// handlers from the editor. It would also trigger an object, but no event is ever given one. Threats, damage
+// and a squad member's death can also end the use of a hint.
 void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f6d40
 {
 

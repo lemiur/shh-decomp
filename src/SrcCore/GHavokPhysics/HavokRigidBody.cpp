@@ -597,7 +597,7 @@ bool physics::TRigidBody::IsActive() const // FUNCTION: SHH 0x10f9c6b0
 	return m_rigidBody->isActive();
 }
 
-// Stores new settings. With m_overrideData, a movable body also gets the new mass, damping and friction.
+// Stores new settings. m_overrideData applies most to a movable body too, but scales angular damping by 0.0254.
 void physics::TRigidBody::UpdateProps(const physics::TRigidBodyProps& props) // FUNCTION: SHH 0x10f9c6e0
 {
 	m_props = props;

@@ -106,8 +106,8 @@ inline void TItemByte::Process(void* pAddress, const char* source)
 
 
 
-// Stores the power level (1 to 254, 1 if empty) or, if the text is a rank name, adds that rank to the rank
-// flags. A column can hold both, as one value each.
+// Stores the power level, 1 to 254, or 1 if the value is empty. Any other text should be a rank name to add to
+// the rank flags, but the game defines no ranks, so it is a table error.
 // FUNCTION: SHH 0x106fbaa0
 inline void TItemPowerRank::Process(void* pAddress, const char* source)
 {
@@ -710,7 +710,7 @@ inline void TItemMoveRequirement::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd690
-// Adds the bit of an attacker class; an empty value allows all of them. Unknown names are ignored.
+// Adds the bit of an attacker class, or sets all bits if the value is empty. Nothing ever reads these bits.
 inline void TItemCharSubClass::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -1280,7 +1280,7 @@ void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dLi
 	}
 }
 
-// Reads the damage and damage ticks for the target, and the damage the attacker takes itself.
+// Reads the damage and damage ticks for the target, and a damage for the attacker that nothing applies.
 // FUNCTION: SHH 0x106f4d60
 void TTableFieldDamage::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {

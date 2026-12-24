@@ -148,13 +148,13 @@ void TXMLStateManager::Init(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x1081
 
 	GetDisplayObjectByEffectType(effect->GetType()).Init(effect);
 }
-// Clears the settings of all effects, so that they switch themselves off.
+// Clears the settings of all effects. The next Tick() switches off those with no channel above 0 in use.
 void TXMLStateManager::Reset() // FUNCTION: SHH 0x10817c30
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Reset();
 }
-// Lets all effects give up what they use for drawing.
+// Releases what depth of field, fog, haze and cinema filters draw with. Weather and motion blur keep theirs.
 void TXMLStateManager::ReleaseAll() // FUNCTION: SHH 0x10817c80
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
@@ -172,7 +172,7 @@ void TXMLStateManager::PreCache(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return;
 }
-// Shows an effect on a channel. The highest channel in use decides what is seen.
+// Shows an effect. The highest channel in use decides what is seen, but weather textures ignore the channel.
 void TXMLStateManager::Push(const TXMLSpecialFX* effect, int channel) // FUNCTION: SHH 0x10817d90
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
@@ -207,7 +207,7 @@ void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // FUNCT
 
 	GetDisplayObjectByEffectType(type).ClearChannel(channel);
 }
-// Clears all channels except 0 for one type of effect, so that the global effect shows again.
+// Clears channels 1 to 7 for one type of effect, so that the global one shows again. Weather textures stay.
 void TXMLStateManager::ClearEffectToGlobal(XMLSpecialFXType type) // FUNCTION: SHH 0x10817fc0
 {
 	IDisplayObject& displayObj = GetDisplayObjectByEffectType(type);

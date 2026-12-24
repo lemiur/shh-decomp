@@ -333,7 +333,7 @@ bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTy
 
 
 // Clears all channels except 0 for one type of effect, so that its global settings show again. With firstTime
-// set, sets up the effect with those settings first. Returns false if there are no global effects.
+// set, sets up the effect with those settings first. Returns false if there is no list of global effects.
 bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bool firstTime) // FUNCTION: SHH 0x10819100
 {
 

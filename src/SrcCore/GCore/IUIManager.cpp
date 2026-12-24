@@ -1143,7 +1143,7 @@ void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUICont
 
 
 
-// Creates the camera for 3D interface items. It stands at the origin and covers the whole canvas.
+// Creates the camera for 3D items, at the origin. Its viewport is 1280 x 720 pixels at any screen size.
 _UI::TUICamera::TUICamera() // FUNCTION: SHH 0x107ce8c0
 {
 	float width, height;

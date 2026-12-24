@@ -121,7 +121,7 @@ void TAIGoalCover::CalculateGoalRelevance() // FUNCTION: SHH 0x106864a0
 
 
 
-// Forgets the wish for cover once the AI is using the cover hint.
+// Forgets the wish for cover once the AI has taken cover at the hint.
 void TAIGoalCover::UpdateTaskStatus() // FUNCTION: SHH 0x10686980
 {
 

@@ -584,9 +584,9 @@ void ITrigger::Trigger() // FUNCTION: SHH 0x104df9e0
 
 
 
-
 // Untriggers the objects in the way of the chosen behavior; a timed trigger only stops its timer. Unlike
-// Trigger(), it ignores the once-only setting and the delay.
+// Trigger(), it does not check the once-only setting or the delay, but it does count as firing: a trigger that
+// may fire only once can't be triggered after it.
 void ITrigger::UnTrigger() // FUNCTION: SHH 0x104dfb90
 {
 	if (!ShouldObjectRespondToTrigger())
@@ -1896,7 +1896,7 @@ IInventoryTrigger::IInventoryTrigger() // FUNCTION: SHH 0x104e5810
 {
 	m_triggerFlags |= TRIGGERFLAG_UNK40;
 }
-// Adds itself to its target list, so that the inventory item is triggered even if no objects are listed.
+// Adds itself to its targets so the item gets triggered, but HandleStandardTrigger() asserts on that.
 bool IInventoryTrigger::Init() // FUNCTION: SHH 0x104e5880
 {
 	if (!Parent::Init())

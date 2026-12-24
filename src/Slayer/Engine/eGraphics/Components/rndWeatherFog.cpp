@@ -54,9 +54,9 @@ static TRndPShader* gs_pApplyCompositePixelShader = 0;
 
 
 
-
-// Default look of the fog: a pale, warm color that reaches full density far from the camera, drifts at 80 units
-// per second and gets thinner with height.
+// Default settings of the fog: a pale, warm color that reaches full density far from the camera, drifts at 80
+// units per second and gets thinner with height. They have no visible effect, because this type of fog is never
+// drawn.
 TRndWeatherFog::Settings::Settings() // FUNCTION: SHH 0x1117cf70
 {
 	m_Color = TRndColorConvert(0.9f, 0.85f, 0.75f, 1.0f);

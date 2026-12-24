@@ -379,8 +379,8 @@ bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header
 	return bSuccess;
 }
 
-// Requests every asset listed in global_resources.cfg. A line holds a file name, which may contain '*', and
-// optional flags such as "resourceflag_streaming". Does nothing when the game runs from pak files.
+// Requests every asset listed in global_resources.cfg. A line holds a file name, or the start of a path plus
+// '*' and extension, and optional flags like "resourceflag_streaming". Does nothing if the game uses pak files.
 void TResourceManager::PreCacheGlobalResources() // FUNCTION: SHH 0x10f122b0
 {
 	if (IsPackMode())
@@ -486,7 +486,7 @@ void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 {
 	m_isPrecaching = true;
 }
-// Ends the precache phase: sets up streaming, writes pak files if asked to, and loads the requested resources.
+// Ends the precache phase: sets up streaming and loads the resources, or writes pak files and quits the game.
 void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
 {
 
@@ -576,7 +576,7 @@ void TResourceManager::HandleMissingStreamingResource(const TIDString filename, 
 
 }
 
-// Requests every file a resource depends on and warns about missing ones. Skips resources from a pak file.
+// Requests the files a resource needs, unless it is from a pak. Only models and scenes warn of missing ones.
 void TResourceManager::PreCacheDependencies(TResource_Base& resource) // FUNCTION: SHH 0x10f12db0
 {
 	if (resource.m_pakFilePos)
@@ -964,10 +964,10 @@ TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigne
 
 
 
-
-// Returns the table entry of a resource and registers it if it is not known yet. The data is not loaded by this
-// call. Returns NULL for an empty name, or for a resource missing from the pak files when the game runs from
-// them.
+// Returns the table entry of a resource; the data is not loaded by this call. A resource that is not known yet
+// is registered, but not during the game's precache phase, unless precaching is disabled. Returns NULL for an
+// empty name, for an unknown resource that was not registered, or for one missing from the pak files when the
+// game runs from them.
 TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14030
 {
 	if (filename.IsEmpty())
@@ -1123,8 +1123,8 @@ void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filena
 
 
 
-
-// Sets the editor's streaming cache. While one is set, PreCache() reports every resource to it.
+// Sets the editor's streaming cache. While one is set, PreCache() reports sectors, models, materials and
+// textures to it, including those that the requested resource depends on.
 void TResourceManager::SetSlayEdStreamingCacheManager(TSlayEdStreamingCacheManager* pStreamingCacheManager) // FUNCTION: SHH 0x10f14730
 {
 	m_pSlayEdStreamingCacheManager = pStreamingCacheManager;
@@ -4210,8 +4210,8 @@ void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10
 
 
 
-
-// Reads the asset tree again, so files added since the start are found. Loaded resources stay as they are.
+// Reads the platform's asset list from disk again, so files that were added to this list since the start are
+// found. Loaded resources stay as they are.
 void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 {
 
@@ -4396,7 +4396,7 @@ void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, voi
 	StdFile::Close(fileHandle);
 	return pData;
 }
-// Lists the full paths of all assets of a type that match a name with wildcards. Returns false if none do.
+// Finds assets of a type by name or, with '*' at the end, by the start of their path. Returns false if none.
 bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameOnly, unsigned int type, TArray<TFileName>& dFullPaths) // FUNCTION: SHH 0x10f1ce60
 {
 	dFullPaths.Clear();

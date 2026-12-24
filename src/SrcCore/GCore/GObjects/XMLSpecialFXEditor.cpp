@@ -66,8 +66,8 @@ void TDbgXmlPropertyReader::TDbgFieldBool::XML_Serialize(TXMLPropertyFormatter& 
 
 
 
-
-// Remembers a reference to the setting, its value now and the limits for VerifyData().
+// Keeps a reference to the setting, its value now and its limits, which go unchecked: nothing calls
+// VerifyData().
 TDbgXmlPropertyReader::TDbgFieldInt::TDbgFieldInt(int& data, const char* fieldName, int min, int max) : TDbgField(fieldName), m_data(data), m_oldValue(data), m_min(min), m_max(max) // FUNCTION: SHH 0x1080b1c0
 {
 
@@ -95,7 +95,7 @@ void TDbgXmlPropertyReader::TDbgFieldInt::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-// Remembers a reference to the unsigned setting, its value now and the limits for VerifyData().
+// Remembers a reference to the unsigned setting and its value now. The limits are kept but never checked.
 TDbgXmlPropertyReader::TDbgFieldUInt::TDbgFieldUInt(unsigned int& data, const char* fieldName, unsigned int min, unsigned int max) : TDbgField(fieldName), m_data(data), m_oldValue(data), m_min(min), m_max(max) // FUNCTION: SHH 0x1080b360
 {
 
@@ -871,7 +871,7 @@ void TSpecialFXConsoleDisplay::Show() // FUNCTION: SHH 0x1080e820
 		m_bXMLInfoObtained = true;
 	}
 }
-// Hides the effects editor. What was read stays, so later changes elsewhere are not noticed.
+// Hides the effects editor. Its list is read only once, so effects that are loaded later don't appear in it.
 void TSpecialFXConsoleDisplay::Hide() // FUNCTION: SHH 0x1080e8b0
 { TInteractiveConsoleDebugDisplay::Hide();
 }
@@ -915,9 +915,9 @@ void TSpecialFXConsoleDisplay::TriggerCurrentFX() // FUNCTION: SHH 0x1080e8d0
 	}
 }
 
-
-// Draws the editor and runs its keys, or the line for typing the name of a new effect. After a value was
-// changed, shows the selected effect again. If creating a new effect fails, tries again on every frame.
+// Draws the editor and runs its keys, or the line for typing the name of a new effect. Shows the selected
+// effect again after a float was typed in; other changes need the show key. If creating a new effect fails,
+// tries again on every frame.
 void TSpecialFXConsoleDisplay::DrawDebugInfo(const TRectangle& rec, const TVector2& vec) // FUNCTION: SHH 0x1080eb70
 {
 	switch (m_eUserInputState)

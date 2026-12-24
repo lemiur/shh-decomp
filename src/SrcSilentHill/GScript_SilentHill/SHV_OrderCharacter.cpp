@@ -138,9 +138,9 @@ bool char_script_Order::IsMoveConditionMet(unsigned int moveCondition, float dam
 	return pass;
 }
 
-
-// Offers the human attacks and defenses. A soldier who has been reacting to hits for 1.5 seconds or more is
-// offered the defenses without the usual check.
+// Offers the human attacks and defenses. A soldier with a pipe who has been reacting to hits for 1.5 seconds or
+// more is offered the defenses without the usual check in Melee_DefenseValid(). For a soldier without one that
+// second offer does nothing.
 void char_script_Order::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108f9990
 {
 

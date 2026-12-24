@@ -123,7 +123,7 @@ IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	m_UseHiResShadows = true;
 	m_pSwarmAttachmentManager = new TSwarmAttachmentManager(GetID());
 }
-// Releases the pool of model memory, and the secondary and tertiary models that were created for him.
+// Releases the secondary and tertiary models created for him. The pool of model memory is never created.
 IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 {
 	delete m_pModelMemoryPool;
@@ -936,7 +936,7 @@ void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
 	ICharacter::RenderSetup(params);
 	RenderReticle();
 }
-// Lets an extra head turn from a script fade out. Ctrl+Shift+Alt+/ ties the flashlight to the camera and back.
+// Fades an extra head turn that nothing applies. Ctrl+Shift+Alt+/ ties the flashlight to the camera and back.
 void IAlex::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ccc7c0
 {
 
@@ -1212,9 +1212,9 @@ void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
 
 
 
-
-// Gives Alex one of the story weapons if he doesn't have it. The large knife comes with the ceremonial dagger,
-// and the pipe and axe are linked to their upgrades. Any other name is ignored.
+// Gives Alex one of the story weapons if he doesn't have it. The large knife comes with the ceremonial dagger.
+// The pipe and axe are linked to their upgrades, but only if he already carries those. Any other name is
+// ignored.
 void IAlex::RestoreInventoryItem(const TString& sWeaponName) // FUNCTION: SHH 0x10ccda30
 {
 	TCharacterInventory* pInventory = Inventory();

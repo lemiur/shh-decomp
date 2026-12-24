@@ -1495,8 +1495,8 @@ bool TGO::ScreenToWorld(TVector& world, const TVector2& screen, const bool clipN
 
 
 
-// Returns true while a cutscene or streamed cinematic runs, while the letterbox bars are closing or closed, or
-// while game code holds the user cutscene lock.
+// Returns true while a cutscene or a streamed cinematic with its own camera runs, while the letterbox bars are
+// closing or closed, or while game code holds the user cutscene lock.
 bool TGO::Cine_IsCutsceneRunning() // FUNCTION: SHH 0x10214c90
 {
 	bool bLetterBox = false;
@@ -1548,8 +1548,8 @@ bool TGO::Cine_WasLastCutsceneSkipped() // FUNCTION: SHH 0x10214e00
 	return ICutscene::WasLastCutsceneSkipped();
 }
 
-// Returns true if a streamed cinematic is playing. If pOutputData is given, also fills in the playback
-// information of the first one found.
+// Returns true if a streamed cinematic with its own camera is playing. pOutputData, if given, gets the playback
+// information of the first playing cinematic found, with or without a camera.
 bool TGO::Cine_GetStreamingStatus(TStreamCinematicStatus* pOutputData) // FUNCTION: SHH 0x10214e10
 {
 	if (!IStreamedCinematicManager::IsStreamingCinePlaying())
@@ -1792,8 +1792,8 @@ bool TGO::TestCollision_LineTrace(physics::tests::TWorldTraceOutput& output, con
 	return false;
 }
 
-// Collects everything between two points instead of stopping at the first hit, for a line or, with a positive
-// radius, a sphere. pdpObjectsHits gets the objects that were hit.
+// Collects all hits between two points, nearest first, for a line or, with a positive radius, a sphere.
+// pdpObjectsHits gets the objects hit. Without pdpIgnore, hits on objects are left out, so pass an empty list.
 bool TGO::ProjectileLineTrace(TArray<physics::tests::TWorldTraceOutput>& dOutputs, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, TArray<IObject*>* pdpObjectsHits, TArray<IObject*>* pdpIgnore) // FUNCTION: SHH 0x10215600
 {
 	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
@@ -2073,9 +2073,9 @@ bool TGO::Hier_IsChildOf(IObject* pParent, IObject* pChild) // FUNCTION: SHH 0x1
 
 
 
-// Moves and turns an object by a delta in world space, and carries all attached children along around it. The
-// physics applies the change later. dynamicsTime and checkForCollisions have no effect; they are only passed on
-// to the children.
+// Moves and turns an object by a delta in world space, and carries all attached children along around it. Only
+// objects with an enabled character proxy react: they turn at once and move in the next physics step. All
+// others stay as they are. dynamicsTime and checkForCollisions have no effect.
 void TGO::MoveRelative(IObject* pObject, float dynamicsTime, const TVector& worldDelta, const TRotation* pExtraRotation, bool checkForCollisions) // FUNCTION: SHH 0x10216df0
 {
 
@@ -2183,7 +2183,7 @@ void TGO::MoveRelative(IObject* pObject, float dynamicsTime, const TVector& worl
 			validationList.Remove(i);
 	}
 }
-// Turns an object and its children without moving the object itself.
+// Turns an object in place and its children around it. Only objects with an enabled character proxy turn.
 void TGO::MoveRotate(IObject* pObject, const TRotation& rotation) // FUNCTION: SHH 0x10217800
 {
 	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotate"));
@@ -2191,7 +2191,7 @@ void TGO::MoveRotate(IObject* pObject, const TRotation& rotation) // FUNCTION: S
 	MoveRelative(pObject, 0.0f, TVector(0.0f, 0.0f, 0.0f), &rotation, false);
 }
 
-// Turns an object and its children around the vertical axis.
+// Same, for an angle in degrees around the vertical axis.
 void TGO::MoveRotatePan(IObject* pObject, float angle) // FUNCTION: SHH 0x102178f0
 {
 	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotatePan"));
@@ -2199,7 +2199,7 @@ void TGO::MoveRotatePan(IObject* pObject, float angle) // FUNCTION: SHH 0x102178
 }
 
 
-// Moves an object and its children so that the object ends up at the given transform.
+// Moves an object to a transform and takes its children along, within the limits of MoveRelative().
 void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions) // FUNCTION: SHH 0x10217a00
 {
 	TRotation rotation;
@@ -2230,8 +2230,8 @@ void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TVector& worldPos, 
 
 
 
-// Decides whether an object is drawn. Disabled, ghosted and dying objects are not, and the console can hide
-// whole kinds of objects or show only a single id. Mesh objects also need a mesh.
+// Decides whether an object is drawn. Disabled or ghosted objects and those being deleted are not, and the
+// console can hide whole kinds of objects or show only a single id. Mesh objects also need a mesh.
 bool TGO::RenderEnabled(IObject* pObject) // FUNCTION: SHH 0x10217bd0
 {
 	if (pObject->Disabled() || pObject->m_waitingForDeletion)

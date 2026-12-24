@@ -664,9 +664,9 @@ int StdAudioContext::Find(const StdAudioString& nameToFind) // FUNCTION: SHH 0x1
 
 
 
-
-// Appends the IDs of all items with the given name to idList. Returns an error if the name is empty or no item
-// has it.
+// Appends the IDs of all items with the given name to idList. Generic names such as "Input" are not indexed and
+// are never found. Returns an error if the name is empty or if idList is still empty at the end, so a list that
+// already had entries gives OK even when nothing was found.
 SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArray<int>& idList) // FUNCTION: SHH 0x10c2aeb0
 {
 	if (nameToFind.IsEmpty())
@@ -773,8 +773,8 @@ void StdAudioContext::MapUniqueId(int& id, THashMulti<int>& idHash) // FUNCTION:
 
 
 
-
-// Takes an unused event from the event pool. Returns an error code instead of a pointer if there is no pool.
+// Takes an unused event from the event pool and returns it locked. Returns an error code instead of a pointer
+// if all events are in use or there is no pool.
 StdAudioEvent* StdAudioContext::GetFreeEvent() // FUNCTION: SHH 0x10c2b210
 {
 	if (!m_pEventPool)

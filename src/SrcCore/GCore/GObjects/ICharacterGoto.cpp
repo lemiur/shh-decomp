@@ -188,7 +188,7 @@ void ICharacterGoto::AddFactoryCharacter(ICharacter* pCharacter) // FUNCTION: SH
 	if (!bFound)
 		m_dMoreCharacters.Add(pCharacter->GetID());
 }
-// Returns the name of the animation sequence that is set for this point.
+// Returns this point's animation sequence name, which is always empty: no property lets it be set.
 TString ICharacterGoto::GetSequence() // FUNCTION: SHH 0x10754c50 // The controller's returned string awaits matching.
 {
 	return controller.GetSequence();

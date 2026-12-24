@@ -70,7 +70,7 @@ void GAMEMODULES::GameInitMapSequence(float& elapse, unsigned int& flags) // FUN
 		}
 	}
 }
-// Applies the selected language and loads the string table. Any language but English turns subtitles on.
+// Sets the language and loads the string table. It is always English: nothing sets g_SelectedLanguage.
 void GAMEMODULES::GameInitString(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b390
 {
 	switch (g_SelectedLanguage)

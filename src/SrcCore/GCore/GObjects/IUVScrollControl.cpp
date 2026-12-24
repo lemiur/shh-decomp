@@ -309,7 +309,7 @@ void IUVScrollControl::Trigger() // FUNCTION: SHH 0x102b98b0
 
 
 
-// Stops moving the textures and leaves them as they are.
+// Stops moving the textures, which jump back to their normal place. Trigger() goes on from the same time.
 void IUVScrollControl::UnTrigger() // FUNCTION: SHH 0x102b98d0
 {
 	EndScroll();

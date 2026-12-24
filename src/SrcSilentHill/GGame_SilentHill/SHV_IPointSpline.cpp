@@ -613,7 +613,7 @@ void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 		m_dpSplines.At(i) = 0;
 	}
 }
-// Draws the splines and volumes that have debug drawing on, if the DrawSpline option is set.
+// If DrawSpline is set, draws the splines and volumes marked for debug drawing, but nothing ever marks any.
 void ISplineManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10eac790
 {
 	if (TGSilentHillInterface::GetInterface()->GetOptions().m_DrawSpline)
@@ -1955,7 +1955,7 @@ TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH
 	Deviation(time, ControlPoint.m_deviationUp, ControlPoint.m_deviationDown, ControlPoint.m_deviationRight, ControlPoint.m_deviationLeft);
 	return ControlPoint;
 }
-// Outputs the real control points, each shifted randomly within its deviations, and their up vectors.
+// Outputs the points, each shifted randomly, and their up vectors. A next spline's start replaces the last.
 void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp) // FUNCTION: SHH 0x10eb3300
 {
 	for (unsigned int i = 1, len = m_dpControlPoints.Length() - 1; i < len; ++i)

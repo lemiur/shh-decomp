@@ -217,7 +217,7 @@ TWeaponComponentSHVInfo* _UI::TCombatWheelNode::GetUpgradedWeaponInfo() const //
 
 	return rtti_cast<TWeaponComponentSHVInfo>(dComponentList[0]);
 }
-// Returns true if the slot holds a weapon. Only refilling the slots notices weapons gained or lost.
+// Returns true if the slot's weapon still exists. Picking up or dropping one only counts after a refill.
 bool _UI::TCombatWheelNode::IsAvailable() const // FUNCTION: SHH 0x10d86190
 {
 	return m_pWeapon.GetPtr() != 0;

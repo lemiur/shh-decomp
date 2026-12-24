@@ -107,7 +107,7 @@ void IAudioManager::Update(float fElapsed) // FUNCTION: SHH 0x104b6c20
 		maGSounds[i]->Update(fElapsed);
 }
 
-// Prepares every registered sound cue again after a map load, which gives it a new sound handle.
+// After a map load, makes every registered sound cue forget the sound it started last, which is gone.
 void IAudioManager::OnMapLoad() // FUNCTION: SHH 0x104b6cd0
 {
 	for (unsigned int i = 0; i < maGSounds.Length(); i++)

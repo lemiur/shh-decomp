@@ -54,7 +54,7 @@ struct TAttackRep_AITrans {
 	TAttackRep_AITrans() { Clear(); } // attacktable.h:120
 	void Clear() { autoGenGroup = 0; targetAngle = 0; arcLength = 0; minRange = 0; minPlayerRange = 0; maxRange = 32767; minVRange = -32; maxVRange = 72; speed = 0; open = 0; safeCheckX = 0; safeCheckZ = 0; enemyFacingAngle = 0; facingArcLength = 0; homing.Clear(); } // attacktable.h:125 // FUNCTION: SHH 0x10465130
 }; // sizeof 0x22
-// The power level of an attack and one bit for each rank named in the table.
+// The power level of an attack and one bit for each rank. The game defines no ranks, so the bits stay 0.
 struct TPowerLevelRank {
 	unsigned char powerLevel; /* +0x000 */
 	unsigned int rankFlags; /* +0x004 */
@@ -211,7 +211,7 @@ struct TItemByte : public TItemBase {
 	TItemByte* SetDefault(unsigned char _defaultValue) { optional = true; defaultValue = _defaultValue; return this; } // attacktable.cpp:98
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:100
 }; // sizeof 0x18
-// Reader for the power level or a rank name.
+// Reader for the power level. A rank name was meant to work too, but no ranks exist: it is a table error.
 struct TItemPowerRank : public TItemBase {
 	TItemPowerRank(int _offset) { offset = _offset; } // attacktable.cpp:117
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:119
@@ -330,7 +330,7 @@ struct TItemMoveRequirement : public TItemBase {
 	TItemMoveRequirement(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:694
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:697
 }; // sizeof 0x10
-// Reader for the class names of the characters that may use the attack.
+// Reader for the class names of the characters meant to use the attack. Nothing reads the result.
 struct TItemCharSubClass : public TItemBase {
 	bool mustContainData; /* +0x00C */
 	TItemCharSubClass(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:710

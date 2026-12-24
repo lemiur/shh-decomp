@@ -510,8 +510,8 @@ void TTrivialMemoryPool::EndAsset() // FUNCTION: SHH 0x10100ec0
 	m_pCurrentAsset = 0;
 }
 
-// Sets the pool and group names for the message that appears when the pool runs out of memory. The names are
-// not copied.
+// Sets the names for the message with which a full pool aborts the game. Only pools with a monitored limit do
+// that; for the others the names have no use. The names are not copied.
 void TTrivialMemoryPool::BeginGroup(const char* pPoolName, const char* pGroupName) // FUNCTION: SHH 0x10100f10
 {
 
@@ -1292,7 +1292,7 @@ void TTrivialMemoryPool::Reset() // FUNCTION: SHH 0x101025b0
 
 
 
-// Returns the number of bytes in use, including what is lost to alignment.
+// Returns the bytes in use, including alignment losses. Requests that did not fit can count as well.
 unsigned int TTrivialMemoryPool::Query_BytesUsed() const // FUNCTION: SHH 0x10102600
 {
 	return m_overview.m_bytesUsed_IncludingAlignment;

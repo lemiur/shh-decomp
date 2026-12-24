@@ -306,7 +306,7 @@ bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& d
 // Finds the nearest face that lies above or below a location, and lists all such faces it comes across. It
 // looks in the location's sector, the ones above and below, and then in all sectors further down if nothing was
 // found. Without bStrict it falls back on the face with the nearest center, and fNearestDist is then a squared
-// distance.
+// distance. Outside all sectors it finds nothing, even without bStrict.
 void TNMArea::GetNearestFaces(const TVector& location, TArray<unsigned short>& dFaceIdxList, unsigned short& nearestface, float& fNearestDist, const TVector& vUpVector, bool bStrict) // FUNCTION: SHH 0x1089e320
 {
 
@@ -550,7 +550,7 @@ unsigned int TNMArea::FindOrAddVertIndex(const TVector& v) // FUNCTION: SHH 0x10
 	return vertidx;
 }
 
-// Adds an edge, or adds the new face to an equal edge that exists. Warns when that edge already has two faces.
+// Adds an edge, or adds its face to an equal edge that has only one face so far. The warning never comes.
 unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x1089ef50
 {
 	if (e.m_areaface[0].m_area == 0 && (e.m_areaface[0].m_face == 0 || e.m_areaface[1].m_face == 18))

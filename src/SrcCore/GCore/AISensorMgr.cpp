@@ -442,7 +442,7 @@ bool TAISensorMgr::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 
 
 
 
-// Returns how many rays were cast for this AI's senses since the count was last cleared.
+// Returns the AI's ray cast count, which is always 0 because nothing counts the rays here.
 int TAISensorMgr::GetRayCastCount() const // FUNCTION: SHH 0x1060b220
 {
 	return m_nRayCastCount;
@@ -452,7 +452,7 @@ void TAISensorMgr::ClearRayCastCount() // FUNCTION: SHH 0x1060b240
 {
 	m_nRayCastCount = 0;
 }
-// Counts one more ray cast for this AI's senses.
+// Meant to count a ray cast for this AI's senses, but no sensor calls it.
 void TAISensorMgr::IncrementRayCastCount() // FUNCTION: SHH 0x1060b260
 {
 	m_nRayCastCount++;

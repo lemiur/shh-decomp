@@ -46,7 +46,7 @@ void char_script_Sepulcher::InitCollision() // FUNCTION: SHH 0x10a669d0
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x77000000);
 	m_capsule_Dbind_rightHandIndex1 = DefineCollisionCapsule("Dbind_rightHandIndex1", 0x77000000);
 }
-// Preloads the Sepulcher's sounds, the cameras of its grapple and the two dust effects.
+// Preloads the cameras of the Sepulcher's grapple and two dust effects. The sound preload has no effect.
 void char_script_Sepulcher::PreCache() // FUNCTION: SHH 0x10a66ba0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -159,7 +159,7 @@ bool char_script_Sepulcher::IsMoveConditionMet(unsigned int moveCondition, float
 		pass &= !c.bIsSuspended;
 	return pass;
 }
-// Offers hanging or upright attacks by stick direction and tAttackTimer, which not every attack resets.
+// Offers hanging or upright attacks by tAttackTimer, which not every attack resets. An AI ignores the stick.
 void char_script_Sepulcher::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a67780
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);

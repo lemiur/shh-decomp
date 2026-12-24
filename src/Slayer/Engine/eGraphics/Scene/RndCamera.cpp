@@ -129,8 +129,8 @@ void TRndCamera::MarkForDeletion() // FUNCTION: SHH 0x110de8b0
 	s_deferredCameraDeleteList.Add(this);
 }
 
-// Deletes the cameras queued by MarkForDeletion, together with their clones, after taking them out of this
-// thread's scene lists.
+// Deletes the cameras queued by MarkForDeletion after taking them out of this thread's scene lists. Their
+// clones would be freed too, but no camera ever gets one.
 void TRndCamera::DeleteDeferredCameras() // FUNCTION: SHH 0x110de980
 {
 	for (unsigned int i = 0; i < s_deferredCameraDeleteList.Length(); ++i)

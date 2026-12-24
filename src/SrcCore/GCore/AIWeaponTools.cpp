@@ -176,9 +176,9 @@ bool TAIWeaponTools::HasAnyWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106194c0
 
 
 
-
-// Asks the held ranged weapon for its ammo, its maximum ammo and its ammo per shot. Returns true if its
-// components gave at least two answers; an output without an answer is left unchanged.
+// Asks the held ranged weapon for the rounds in its clip (nAmmo), the size of the clip (nMaxAmmo) and the
+// rounds used for each shot. Spare ammunition is not counted. Returns true if its components gave at least two
+// answers; an output without an answer is left unchanged.
 bool TAIWeaponTools::GetWeaponAmmo(TAI* pAI, int& nAmmo, int& nMaxAmmo, int& nAmmoPerShot) // FUNCTION: SHH 0x10619510
 {
 	if (!pAI)

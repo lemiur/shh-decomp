@@ -19,8 +19,8 @@ TRndWeatherAgent::~TRndWeatherAgent() // FUNCTION: SHH 0x11142210
 
 
 
-
-// Draws the weather fog for the current camera, if there is a weather manager and its fog is enabled.
+// Asks the weather manager to draw its fog, if there is a manager and its fog is enabled. This has no effect on
+// the picture, because TRndWeatherFog::Render() draws nothing.
 void TRndWeatherAgent::Execute() // FUNCTION: SHH 0x11142290
 {
 	if (g_pRndWeatherMgr && g_pRndWeatherMgr->GetFogManager().GetEnabled())

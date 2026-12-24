@@ -41,7 +41,7 @@ inline unsigned int extractNumFaces(TVectorP* v) // FUNCTION: SHH 0x10092cd0
 	ASSERT((ret > 2) && (ret<17));
 	return ret;
 }
-// A node of a quadtree over polygons. Leaves hold polygon indices, the other nodes up to four children.
+// A node of a quadtree over polygons. A leaf lists each polygon's first vertex, by index; others have children.
 struct TQuadTree
 {
 	enum

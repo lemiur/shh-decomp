@@ -660,7 +660,7 @@ _UI::TUISilentHillScriptInterface* _UI::TResponseData::GetScriptInterface() // F
 {
 	return m_pScriptInterface;
 }
-// Returns the text item of this answer, which is the second child of its container, or NULL.
+// Returns the text item of this answer, the second of all items below its container, or NULL.
 _UI::TUITextScreenItem* _UI::TResponseData::GetResponseText() // FUNCTION: SHH 0x10da08b0
 {
 	if (!m_pContainer)
@@ -1497,7 +1497,7 @@ void _UI::TUISelectionHighlightScript::Deactivate() // FUNCTION: SHH 0x10da4bc0
 	m_pCurrentScreenItem = 0;
 }
 
-// Points the modifiers directly under a controller at the highlighted item, so that they act on it when
+// Points all modifiers below a controller, at any depth, at the highlighted item, so that they act on it when
 // triggered.
 void _UI::TUISelectionHighlightScript::SetTargetScreenItem(_UI::TUIController* pController) // FUNCTION: SHH 0x10da4c10
 {

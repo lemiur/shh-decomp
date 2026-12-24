@@ -13,7 +13,7 @@ struct TRndSunAtlasSegment
 	TVector4 m_segmentClamp;
 	TVector4 m_zScaleOffset;
 };
-// Lookup entry of the sun shadow atlas: where a segment's data lies and its filter scale.
+// Lookup entry of the sun shadow atlas: place of a segment's data and filter scale. Nothing on PC reads it.
 struct TRndSplat
 {
 	float m_atlasOffset;

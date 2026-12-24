@@ -169,8 +169,8 @@ inline void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d14
 
 
 
-// Reads the counter frequency, creates a timer context for every thread slot and switches timing on. Calling it
-// again discards all existing timers.
+// Reads the counter frequency, creates 10 timer contexts (one for the GPU, nine for threads) and switches
+// timing on. Calling it again discards all existing timers.
 void TTimerManager::Init() // FUNCTION: SHH 0x10c18250
 {
 	LARGE_INTEGER freq;
@@ -238,8 +238,8 @@ void TTimerManager::Shutdown() // FUNCTION: SHH 0x10c18380
 
 
 
-// Removes every timer that lives in the level heap from all contexts and their stacks, and deletes it. Must run
-// before the level heap is reset, or the timer trees would point to freed memory.
+// Deletes every timer in the level heap and unlinks it from all contexts, but removes only the first of its
+// entries on a timer stack. Must run before the level heap is reset, or the trees would point to freed memory.
 void TTimerManager::OnMapUnload() // FUNCTION: SHH 0x10c18460 // The frame reservation and final cleanup temporary differ from retail.
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -377,7 +377,7 @@ void TTimerManager::OnHeapReset() // FUNCTION: SHH 0x10c18710
 		}
 	}
 }
-// Unlinks level-heap timers from the lists below and next to pTimer, without deleting them.
+// Unlinks level-heap timers below and next to pTimer. If the first child is one, all children are lost.
 void TTimerManagerContext::RemoveLevelHeapTimers(TTimer* pTimer) // FUNCTION: SHH 0x10c18800
 {
 	TTimer* pChild = pTimer->pChild;
@@ -520,7 +520,7 @@ void TTimerManager::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c18b50
 		CURRENT_TIMER_CONTEXT()->DisableGroup(group);
 	}
 }
-// Writes the calling thread's timers of one group to a file, or to the log if pOutputFile is null.
+// Writes one group of the calling thread's timers to the log, or to pOutputFile, which must already exist.
 void TTimerManager::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c18b80
 {
 	if (s_bTimingEnabled)
@@ -556,7 +556,7 @@ bool TTimerManager::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10
 	}
 	return false;
 }
-// Returns true if the calling thread is profiling its selected timer; false if timing is off.
+// Returns whether the calling thread profiles its selected timer: always false, as nothing starts profiling.
 bool TTimerManager::IsProfiling() // FUNCTION: SHH 0x10c18cc0
 {
 	if (s_bTimingEnabled)
@@ -1166,7 +1166,7 @@ void TTimerManagerContext::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10
 {
 	dGroup[group].enabled = false;
 }
-// Writes a group's timers, times in seconds, to a file or the log. Only the log version adds a total line.
+// Writes a group's timers, in seconds, to the log with a total line, or to a file that must already exist.
 void TTimerManagerContext::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c1a9a0
 {
 	TTimer* pTimer = &dGroup[group];

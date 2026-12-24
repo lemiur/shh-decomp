@@ -86,7 +86,7 @@ inline TLensFlare* TParticleSynthSlayerInterface::LensFlare_Lock(const char*) //
 {
 	return 0;
 }
-// Makes the following Render calls collect their geometry in this group; null ends this.
+// Makes later Render calls collect their geometry in this group, except with a matrix series; null ends this.
 inline void TParticleSynthSlayerInterface::SetParticleGroup(TRndParticleGroup* group)
 {
 	s_particleGroup = group;
@@ -96,7 +96,7 @@ inline TRndParticleGroup* TParticleSynthSlayerInterface::GetParticleGroup()
 {
 	return s_particleGroup;
 }
-// Sets the instance and sorting attributes for geometry in the following Render calls; null for none.
+// Sets the instance and sorting attributes that later Render calls copy to the geometry; null copies none.
 inline void TParticleSynthSlayerInterface::SetInstanceAttributes(const TRndParticleInstanceAttributes* pAttributes)
 {
 	s_pInstanceAttributes = pAttributes;

@@ -307,7 +307,7 @@ TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByPathPointI
 	ASSERT(m_bPathSetValid);
 	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), m_t);
 }
-// Returns the index of the entry whose start distance lies just below the given one, or 0 if none does.
+// Returns the index of the last entry starting below distance, or 0. An exact match gives the set's last entry.
 int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNearPathIndexByDistance(float distance, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e920 // Verify interval comparison order and the path-set assertion.
 {
 

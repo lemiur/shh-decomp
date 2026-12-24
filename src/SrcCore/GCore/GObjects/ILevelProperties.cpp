@@ -306,15 +306,15 @@ void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TStrin
 
 
 
-// Switches the "no action" state on or off, which locks or unlocks the punch and kick commands of the first
-// player. Note that bOn = true means a level without action.
+// Sets the "no action" state; bOn = true means a level without action. Also sets lock flags for the punch and
+// kick commands of the first player, but nothing reads those, so both commands keep working.
 void ILevelProperties::SetActionLevel(bool bOn) // FUNCTION: SHH 0x1035d610
 {
 	m_noActionLevel = bOn;
 	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 4, bOn);
 	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 5, bOn);
 }
-// Applies the "no action level" setting. The streaming part changes nothing: the player segment stays 0.
+// Applies the "no action" setting, but to no effect: nothing reads the locks, and the segment stays 0.
 void ILevelProperties::InitLevelLoaded() // FUNCTION: SHH 0x1035d660
 {
 	SetActionLevel(m_noActionLevel);

@@ -80,7 +80,7 @@ void TInspectItem::CompleteAction() // FUNCTION: SHH 0x10ee4090
 {
 	m_bPerformingAction = false;
 }
-// Asks the inspect state whether something outside it has taken over, in which case Tick skips its update.
+// Asks the inspect state whether something outside it has taken over. That state always answers no.
 bool TInspectItem::CheckForExternalActions() // FUNCTION: SHH 0x10ee40b0
 {
 	return m_InspectStateMachine.CheckForExternalActions();

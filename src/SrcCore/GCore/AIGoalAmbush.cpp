@@ -170,7 +170,7 @@ bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x
 	return false;
 
 }
-// Drops the ambush order once the weapon can see the target, unless the order is scripted.
+// Drops the ambush order, scripted or not, once the weapon can see the target.
 void TAIGoalAmbush::UpdateTaskStatus() // FUNCTION: SHH 0x10684de0
 {
 
@@ -186,7 +186,7 @@ void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20
 	m_fGoalRelevance = 0.0f;
 	ClearTasks(true);
 }
-// Makes the AI forget its ambush orders. A scripted goal only does so if bForceClear is set.
+// Makes the AI forget its ambush orders. The goal is never marked as scripted, so bForceClear has no effect.
 void TAIGoalAmbush::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684e50
 {
 

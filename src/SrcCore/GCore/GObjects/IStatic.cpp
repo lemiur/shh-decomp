@@ -16,7 +16,7 @@
 
 
 INSTANCE_IMPLEMENT(IStatic, IMesh) // FUNCTION: SHH 0x1042bec0 // FUNCTION: SHH 0x1042bed0 // FUNCTION: SHH 0x1042bee0 // FUNCTION: SHH 0x1042bef0 // FUNCTION: SHH 0x1042bf00
-// Starts as scenery with collision but no mesh file, and does not fade when a character is near.
+// Starts as scenery with collision but no mesh file, and does not fade when it blocks the view of the player.
 IStatic::IStatic() // FUNCTION: SHH 0x1042bf40
 {
 	mesh.m_file.SetPath("");

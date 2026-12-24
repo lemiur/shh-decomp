@@ -1308,7 +1308,7 @@ void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
 		m_styleData->InitializeStyle();
 	}
 }
-// Records the pose of the sight bone for a grid of pose blends, to find the best blend for a target.
+// Records the sight bone's pose for a grid of pose blends. Never runs: no sequence sets m_bGeneratePoseMap.
 void TSequence::GeneratePoseMap(ICharacter* pChar) // FUNCTION: SHH 0x111a7fb0
 {
 	int nCountX = m_stylePoseCounts[0] * 4;

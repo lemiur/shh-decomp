@@ -13,9 +13,9 @@ TRndComponent* TRndComponentManager::m_component;
 
 
 
-
 // Takes a component off the list, so that it is no longer updated or drawn. Returns false only for NULL; a
-// component that is not in the list is ignored.
+// component that is not in the list is ignored. One that was added between two others stays in the list,
+// because Register() leaves its previous link empty.
 bool TRndComponentManager::Remove(TRndComponent* component) // FUNCTION: SHH 0x1117cc00
 {
 	if (!component)

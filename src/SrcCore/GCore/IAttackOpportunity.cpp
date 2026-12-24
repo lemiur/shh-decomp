@@ -113,9 +113,9 @@ bool IAttackOpportunity::Init() // FUNCTION: SHH 0x106bd6d0
 
 
 
-
-// Sets the point from which lines of sight are tested: the center of the object to attack or, without one, 36
-// units above the hint.
+// Sets the point from which lines of sight are tested: 36 units above the hint or, with an object to attack,
+// the center of that object's bound box. GetBoundBox gives every object the same box around the world origin,
+// so in that case the point is the origin.
 void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 {
 	Parent::InitInLevel();

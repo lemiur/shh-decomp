@@ -658,7 +658,7 @@ TSequenceControllerItem::TSequenceControllerItem(const TString& name) // FUNCTIO
 {
 	m_CharacterName = name;
 }
-// Offers only those sequences of the named character that match limitToSeq.
+// Offers only the named character's sequences that start with limitToSeq without its last character.
 TSequenceControllerItem::TSequenceControllerItem(const TString& name, const TString& limitToSeq) // FUNCTION: SHH 0x104f8cd0
 {
 	m_CharacterName = name;
@@ -736,7 +736,7 @@ TAnimationEvent::TAnimationEvent() // FUNCTION: SHH 0x104f8f20
 	m_speedScale = 1.0f;
 	m_tweenTime = 0.2f;
 }
-// Exposes the animation, its tween time, speed, delay, repeats and the object it triggers.
+// Exposes the animation, its tween time, speed (without effect), delay, repeats and the object it triggers.
 void TAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104f8ff0
 {
 	m_controller.Prop_SerializeSequenceController(pScriptDef, "Animation", "m_controller");

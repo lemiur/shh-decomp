@@ -172,8 +172,8 @@ void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsig
 
 
 
-// Restores the render target and viewport if PushRenderingMode() switched to the depth texture, and makes the
-// next material set its lights again.
+// Restores the render target and viewport if PushRenderingMode() switched to the depth texture, and clears the
+// current set of lights. The next light batch in a list sets the lights again.
 void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // FUNCTION: SHH 0x11127c80
 {
 	if (m_pSavedRenderTarget)

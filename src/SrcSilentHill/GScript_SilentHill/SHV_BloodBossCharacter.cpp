@@ -146,7 +146,7 @@ void char_script_BloodBoss::StartFX() // FUNCTION: SHH 0x1093ba50
 // Does nothing: neither the boss nor its parent classes have effects to stop here.
 void char_script_BloodBoss::StopFX() // FUNCTION: SHH 0x1093ba70
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); }
-// Stuns the boss at set points of the fight, and starts the stage on all fours after the second stun.
+// Stuns the boss at set points of the fight, and starts the stage on all fours once the player's pry succeeds.
 void char_script_BloodBoss::TickScript(float elapsed) // FUNCTION: SHH 0x1093ba90
 {
 	parent::TickScript(elapsed);
